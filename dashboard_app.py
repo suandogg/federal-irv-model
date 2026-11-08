@@ -10,6 +10,7 @@ PARTY_LABELS = {p:DISPLAY[p+'_LABEL'] for p in PARTIES}
 PARTY_COLOURS = {p:{'bg':DISPLAY[p+'_COLOUR'],'text':DISPLAY[p+'_TEXT_COLOUR']} for p in PARTIES}
 
 from SRC.irv import apply_statewide_primary_adjustment, run_irv_all
+from SRC.low_base_taper import SESSION_KEY as TAPER_KEY, with_taper
 from SRC.loaders import (
     load_baseline_primary_by_state,
     load_baseline_results_by_seat,
@@ -31,7 +32,7 @@ def party_style(value):
 
 
 @st.cache_data(show_spinner="Running House and Senate models...")
-def run_dashboard(target_items):
+def run_dashboard(target_items, low_base_taper=False):
     targets = dict(target_items)
     seats = load_seat_metadata()
     matrices = load_preference_matrices()
@@ -39,6 +40,7 @@ def run_dashboard(target_items):
     baseline_primary = load_baseline_primary_by_state()
     baseline_results = load_baseline_results_by_seat()
     pvi = load_partisan_vote_index(params)
+    params = with_taper(params, low_base_taper, baseline_primary)
     adjusted = apply_statewide_primary_adjustment(
         seats, targets, pvi, params=params,
         baseline_results_by_seat=baseline_results,
@@ -63,7 +65,10 @@ for col, party in zip(cols, PARTIES):
             step=1.0, format="%.2f", key=f"primary_{party}",
         )
 
-house_seats, senate = run_dashboard(tuple(sorted(targets.items())))
+taper_on = bool(st.session_state.get(TAPER_KEY))
+house_seats, senate = run_dashboard(tuple(sorted(targets.items())), taper_on)
+if taper_on:
+    st.caption("Labor low-baseline taper is on for the House. The Senate projection is unchanged.")
 left, right = st.columns(2) if DISPLAY['DASHBOARD_CHAMBERS_SIDE_BY_SIDE'] else (st.container(),st.container())
 with left:
     st.subheader("House")

@@ -7,6 +7,7 @@ from .constants import PARTIES, PARTY_COLOURS
 from .forecast_params import load_forecast_params, parameter_table
 from .forecast_engine import fingerprint, run_forecast, uncertainty_profile
 from .candidate_irv import load_candidate_irv_evidence
+from .low_base_taper import SESSION_KEY as TAPER_KEY, with_taper
 from .live_sheet_sync import sync_inputs_from_google_sheet
 from .input_refresh import refresh_model_inputs
 from .loaders import (load_seat_metadata,load_preference_matrices,load_params,
@@ -39,6 +40,9 @@ def render_forecast():
     if st.sidebar.button('Refresh Google Sheet inputs'):
         refresh_model_inputs(); st.rerun()
     seats,matrices,params,pvi,baseline_results,baseline_primary,evidence,status=load_inputs()
+    if st.session_state.get(TAPER_KEY):
+        # params is part of the forecast fingerprint, so toggling clears stale results.
+        params=with_taper(params,True,baseline_primary)
     display=display_settings()
     st.title(display['FORECAST_TITLE'])
     st.warning('Experimental conditional scenario probabilities. Uncertainty settings are provisional; this is not a polling-based election forecast. House only.')
@@ -53,6 +57,8 @@ def render_forecast():
     try: settings,source=load_forecast_params()
     except ValueError as exc: st.error(str(exc)); return
     st.caption(source)
+    if params.get('low_base_taper'):
+        st.caption('Labor low-baseline taper is on. This is a review setting, not an approved central method.')
     geography = st.selectbox(
         'Geographic uncertainty',
         ['Current state and seat shocks', 'Additive concentration trial',

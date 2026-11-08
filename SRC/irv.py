@@ -5,6 +5,7 @@ import math
 import pandas as pd
 
 from .constants import PARTIES
+from .low_base_taper import tapered_primary, validate_config as validate_taper
 from .preference_engine import get_preference_weights
 from .reliability import assess_reliability
 
@@ -271,6 +272,9 @@ def apply_statewide_primary_adjustment(
     primary_model = (params or {}).get("primary_model", {})
     model_a = primary_model.get("a", {})
     use_logit = primary_model.get("use_logit", {})
+    low_base_taper = (params or {}).get("low_base_taper")
+    if low_base_taper is not None:
+        validate_taper(low_base_taper)
 
     baseline_national = (baseline_primary_by_state or {}).get("National", {})
     baseline_by_seat = pd.DataFrame()
@@ -350,6 +354,11 @@ def apply_statewide_primary_adjustment(
                     continue
                 if bool(use_logit.get(party, False)):
                     raw_values[party] = inv_logit(logit(target_shares[party]) + strength * pvi_value)
+                elif low_base_taper and party == low_base_taper["party"]:
+                    raw_values[party] = max(
+                        float(tapered_primary(pvi_value, target_shares[party], low_base_taper, strength)),
+                        0.0,
+                    )
                 else:
                     raw_values[party] = max(target_shares[party] + strength * pvi_value, 0.0)
 

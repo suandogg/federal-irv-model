@@ -25,6 +25,7 @@ PARTY_COLOURS = {p:{'bg':DISPLAY[p+'_COLOUR'],'text':DISPLAY[p+'_TEXT_COLOUR']} 
 
 from SRC.candidate_irv import load_candidate_irv_evidence, run_candidate_irv_all
 from SRC.irv import apply_statewide_primary_adjustment, run_irv_all
+from SRC.low_base_taper import SESSION_KEY as TAPER_KEY, with_taper
 from SRC.live_sheet_sync import sync_inputs_from_google_sheet
 from SRC.input_refresh import refresh_model_inputs
 from SRC.loaders import (
@@ -275,6 +276,9 @@ elif st.sidebar.button("Refresh Google Sheet inputs"):
     partisan_vote_index,
     sync_status,
 ) = load_static_inputs()
+if st.session_state.get(TAPER_KEY):
+    params = with_taper(params, True, baseline_primary_by_state)
+    st.caption("Labor low-baseline taper is on. This is a review setting, not an approved central method.")
 if sync_status.get("synced", 0) > 0:
     st.sidebar.caption(sync_status.get("message", "Google Sheet inputs synced"))
 elif sync_status.get("message"):

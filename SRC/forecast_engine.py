@@ -10,6 +10,7 @@ from .constants import PARTIES
 from .forecast_params import validate
 from .irv import apply_statewide_primary_adjustment, run_irv_all
 from .candidate_irv import run_candidate_irv_all
+from .low_base_taper import error_scale, validate_config as validate_taper
 
 
 def engine_source_hash():
@@ -69,7 +70,8 @@ def draw_targets(targets, settings, rng):
     return dict(zip(PARTIES,draw))
 
 
-def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, structured_rng=None, concentration_width=0):
+def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, structured_rng=None, concentration_width=0,
+                            low_base_taper=None):
     if not any((settings['REGION_PRIMARY_SD_PP'], settings['SEAT_PRIMARY_SD_PP'], concentration_width)):
         return adjusted.copy()
     base = adjusted[PARTIES].to_numpy(dtype=float)
@@ -77,6 +79,10 @@ def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, 
         raise ValueError('Invalid central seat primaries')
     rows = base.sum(axis=1)
     columns = base.sum(axis=0)
+    # Opt-in: scale the taper party's additive local error by min(1, share / K).
+    # Random draws are consumed exactly as before, so paired runs stay comparable.
+    taper_column = PARTIES.index(low_base_taper['party']) if low_base_taper else None
+    taper_scale = error_scale(base[:, taper_column], low_base_taper) if low_base_taper else None
     region_names = sorted(adjusted.state.unique())
     regional = {region:rng.normal(0,settings['REGION_PRIMARY_SD_PP'],len(PARTIES))/100
                 for region in region_names}
@@ -95,6 +101,8 @@ def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, 
         concentration = concentration_rng.normal(0, settings['REGION_PRIMARY_SD_PP'] / 100, len(PARTIES))
         shock = pattern * concentration
     shock += rng.normal(0,settings['SEAT_PRIMARY_SD_PP']/100,base.shape)
+    if low_base_taper and structured_rng is None:
+        shock[:, taper_column] *= taper_scale
     if structured_rng is not None:
         # Share regional variance across states and seat classes within each state.
         groups = list(zip(adjusted.state, adjusted.classification.fillna('').astype(str)))
@@ -106,6 +114,9 @@ def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, 
         shock = np.array([regional[state] / np.sqrt(2) + group_shocks[group]
                           for state, group in zip(adjusted.state, groups)])
         shock += structured_rng.normal(0, settings['SEAT_PRIMARY_SD_PP'] / 100, base.shape)
+        if low_base_taper:
+            # The concentration term below is already proportional to share; leave it untapered.
+            shock[:, taper_column] *= taper_scale
         for index, coefficient in enumerate(structured_rng.normal(0, concentration_width, len(PARTIES))):
             active = base[:, index] > 0
             log_strength = np.log(base[active, index])
@@ -146,6 +157,9 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         raise ValueError('House roster must have unique division keys and known states')
     if set(keys)-set(matrices):
         raise ValueError('Missing preference matrices for House roster')
+    low_base_taper = params.get('low_base_taper')
+    if low_base_taper is not None:
+        validate_taper(low_base_taper)
     rng = np.random.default_rng(settings['SEED'])
     concentration_rng = (
         np.random.default_rng(np.random.SeedSequence([settings['SEED'], 1]))
@@ -172,6 +186,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         adjusted = perturb_local_primaries(
             adjusted, settings, rng, concentration_rng=concentration_rng,
             structured_rng=structured_rng, concentration_width=structured_width or 0,
+            low_base_taper=low_base_taper,
         )
         values = adjusted[PARTIES].to_numpy()
         if not np.isfinite(values).all() or (values<0).any() or not np.allclose(values.sum(axis=1),1):
@@ -238,6 +253,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
                                      else 'concentration trial' if concentration_trial else 'state shocks'),
                   'structured_concentration_width': structured_width,
                   'sparse_pool_log_sd': sparse_pool_width,
+                  'low_base_taper': low_base_taper,
                   'mean_division_2pp_sd_pp': float(probabilities['ALP–LNP 2PP SD (pp)'].mean()),
                   'method':'Federal production primary builder and full candidate-aware IRV; equal-seat aggregation',
                   'caveats':['Conditional on entered primaries; no polling model','Uncertainty widths provisional; central model parameters fixed',

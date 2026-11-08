@@ -20,6 +20,9 @@ for warning in display_warnings: st.sidebar.warning(warning)
 
 labels = {'House':display['NAV_HOUSE'],'Forecast':display['NAV_FORECAST'],
           'Senate':display['NAV_SENATE'],'Dashboard':display['NAV_DASHBOARD']}
+from SRC.low_base_taper import SESSION_KEY as TAPER_KEY, LABEL as TAPER_LABEL, HELP as TAPER_HELP
+st.sidebar.checkbox(TAPER_LABEL, key=TAPER_KEY, help=TAPER_HELP)
+
 view = st.segmented_control('Model view',options=list(labels),format_func=labels.get,
                             default='House',key='model_view') or 'House'
 if view in ('Senate','Dashboard'):

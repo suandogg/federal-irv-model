@@ -49,3 +49,18 @@ Theme presets/custom palette, fonts and sizes, page width and spacing, card styl
 All views share one cached input refresh before reading presentation settings, so a single refresh applies newly downloaded colours, labels and navigation without needing another view switch. The hosted testing app now has an authorised existing Google service-account connection; successful refresh of all 27 runtime tabs was verified. No private keys are stored in the repository.
 
 Validation: 94 tests passed; House, Forecast, Senate and Dashboard smoke tests passed. Histogram, interval and event-chart rendering, validation fallback and display/input immutability are covered.
+
+## Labor low-baseline taper (review switch) — 8 November 2026
+
+The sidebar checkbox **Labor low-baseline taper (review)** is off by default. With it off, House, Forecast and Dashboard results and forecast draws are identical to `db7ab5f`. It is a review setting, not an approved central method.
+
+When on, it changes only Labor in divisions whose baseline Labor share, `B = national 2025 ALP + ALP PVI`, is below K = 0.30:
+
+- **Swing:** `ALP = B + (target − national 2025 ALP) × min(1, B / 0.30)` replaces `target + PVI`. Divisions at or above 30% are unchanged. The zero clip remains, and there is no floor.
+- **Forecast local error:** Labor's state and seat shocks are multiplied by `min(1, share / 0.30)` in every geography mode. The structured concentration term is already proportional to share, so it is left as is. RNG streams are unchanged.
+
+The House, Forecast and Dashboard views share the switch, and the Senate is unaffected. The forecast fingerprint and manifest record the setting. Code is in `SRC/low_base_taper.py`, with hooks in `SRC/irv.py` and `SRC/forecast_engine.py`. Tests are in `tests/test_low_base_taper.py`. The review and AEC 2007–2025 backtest are in `reports/alp_low_base_taper_2026_11_08/`.
+
+**Why.** At the late-October 2026 Newspoll level (ALP 27, ON 28, LNP 21), additive swing put Indi at 1.3% Labor centrally and below 1% in about half of draws. In the 2010 and 2013 Labor falls, additive swing under-predicted low-Labor divisions by 3–4 points, and the taper roughly halved that bias. K is carried over from Victoria, not fitted.
+
+**Effect at ALP 27 / ON 28** (200 draws, default settings): average seats ALP 65.5 → 65.4, LNP 33.9 → 32.1, IND 9.9 → 11.6. Labor's average across divisions sits about 0.6pp higher than with the switch off. Groom and Grey are sensitive to exclusion order and can change winner on small Labor movements.

@@ -57,7 +57,7 @@ def test_live_sync_scope_excludes_aborted_and_diagnostic_outputs():
     assert "PARTISAN_VOTE_INDEX.csv" in live_sync.PRODUCTION_SYNC_CSV_FILES
     assert "LOGIT_PVI.csv" not in live_sync.PRODUCTION_SYNC_CSV_FILES
     assert {"FORECAST PARAMS.csv", "DISPLAY PARAMS.csv", "CANDIDATE_CLASSIFICATION.csv"}.issubset(live_sync.PRODUCTION_SYNC_CSV_FILES)
-    assert len(live_sync.PRODUCTION_SYNC_CSV_FILES) == 27
+    assert len(live_sync.PRODUCTION_SYNC_CSV_FILES) == 28
 
 
 def test_testing_workbook_cannot_be_redirected_by_main_setting(monkeypatch, tmp_path):

@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from .constants import PARTIES, STATE_ORDER
+from .roster import load_roster
 from .model_params import LEGACY_SCALARS, SCALAR_DEFAULTS
 
 
@@ -134,6 +135,21 @@ def load_seat_metadata() -> pd.DataFrame:
     for party in PARTIES:
         df[party] = df[party] / row_totals.where(row_totals > 0, 1)
 
+    roster = load_roster(RAW_DIR / "ROSTER_2028.csv")
+    if not roster.empty:
+        roster["division_key"] = roster.division.map(division_key)
+        if roster.division_key.duplicated().any() or not set(roster.division_key) <= set(df.division_key):
+            raise ValueError("ROSTER_2028 contains duplicate or unknown divisions")
+        metadata = roster.drop(columns="division")
+        df = df.merge(metadata, on="division_key", how="left", validate="one_to_one")
+        for column, override in (
+            ("held_by", "current_holder_party"), ("current_mp", "current_member"),
+            ("ind_candidate_status", "ind_candidate_status_override"),
+        ):
+            df[column] = df[override].replace("", pd.NA).fillna(df[column])
+        contests = df.one_nation_contests.map({"yes": True, "no": False})
+        df["on_contests"] = df.on_contests.where(contests.isna(), contests)
+        df["on_incumbent"] = df.held_by.eq("ON")
     return df
 
 

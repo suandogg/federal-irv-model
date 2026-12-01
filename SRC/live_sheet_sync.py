@@ -25,6 +25,7 @@ PRODUCTION_SYNC_CSV_FILES = frozenset(
     {
         "Classification.csv",
         "SEAT_HELPER.csv",
+        "ROSTER_2028.csv",
         "SEAT_METADATA.csv",
         "PARAMS.csv",
         "FORECAST PARAMS.csv",

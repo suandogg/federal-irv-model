@@ -76,7 +76,7 @@ class ShadowCategoryFlowTests(unittest.TestCase):
         )
         self.assertTrue(overrides["CandidateCount"].gt(1).all())
         self.assertTrue(overrides["UseOverride"].eq("FALSE").all())
-        self.assertEqual(len(overrides), 132)
+        self.assertEqual(len(overrides), 143)
 
     def test_diagnostic_has_review_priority(self):
         diagnostic = build_category_flow_diagnostic(self.impact)

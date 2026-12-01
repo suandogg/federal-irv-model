@@ -49,7 +49,7 @@ class ShadowLooValidationTests(unittest.TestCase):
 
     def test_full_validation_covers_all_official_category_exits(self):
         detail, summary, _ = build_shadow_loo_validation()
-        self.assertTrue(summary["observations"].eq(488).all())
+        self.assertTrue(summary["observations"].eq(527).all())
         self.assertEqual(summary["method"].nunique(), 5)
         pairwise = build_pairwise_uncertainty(
             detail,

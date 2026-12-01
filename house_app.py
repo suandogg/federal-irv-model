@@ -331,11 +331,11 @@ candidate_level_ind_enabled = (
     float(params.get("scalars", {}).get("USE_CANDIDATE_LEVEL_IND_IRV", 1.0)) >= 0.5
 )
 st.caption(
-    "Independent engine: "
+    "House count: "
     + (
-        "Candidate-level IRV"
+        "Individual candidate IRV"
         if candidate_level_ind_enabled
-        else "Corrected PVI with aggregated IND"
+        else "Category-level IRV"
     )
 )
 if candidate_level_ind_enabled:
@@ -621,6 +621,7 @@ trace_columns = [
     "eliminated",
     "eliminated_candidate",
     "eliminated_entity",
+    "eliminated_subgroup",
     "transfer",
     "alive_after",
     "alive_candidates_after",

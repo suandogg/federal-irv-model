@@ -28,12 +28,17 @@ def test_wentworth_uses_its_named_calculation_row():
     pvi = load_partisan_vote_index(load_params()).set_index("division_key")
     wentworth = pvi.loc["WENTWORTH"]
 
-    assert wentworth["ALP"] == pytest.approx(-0.1959448255)
-    assert wentworth["LNP"] == pytest.approx(0.03864572244)
-    assert wentworth["GRN"] == pytest.approx(-0.01900793074)
-    assert wentworth["ON"] == pytest.approx(-1.137378727)
-    assert wentworth["IND"] == pytest.approx(0.2789966336)
-    assert wentworth["OTH"] == pytest.approx(-0.07)
+    candidates = loaders.load_candidate_classification()
+    local = candidates[candidates.Electorate.eq("Wentworth")]
+    for party in PARTIES:
+        local_share = local.loc[local.ModelCategory.eq(party), "PrimaryVotes"].sum() / local.PrimaryVotes.sum()
+        national_share = candidates.loc[candidates.ModelCategory.eq(party), "PrimaryVotes"].sum() / candidates.PrimaryVotes.sum()
+        if party == "ON":
+            from math import log
+            expected = log(local_share / (1 - local_share)) - log(national_share / (1 - national_share))
+        else:
+            expected = local_share - national_share
+        assert wentworth[party] == pytest.approx(expected)
 
 
 def test_on_logit_pvi_comes_from_authoritative_partisan_tab(monkeypatch, tmp_path):

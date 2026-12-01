@@ -228,7 +228,11 @@ def run_candidate_irv_for_seat(
                     split = True
             if split:
                 records = sorted(records, key=lambda rec: (-rec["primary_votes"], rec["candidate_id"]))
-                coalition_senior = _candidate_entity(records[0]["candidate_id"], party)
+                senior = records[0]
+                if any(record["candidate_id"] == -1 for record in records) and national_fraction != .5:
+                    senior_party = "NP" if national_fraction > .5 else "LP"
+                    senior = next(record for record in records if record["party"] == senior_party)
+                coalition_senior = _candidate_entity(senior["candidate_id"], party)
         if not split:
             record = records[0]
             votes[party] = total
@@ -266,6 +270,7 @@ def run_candidate_irv_for_seat(
         alive_after = alive - {eliminated}
         basis = "category_preference"
         weights = None
+        diagnostic = {}
 
         other_coalition = next((entity for entity in sorted(alive_after)
                                 if _entity_category(entity) == "LNP"), None)
@@ -321,6 +326,12 @@ def run_candidate_irv_for_seat(
                               str(seat_row.get('classification', '') or ''), params)
 
         transfer = votes[eliminated]
+        category_votes = defaultdict(float)
+        category_flows = defaultdict(float)
+        for entity in sorted(alive):
+            category_votes[_entity_category(entity)] += votes[entity]
+        for entity, share in weights.items():
+            category_flows[_entity_category(entity)] += share
         trace.append(
             {
                 "round": round_no,
@@ -333,7 +344,11 @@ def run_candidate_irv_for_seat(
                 "transfer": transfer,
                 "alive_after": "+".join(sorted(_entity_category(entity) for entity in alive_after)),
                 "alive_candidates_after": "+".join(sorted(names.get(entity, entity) for entity in alive_after)),
+                **diagnostic,
                 "basis": basis,
+                "missing": "+".join(diagnostic.get("missing", [])),
+                **{party: category_votes[party] for party in PARTIES},
+                **{f"{party}_flow": category_flows[party] for party in PARTIES},
             }
         )
         votes[eliminated] = 0.0
@@ -355,7 +370,10 @@ def run_candidate_irv_for_seat(
             "winner_pct": votes[winner_entity] / final_total,
             "runner_up_pct": votes[runner_entity] / final_total,
             "final_two": "+".join(sorted([_entity_category(winner_entity), _entity_category(runner_entity)])),
+            "elimination_order": ">".join(row["eliminated"] for row in trace),
             "candidate_elimination_order": ">".join(row["eliminated_entity"] for row in trace),
+            **{f"{party}_final": sum(votes[entity] for entity in final if _entity_category(entity) == party)
+               / final_total for party in PARTIES},
         }
     )
     return base_result, trace

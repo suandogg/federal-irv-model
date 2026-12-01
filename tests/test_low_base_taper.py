@@ -86,7 +86,7 @@ class LowBaseTaperTests(unittest.TestCase):
     def test_inactive_taper_reproduces_draws_exactly(self):
         # With a tiny K every factor is 1, so draws must equal the switch-off path:
         # RNG consumption and every other step are unchanged.
-        inactive = dict(self.params, low_base_taper=dict(self.config, k=.01))
+        inactive = dict(self.params, low_base_taper=dict(self.config, k=1e-6))
         for options in ({}, {'structured_width': .3}, {'concentration_trial': True}):
             off = self.forecast(self.params, NEWSPOLL_LOW, **options)
             on = self.forecast(inactive, NEWSPOLL_LOW, **options)

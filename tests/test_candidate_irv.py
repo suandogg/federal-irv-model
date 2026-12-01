@@ -2,6 +2,7 @@ from SRC.constants import PARTIES
 from SRC.candidate_irv import load_candidate_irv_evidence, run_candidate_irv_all
 from SRC.irv import apply_statewide_primary_adjustment
 from SRC.loaders import (
+    division_key, load_candidate_classification,
     load_baseline_primary_by_state,
     load_baseline_results_by_seat,
     load_params,
@@ -37,7 +38,9 @@ def test_candidate_engine_reconstructs_multi_independent_baseline_contests():
     assert winners["Calare"] == "IND"
     assert winners["Calwell"] == "ALP"
     assert winners["Monash"] == "LNP"
-    assert int(results["winner"].eq("IND").sum()) == 11
+    official = load_candidate_classification().query("Elected == 'Y'").set_index("Electorate").ModelCategory
+    official.index = official.index.map(division_key)
+    assert results.set_index("division_key").winner.to_dict() == official.to_dict()
 
 
 def test_candidate_engine_removes_merged_monash_independent_in_disputed_scenario():

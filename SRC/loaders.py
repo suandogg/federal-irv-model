@@ -143,7 +143,8 @@ def load_seat_metadata() -> pd.DataFrame:
         metadata = roster.drop(columns="division")
         df = df.merge(metadata, on="division_key", how="left", validate="one_to_one")
         for column, override in (
-            ("held_by", "current_holder_party"), ("current_mp", "current_member"),
+            ("held_by", "current_holder_party"), ("held_party", "current_holder_party"),
+            ("current_mp", "current_member"),
             ("ind_candidate_status", "ind_candidate_status_override"),
         ):
             df[column] = df[override].replace("", pd.NA).fillna(df[column])

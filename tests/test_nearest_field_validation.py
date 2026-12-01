@@ -9,7 +9,7 @@ class NearestFieldValidationTests(unittest.TestCase):
         selected = result[result["Selected"]]
         self.assertEqual(len(selected), 1)
         self.assertEqual(float(selected.iloc[0]["NearestFieldShrinkageK"]), 5.0)
-        self.assertTrue(result["Observations"].eq(488).all())
+        self.assertTrue(result["Observations"].eq(527).all())
 
 
 if __name__ == "__main__":

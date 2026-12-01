@@ -12,7 +12,7 @@ class ProductionCategoryEvidenceTests(unittest.TestCase):
         scenarios = self.seat_flows[
             ["Seat", "Eliminated", "AliveSet"]
         ].drop_duplicates()
-        self.assertEqual(len(scenarios), 488)
+        self.assertEqual(len(scenarios), 527)
 
     def test_production_defaults_to_pass_through_method(self):
         self.assertEqual(

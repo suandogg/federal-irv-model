@@ -549,6 +549,7 @@ def load_params(*, legacy: bool = False) -> dict:
         "siphon": load_siphon(),
         "ideology": load_ideology(),
         "ideology_subgroup": {} if legacy else load_subgroup_ideology(),
+        "greens_on_final": None if legacy else float(_read_csv("GREENS_ON_FINAL.csv").iloc[0].ShareToON),
     }
 
 

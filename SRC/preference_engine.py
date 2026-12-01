@@ -194,43 +194,16 @@ def _shrunk_pooled_scenario(
     return shrunk, weight, class_weight, class_seats
 
 
-def _apply_protected_entry(
-    prior: list[float],
-    missing: list[int],
-    supported: list[int],
-    params: dict,
-    alive: set[str],
-) -> list[float]:
-    if not missing:
-        return prior
-
-    floor = _clamp01(_scalar(params, "POST_ENTRY_FLOOR", 0.15))
-    strength = _clamp01(_scalar(params, "POST_ENTRY_STRENGTH", 0.75))
-    cur_missing = sum(prior[i] for i in missing)
-    reserve = min(max(floor, strength * cur_missing), 0.95)
-
-    if not supported:
-        return prior
-
-    out = [0.0] * len(PARTIES)
-
-    if cur_missing > 0:
-        for i in missing:
-            out[i] = reserve * (prior[i] / cur_missing)
-    else:
-        for i in missing:
-            out[i] = reserve / len(missing)
-
-    remaining = 1.0 - reserve
-    cur_supported = sum(prior[i] for i in supported)
-
-    if cur_supported > 0 and remaining > 0:
+def _fill_missing_from_prior(vector, prior, missing, supported, alive):
+    """Preserve fitted missing mass and the relative supported weights."""
+    if not missing or not supported:
+        return vector
+    reserve = sum(prior[i] for i in missing)
+    observed = sum(vector[i] for i in supported)
+    out = prior[:]
+    if observed > 0:
         for i in supported:
-            out[i] = remaining * (prior[i] / cur_supported)
-    else:
-        for i in supported:
-            out[i] = remaining / len(supported)
-
+            out[i] = (1 - reserve) * vector[i] / observed
     return _normalise_alive(out, alive)
 
 
@@ -309,6 +282,12 @@ def _central_preference_weights(
     seat_flow = (seat_flows or {}).get(f"{elim}|{alive_key}")
     scenario_key = f"{elim}|{alive_key}"
     current_seat_evidence = (seat_flow_evidence or {}).get(scenario_key, {})
+    subgroup_prior = params.get("ideology_subgroup", {}).get((elim, candidate_subgroup))
+    ideology = subgroup_prior or params.get("ideology", {}).get(elim)
+    greens_on = params.get("greens_on_final")
+    if elim == "GRN" and alive == {"ALP", "ON"} and greens_on is not None:
+        ideology = {"ALP": 1 - greens_on, "ON": greens_on}
+    fitted_prior = _normalise_alive([float((ideology or {}).get(p, 0)) for p in PARTIES], alive)
     evidence_diagnostic = _scenario_evidence_diagnostic(params, scenario_key)
     if seat_flow:
         if _evidence_shrinkage_enabled(params):
@@ -500,7 +479,7 @@ def _central_preference_weights(
         post_side = _normalise_alive(vec, alive)
 
         if missing:
-            post_side = _apply_protected_entry(post_side, missing, supported, params, alive)
+            post_side = _fill_missing_from_prior(post_side, fitted_prior, missing, supported, alive)
             if apply_calibration and len(supported) >= 2 and aec_usable:
                 miss_mass = sum(post_side[i] for i in missing)
                 post_side = _calibrate_supported_only(
@@ -514,7 +493,7 @@ def _central_preference_weights(
         if aec_usable and aec_proj:
             w = resolve_anchor_weight()
             blended = [
-                w * aec_proj[i] + (1.0 - w) * post_side[i]
+                post_side[i] if i in missing else w * aec_proj[i] * (1 - sum(post_side[j] for j in missing)) + (1.0 - w) * post_side[i]
                 for i in range(len(PARTIES))
             ]
             vec = _normalise_alive(blended, alive)
@@ -586,22 +565,8 @@ def _central_preference_weights(
                 "pooled_mean_variance": 0.0,
             }
 
-    subgroup_prior = params.get("ideology_subgroup", {}).get((elim, candidate_subgroup))
-    ideology = subgroup_prior or params.get("ideology", {}).get(elim)
-
     if aec_incomplete:
-        prior = [0.0] * len(PARTIES)
-        if ideology:
-            for i, party in enumerate(PARTIES):
-                if party in alive:
-                    prior[i] = float(ideology.get(party, 0.0) or 0.0)
-        else:
-            for i, party in enumerate(PARTIES):
-                if party in alive:
-                    prior[i] = 1.0
-
-        prior_side = _normalise_alive(prior, alive)
-        prior_side = _apply_protected_entry(prior_side, missing, supported, params, alive)
+        prior_side = fitted_prior
 
         if apply_calibration and len(supported) >= 2 and aec_usable:
             miss_mass = sum(prior_side[i] for i in missing)
@@ -616,7 +581,7 @@ def _central_preference_weights(
         if aec_usable and aec_proj:
             w = resolve_anchor_weight()
             blended = [
-                w * aec_proj[i] + (1.0 - w) * prior_side[i]
+                prior_side[i] if i in missing else w * aec_proj[i] * (1 - sum(prior_side[j] for j in missing)) + (1.0 - w) * prior_side[i]
                 for i in range(len(PARTIES))
             ]
             vec = _normalise_alive(blended, alive)

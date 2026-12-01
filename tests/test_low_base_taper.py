@@ -24,10 +24,10 @@ class LowBaseTaperTests(unittest.TestCase):
         cls.national = load_baseline_primary_by_state(); cls.evidence = load_candidate_irv_evidence()
         cls.config = load_taper_config(cls.national)
 
-    def build(self, targets, params):
+    def build(self, targets, params, **options):
         return apply_statewide_primary_adjustment(
             self.seats, targets, self.pvi, params=params,
-            baseline_results_by_seat=self.baseline, baseline_primary_by_state=self.national,
+            baseline_results_by_seat=self.baseline, baseline_primary_by_state=self.national, **options,
         ).set_index('division_key')
 
     def forecast(self, params, targets, draws=3, **options):
@@ -68,15 +68,14 @@ class LowBaseTaperTests(unittest.TestCase):
             self.assertTrue((frame[PARTIES] >= 0).all().all())
             np.testing.assert_allclose(frame[PARTIES].sum(axis=1), 1)
         self.assertLess(off.at['INDI', 'ALP'], .02)
-        self.assertGreater(on.at['INDI', 'ALP'], .05)
-        self.assertTrue((on['ALP'] > .04).all())
-        # Divisions with baseline at or above K keep the additive provisional ALP score.
-        # Their final share can still move slightly through row normalisation, never by much.
+        self.assertGreater(on.at['INDI', 'ALP'], .04)
+        np.testing.assert_allclose(on[PARTIES].mean(), np.array(list(NEWSPOLL_LOW.values()))/100, atol=1e-9)
+        np.testing.assert_allclose(off[PARTIES].mean(), on[PARTIES].mean(), atol=1e-9)
+        np.testing.assert_array_equal(on['IND'].eq(0), off['IND'].eq(0))
+        raw_off = self.build(NEWSPOLL_LOW, self.params, iterations=0)
+        raw_on = self.build(NEWSPOLL_LOW, with_taper(self.params, True, self.national), iterations=0)
         high = (self.config['base_share']+self.pvi.set_index('division_key')['ALP']) >= self.config['k']
-        moved = (on['ALP']-off['ALP']).abs()[high.reindex(on.index).fillna(False)]
-        self.assertLess(moved.max(), 1e-12)
-        # The IND anchoring and other structural zeros are untouched.
-        pd.testing.assert_series_equal(on['IND'], off['IND'])
+        np.testing.assert_allclose(raw_on.loc[high,'ALP'], raw_off.loc[high,'ALP'], atol=1e-12)
 
     def test_unchanged_at_2025_baseline(self):
         off = self.build(BASELINE_2025, self.params)

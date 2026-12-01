@@ -269,6 +269,7 @@ def apply_statewide_primary_adjustment(
         for party in PARTIES
     }
 
+    legacy = (params or {}).get("legacy_primary_builder", False)
     primary_model = (params or {}).get("primary_model", {})
     model_a = primary_model.get("a", {})
     use_logit = primary_model.get("use_logit", {})
@@ -352,7 +353,10 @@ def apply_statewide_primary_adjustment(
                         )
                     anchored_parties.add(party)
                     continue
-                if party == "ON" and "ON" in baseline_national and "ON_primary" in baseline_by_seat and div_key in baseline_by_seat.index:
+                if (
+                    not legacy and party == "ON" and "ON" in baseline_national
+                    and "ON_primary" in baseline_by_seat and div_key in baseline_by_seat.index
+                ):
                     seat_on = baseline_by_seat.at[div_key, "ON_primary"]
                     if not row.get("on_contests", True) or not target_shares[party]:
                         raw_values[party] = 0.0
@@ -366,7 +370,7 @@ def apply_statewide_primary_adjustment(
                             logit(target_shares[party]) + b * (logit(seat_on / 100.0) - logit(national_on))
                         )
                     anchored_parties.add(party)
-                elif party == "ON" and not row.get("on_contests", True):
+                elif not legacy and party == "ON" and not row.get("on_contests", True):
                     raw_values[party] = 0.0
                 elif bool(use_logit.get(party, False)):
                     raw_values[party] = inv_logit(logit(target_shares[party]) + strength * pvi_value)
@@ -394,7 +398,7 @@ def apply_statewide_primary_adjustment(
                     for party in PARTIES:
                         adjusted.at[idx, party] = raw_values[party] / raw_total
 
-    if "on_contests" in adjusted:
+    if not legacy and "on_contests" in adjusted:
         adjusted.loc[~adjusted["on_contests"], "ON"] = 0.0
         if target_shares["ON"] and not adjusted["on_contests"].any():
             adjusted.attrs["dropped_primary_targets"] = {"ON": target_shares["ON"] * 100}
@@ -403,6 +407,8 @@ def apply_statewide_primary_adjustment(
             if supported:
                 target_shares = {party: share / supported for party, share in target_shares.items()}
 
+    if legacy:
+        iterations = min(iterations, 8) if baseline_by_seat.empty else 0
     if target_total > 0 and iterations and len(adjusted):
         shares = adjusted[PARTIES].to_numpy(dtype=float, copy=True)
         target = pd.Series(target_shares).reindex(PARTIES).to_numpy()

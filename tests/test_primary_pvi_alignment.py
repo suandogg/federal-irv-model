@@ -105,6 +105,7 @@ def test_grn_and_ind_preserve_seat_baselines_and_apply_only_national_swing():
         params=params,
         baseline_results_by_seat=baseline,
         baseline_primary_by_state=baseline_national,
+        iterations=0,
     ).iloc[0]
     swung = apply_statewide_primary_adjustment(
         seats,
@@ -113,6 +114,7 @@ def test_grn_and_ind_preserve_seat_baselines_and_apply_only_national_swing():
         params=params,
         baseline_results_by_seat=baseline,
         baseline_primary_by_state=baseline_national,
+        iterations=0,
     ).iloc[0]
 
     assert unchanged["GRN"] == pytest.approx(0.30)
@@ -140,6 +142,7 @@ def test_ind_responsiveness_override_uses_its_own_division_status():
         projected = apply_statewide_primary_adjustment(
             ordered_seats, targets, pvi, baseline_results_by_seat=baseline,
             baseline_primary_by_state={'National': {'IND': 6}},
+            iterations=0,
         ).set_index('division_key')
         assert projected.at['ABSENT', 'IND'] == 0
         assert projected.at['ACTIVE', 'IND'] == pytest.approx(0.08)

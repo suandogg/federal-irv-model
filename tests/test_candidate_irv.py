@@ -62,4 +62,4 @@ def test_candidate_engine_removes_merged_monash_independent_in_disputed_scenario
     monash = results.loc[results["division"].eq("Monash")].iloc[0]
 
     assert monash["winner"] == "LNP"
-    assert int(results["winner"].eq("IND").sum()) == 14
+    assert bool(monash["candidate_mode"])

@@ -112,9 +112,9 @@ def load_seat_metadata() -> pd.DataFrame:
 
     candidates = load_candidate_classification()
     historical_on = set(candidates.loc[candidates["OfficialPartyCode"].eq("ON"), "Electorate"].map(division_key)) if not candidates.empty else set()
-    df["on_contests"] = df["on_contests"].map({"YES": True, "NO": False}).fillna(
-        df["division_key"].isin(historical_on)
-    ).astype(bool)
+    df["on_contests"] = df["on_contests"].eq("YES") | (
+        df["on_contests"].fillna("").eq("") & df["division_key"].isin(historical_on)
+    )
 
     for party in PARTIES:
         df[party] = df[party].map(_to_float)
@@ -200,7 +200,7 @@ def load_seat_helper() -> pd.DataFrame:
 
     def text_col(column: str, default: str = "") -> pd.Series:
         if column in df.columns:
-            return df[column].fillna("").astype(str).str.strip()
+            return df[column].astype("string").fillna("").str.strip()
         return pd.Series(default, index=df.index, dtype="object")
 
     df["display_name"] = text_col("display_name")
@@ -473,12 +473,12 @@ def load_district_2cp_swing() -> pd.DataFrame:
     return pd.DataFrame(rows.values())
 
 
-def load_params() -> dict:
+def load_params(*, legacy: bool = False) -> dict:
     param_df = _read_csv("PARAMS.csv", header=None)
     scalars = {}
 
     headings = {"ELIMINATED", "MINORPARTY", "GEOGRAPHY", "INNERMETRO", "OUTERMETRO", "PROVINCIAL", "RURAL"}
-    for _, row in param_df.fillna("").iterrows():
+    for _, row in param_df.astype("object").fillna("").iterrows():
         key = str(row.iloc[0]).strip().upper()
         if not key or key in PARTIES or key in headings or key.startswith("ADJUSTS PREFERENCE FLOWS BY GEOGRAPHY."):
             continue
@@ -492,6 +492,9 @@ def load_params() -> dict:
         scalars[key] = value
 
     missing = set(SCALAR_DEFAULTS) - scalars.keys()
+    if legacy:
+        # The archived manual model predates the candidate-level switch.
+        missing.discard("USE_CANDIDATE_LEVEL_IND_IRV")
     if missing:
         raise ValueError("Missing PARAMS keys: " + ", ".join(sorted(missing)))
 
@@ -501,6 +504,7 @@ def load_params() -> dict:
     return {
         "scalars": scalars,
         "on_geography_b": forecast_settings["ON_GEOGRAPHY_B"],
+        **({"legacy_primary_builder": True} if legacy else {}),
         "primary_model": load_primary_model_params(param_df),
         "baselines": {
             "LNP_TO_ON": {
@@ -552,7 +556,7 @@ def load_candidate_classification() -> pd.DataFrame:
             df[column] = df[column].map(lambda value: _to_float(value, default=None))
     for column in ["ModelCategory", "CandidateSubtype", "IdeologyFamily", "ReviewStatus"]:
         if column in df.columns:
-            df[column] = df[column].fillna("").astype(str).str.strip().str.upper()
+            df[column] = df[column].astype("string").fillna("").str.strip().str.upper()
     return df
 
 
@@ -630,7 +634,7 @@ def load_category_flow_overrides() -> dict[tuple[str, str, str], dict]:
 def load_primary_model_params(param_df: pd.DataFrame) -> dict:
     blocks = {"A": "a", "USELOGIT": "use_logit"}
     out = {}
-    data = param_df.fillna("")
+    data = param_df.astype("object").fillna("")
     for row_idx in range(len(data)):
         for col_idx in range(data.shape[1] - 1):
             if str(data.iat[row_idx, col_idx]).strip().upper() != "PARTY":

@@ -46,4 +46,3 @@ LEGACY_SCALARS = {
     'SMOOTH_LAMBDA',
     'THREE_WAY_MAX',
 }
-

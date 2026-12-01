@@ -131,7 +131,7 @@ def load_static_inputs():
         sync_status = st.session_state.get('_current_sync_status') or sync_inputs_from_google_sheet(st.secrets)
     seats = load_seat_metadata()
     matrices = load_preference_matrices()
-    params = load_params()
+    params = load_params(legacy=LEGACY_MODE)
     projected_2cp = load_projected_2cp()
     baseline_primary_by_state = load_baseline_primary_by_state()
     baseline_results_by_seat = load_baseline_results_by_seat()

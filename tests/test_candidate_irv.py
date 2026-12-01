@@ -12,9 +12,9 @@ from SRC.loaders import (
 )
 
 
-def _inputs():
+def _inputs(*, use_roster=True):
     return (
-        load_seat_metadata(),
+        load_seat_metadata(use_roster=use_roster),
         load_baseline_results_by_seat(),
         load_baseline_primary_by_state(),
         load_params(),
@@ -24,7 +24,7 @@ def _inputs():
 
 
 def test_candidate_engine_reconstructs_multi_independent_baseline_contests():
-    seats, baseline, _, params, matrices, evidence = _inputs()
+    seats, baseline, _, params, matrices, evidence = _inputs(use_roster=False)
     indexed = baseline.set_index("division_key")
     for idx, row in seats.iterrows():
         if row["division_key"] not in indexed.index:

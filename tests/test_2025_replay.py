@@ -1,5 +1,4 @@
 import pandas as pd
-import pytest
 
 from SRC.constants import PARTIES
 from SRC.forecast_engine import count
@@ -11,11 +10,6 @@ from SRC.loaders import (
 )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="The production primary builder still compresses historical OTH geography",
-)
 def test_replay_2025_seat_primaries_and_winners():
     params = load_params()
     params["on_geography_b"] = 1.0
@@ -25,7 +19,7 @@ def test_replay_2025_seat_primaries_and_winners():
     national_votes = votes[PARTIES].sum()
     historical_targets = (100 * national_votes / national_votes.sum()).to_dict()
     projected = apply_statewide_primary_adjustment(
-        load_seat_metadata(), historical_targets, load_partisan_vote_index(params),
+        load_seat_metadata(use_roster=False), historical_targets, load_partisan_vote_index(params),
         params=params, baseline_results_by_seat=load_baseline_results_by_seat(),
         baseline_primary_by_state=load_baseline_primary_by_state(),
     )

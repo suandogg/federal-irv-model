@@ -62,7 +62,7 @@ def division_key(value: str) -> str:
     return re.sub(r"\s+", " ", _normalise_division(value)).upper()
 
 
-def load_seat_metadata() -> pd.DataFrame:
+def load_seat_metadata(*, use_roster: bool = True) -> pd.DataFrame:
     df = _read_csv("SEAT_METADATA.csv")
     df = df.rename(
         columns={
@@ -135,6 +135,8 @@ def load_seat_metadata() -> pd.DataFrame:
     for party in PARTIES:
         df[party] = df[party] / row_totals.where(row_totals > 0, 1)
 
+    if not use_roster:
+        return df
     roster = load_roster(RAW_DIR / "ROSTER_2028.csv")
     if not roster.empty:
         roster["division_key"] = roster.division.map(division_key)

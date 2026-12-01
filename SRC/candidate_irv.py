@@ -236,8 +236,11 @@ def run_candidate_irv_for_seat(
             continue
         split = party in SPLIT_CATEGORIES or (party == "LNP" and len(records) > 1)
         if party == "LNP":
-            status = seat_row.get("second_coalition_status", "none")
-            selected = params.get("_second_coalition_draw", {}).get(key, status in {"confirmed", "likely"})
+            status = seat_row.get("second_coalition_status")
+            selected = params.get("_second_coalition_draw", {}).get(key, status in {"confirmed", "likely"} or (pd.isna(status) and len(records) > 1))
+            if split and not selected:
+                records = [min(records, key=lambda rec: (-rec["primary_votes"], rec["candidate_id"]))]
+                split = False
             national_fraction = seat_row.get("national_fraction")
             override = pd.notna(national_fraction)
             if selected and len(records) == 1:

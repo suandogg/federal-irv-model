@@ -26,12 +26,18 @@ for row in task.itertuples():
     if division in override:
         member, note, source = override[division]
     party = juniors.get(division, {"Farrer": "NP", "New England": "LP"}.get(division, ""))
+    status, probability = row.status, row.p_2028
+    if row.dual and row.StateAb == "WA":
+        status, probability = "confirmed", 1.0
+    elif row.dual:
+        probability = row.p_2028 or row.p_if_coalition_retires
+        status = "likely" if probability >= .5 else "possible"
     out.append(dict(division=division, current_holder_party=holder if holder in {"ALP","LNP","GRN","ON","IND"} else "OTH",
                     current_member=member, holder_change_since_2025="yes" if note else "unknown",
                     holder_change_note=note, retiring="yes" if pd.notna(row.retirement) else "unknown",
-                    second_coalition_status=row.status, second_coalition_party=party,
+                    second_coalition_status=status, second_coalition_party=party,
                     national_fraction=row.suggested_nat_fraction_if_new,
                     ind_candidate_status_override="", one_nation_contests="yes" if division in override else "",
                     source=source, date="2026-12-01", review="owner review",
-                    second_coalition_probability=row.p_2028))
+                    second_coalition_probability=probability))
 pd.DataFrame(out, columns=COLUMNS).to_csv(DATA / "raw/ROSTER_2028.csv", index=False)

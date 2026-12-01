@@ -51,6 +51,11 @@ result = run_senate(tuple(sorted(targets.items())))
 state_index = {row["state"]: row for row in result["states"]}
 baseline = result["current_chamber"]
 
+for state, projection in state_index.items():
+    if selected_state in ("National", state):
+        for party, target in projection["dropped_primary_targets"].items():
+            st.warning(f"{state} Senate: {party} target of {target:.2f}% was dropped because the ballot sample has no first preferences for that party.")
+
 if selected_state == "National":
     st.subheader("Projected Senate Chamber")
     summary = pd.DataFrame([

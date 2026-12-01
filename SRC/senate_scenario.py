@@ -75,6 +75,8 @@ def project_state(national_house_primary: dict[str, float], state: str, pvi: dic
     pvi = pvi or load_pvi()
     candidates, patterns, candidate_map = load_candidate_sample(state)
     targets = state_primary_targets(national_house_primary, state, pvi)
+    supported = {candidate_map.get(sequence[0], "OTH") for sequence in patterns}
+    dropped = {party: share for party, share in targets.items() if share > 0 and party not in supported}
     weighted = reweight_patterns(patterns, candidate_map, targets)
     vacancies = 2 if state in {"ACT", "NT"} else 6
     result = run_stv(candidates, weighted, vacancies)
@@ -82,6 +84,7 @@ def project_state(national_house_primary: dict[str, float], state: str, pvi: dic
     return {
         "state": state,
         "primary_targets": targets,
+        "dropped_primary_targets": dropped,
         "projected_seats": {party: projected[party] for party in PARTIES},
         "elected_candidates": result["elected"],
         "quota": result["quota"],

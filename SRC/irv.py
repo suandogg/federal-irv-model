@@ -352,7 +352,9 @@ def apply_statewide_primary_adjustment(
                         )
                     anchored_parties.add(party)
                     continue
-                if bool(use_logit.get(party, False)):
+                if party == "ON" and not row.get("on_contests", True):
+                    raw_values[party] = 0.0
+                elif bool(use_logit.get(party, False)):
                     raw_values[party] = inv_logit(logit(target_shares[party]) + strength * pvi_value)
                 elif low_base_taper and party == low_base_taper["party"]:
                     raw_values[party] = max(
@@ -377,6 +379,15 @@ def apply_statewide_primary_adjustment(
                 if raw_total > 0:
                     for party in PARTIES:
                         adjusted.at[idx, party] = raw_values[party] / raw_total
+
+    if "on_contests" in adjusted:
+        adjusted.loc[~adjusted["on_contests"], "ON"] = 0.0
+        if target_shares["ON"] and not adjusted["on_contests"].any():
+            adjusted.attrs["dropped_primary_targets"] = {"ON": target_shares["ON"] * 100}
+            target_shares["ON"] = 0.0
+            supported = sum(target_shares.values())
+            if supported:
+                target_shares = {party: share / supported for party, share in target_shares.items()}
 
     if target_total > 0 and iterations and len(adjusted):
         shares = adjusted[PARTIES].to_numpy(dtype=float, copy=True)

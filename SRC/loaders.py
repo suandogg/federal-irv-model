@@ -93,6 +93,7 @@ def load_seat_metadata() -> pd.DataFrame:
                 "current_mp",
                 "current_margin",
                 "ind_candidate_status",
+                "on_contests",
                 "ind_swing_responsiveness",
                 "notes",
             ]
@@ -106,6 +107,12 @@ def load_seat_metadata() -> pd.DataFrame:
     df["classification"] = df["classification_helper"].fillna(df["classification"])
     df = df.drop(columns=["classification_helper"])
     df["division"] = df["display_name"]
+
+    candidates = load_candidate_classification()
+    historical_on = set(candidates.loc[candidates["OfficialPartyCode"].eq("ON"), "Electorate"].map(division_key)) if not candidates.empty else set()
+    df["on_contests"] = df["on_contests"].map({"YES": True, "NO": False}).fillna(
+        df["division_key"].isin(historical_on)
+    ).astype(bool)
 
     for party in PARTIES:
         df[party] = df[party].map(_to_float)
@@ -163,6 +170,7 @@ def load_seat_helper() -> pd.DataFrame:
         fallback["current_mp"] = ""
         fallback["current_margin"] = ""
         fallback["ind_candidate_status"] = ""
+        fallback["on_contests"] = ""
         fallback["ind_swing_responsiveness"] = float("nan")
         fallback["notes"] = ""
         return fallback
@@ -179,6 +187,7 @@ def load_seat_helper() -> pd.DataFrame:
             "Current MP": "current_mp",
             "Current margin": "current_margin",
             "IND candidate status": "ind_candidate_status",
+            "One Nation contests": "on_contests",
             "IND swing responsiveness": "ind_swing_responsiveness",
             "Notes": "notes",
         }
@@ -205,6 +214,9 @@ def load_seat_helper() -> pd.DataFrame:
     df["current_mp"] = text_col("current_mp")
     df["current_margin"] = text_col("current_margin")
     df["ind_candidate_status"] = text_col("ind_candidate_status")
+    df["on_contests"] = text_col("on_contests").str.upper()
+    if not df["on_contests"].isin(["", "YES", "NO"]).all():
+        raise ValueError("One Nation contests must be Yes, No or blank")
     if "ind_swing_responsiveness" in df.columns:
         df["ind_swing_responsiveness"] = df["ind_swing_responsiveness"].map(
             lambda value: _to_float(value, default=float("nan"))
@@ -226,6 +238,7 @@ def load_seat_helper() -> pd.DataFrame:
             "current_mp",
             "current_margin",
             "ind_candidate_status",
+            "on_contests",
             "ind_swing_responsiveness",
             "notes",
         ]

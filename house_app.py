@@ -325,6 +325,8 @@ adjusted_seats = apply_statewide_primary_adjustment(
     baseline_results_by_seat=baseline_results_by_seat,
     baseline_primary_by_state=baseline_primary_by_state,
 )
+for party, target in adjusted_seats.attrs.get("dropped_primary_targets", {}).items():
+    st.warning(f"{party} national target of {target:.2f}% was dropped because the party contests no seats.")
 candidate_level_ind_enabled = (
     float(params.get("scalars", {}).get("USE_CANDIDATE_LEVEL_IND_IRV", 1.0)) >= 0.5
 )

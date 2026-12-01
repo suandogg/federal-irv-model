@@ -84,14 +84,12 @@ with right:
     ])
     table(senate_df.style.map(party_style, subset=["Party"]), width="stretch", hide_index=True)
 
-alp_house = house_seats.get("ALP", 0)
-lnp_house = house_seats.get("LNP", 0)
 if DISPLAY['SHOW_DASHBOARD_FORMATION_TABLE']:
-    st.subheader("Government Position")
-    if alp_house >= 76:
-        st.success(f"Labor majority government: {alp_house} House seats")
-    elif lnp_house >= 76:
-        st.success(f"Coalition majority government: {lnp_house} House seats")
+    st.subheader("House Majority")
+    majority = sum(house_seats.values()) // 2 + 1
+    largest = max(house_seats.values())
+    leaders = ", ".join(PARTY_LABELS[party] for party in PARTIES if house_seats.get(party) == largest)
+    if largest >= majority:
+        st.success(f"{leaders} has a House majority with {largest} seats.")
     else:
-        leader = "Labor" if alp_house >= lnp_house else "Coalition"
-        st.warning(f"Hung House. {leader} is the largest bloc; 76 seats are required for a majority.")
+        st.warning(f"Hung House. Largest seat count: {largest} ({leaders}). Majority requires {majority} seats.")

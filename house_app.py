@@ -406,23 +406,23 @@ summary_df = pd.DataFrame(
     [
         {
             "Party": PARTY_LABELS["ALP"],
-            "2PP %": alp_2pp,
-            "2PP Swing %": alp_2pp - baseline_2pp["ALP"],
+            "Equal-seat 2PP %": alp_2pp,
+            "Swing vs turnout-weighted 2025 2PP (pp)": alp_2pp - baseline_2pp["ALP"],
             "Seats": seat_counts.get("ALP", 0),
             "Seat Change": seat_counts.get("ALP", 0) - baseline_seats.get("ALP", 0),
         },
         {
             "Party": PARTY_LABELS["LNP"],
-            "2PP %": lnp_2pp,
-            "2PP Swing %": lnp_2pp - baseline_2pp["LNP"],
+            "Equal-seat 2PP %": lnp_2pp,
+            "Swing vs turnout-weighted 2025 2PP (pp)": lnp_2pp - baseline_2pp["LNP"],
             "Seats": seat_counts.get("LNP", 0),
             "Seat Change": seat_counts.get("LNP", 0) - baseline_seats.get("LNP", 0),
         },
         *[
             {
                 "Party": PARTY_LABELS[party],
-                "2PP %": 0.0,
-                "2PP Swing %": 0.0,
+                "Equal-seat 2PP %": 0.0,
+                "Swing vs turnout-weighted 2025 2PP (pp)": 0.0,
                 "Seats": seat_counts.get(party, 0),
                 "Seat Change": seat_counts.get(party, 0) - baseline_seats.get(party, 0),
             }
@@ -438,7 +438,7 @@ summary_style = (
         blackout_cell,
         subset=pd.IndexSlice[
             summary_df.index[2:],
-            ["2PP %", "2PP Swing %"]
+            ["Equal-seat 2PP %", "Swing vs turnout-weighted 2025 2PP (pp)"]
         ],
     )
 )
@@ -448,8 +448,8 @@ table(
     width="stretch",
     hide_index=True,
     column_config={
-        "2PP %": st.column_config.NumberColumn(format="%.2f%%"),
-        "2PP Swing %": st.column_config.NumberColumn(format="%.2f%%"),
+        "Equal-seat 2PP %": st.column_config.NumberColumn(format="%.2f%%"),
+        "Swing vs turnout-weighted 2025 2PP (pp)": st.column_config.NumberColumn(format="%.2f%%"),
     },
 )
 

@@ -228,6 +228,9 @@ def run_candidate_irv_for_seat(
             seat_row["LNP"] -= leakage
             for party in non_coalition:
                 seat_row[party] *= 1 + leakage / remainder
+    if coalition and coalition[0].get("party") in {"LP", "NP"}:
+        seat_row = seat_row.copy()
+        seat_row["coalition_party"] = coalition[0]["party"]
     base_result, base_trace = run_irv_for_seat(
         seat_row, matrix_info, params, apply_calibration=apply_calibration
     )
@@ -237,6 +240,7 @@ def run_candidate_irv_for_seat(
     coalition_senior = None
     coalition_split_source = ""
     subgroups = {}
+    affiliations = {}
     ids = {}
     for party in PARTIES:
         total = float(seat_row.get(party, 0.0) or 0.0)
@@ -291,6 +295,7 @@ def run_candidate_irv_for_seat(
             names[entity] = record["candidate_name"]
             subgroups[entity] = record.get("subgroup", "")
             ids[entity] = record["candidate_id"]
+            affiliations[entity] = record.get("party", "LNP")
 
     if not any(":" in entity for entity in votes):
         base_result["candidate_mode"] = False
@@ -348,6 +353,7 @@ def run_candidate_irv_for_seat(
                 seat_flow_evidence=seat_flow_evidence,
                 aec_row_party=eliminated_category,
                 seat_class=str(seat_row.get("classification", "") or ""),
+                coalition_party=affiliations.get(eliminated, seat_row.get("coalition_party", "LNP")),
             )
             weights = _split_category_weights(category_weights, category_recipients, votes)
             basis = diagnostic.get("basis", basis)

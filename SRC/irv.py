@@ -50,6 +50,7 @@ def run_irv_for_seat(
             seat_flow_evidence=seat_flow_evidence,
             aec_row_party=eliminated,
             seat_class=seat_class,
+            coalition_party=seat_row.get("coalition_party", "LNP"),
         )
 
         transfer = votes.get(eliminated, 0.0)
@@ -198,6 +199,7 @@ def run_forced_set(
             seat_flow_evidence=seat_flow_evidence,
             aec_row_party=eliminated,
             seat_class=seat_class,
+            coalition_party=seat_row.get("coalition_party", "LNP"),
         )
 
         transfer = votes.get(eliminated, 0.0)

@@ -42,7 +42,6 @@ PRODUCTION_SYNC_CSV_FILES = frozenset(
         "IDEOLOGY.csv",
         "SIPHON.csv",
         "Proj_2CP.csv",
-        "PRIMARY_2CP.csv",
         *{
             f"PREF_MATRIX_{state}.csv"
             for state in ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]

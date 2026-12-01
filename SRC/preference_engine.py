@@ -277,6 +277,7 @@ def _central_preference_weights(
     seat_flow_evidence: dict[str, dict] | None = None,
     aec_row_party: str | None = None,
     seat_class: str = "",
+    coalition_party: str = "LNP",
 ) -> tuple[dict[str, float], dict]:
     elim = str(elim_party or "").strip().upper()
     alive_arr = [p for p in [str(p).strip().upper() for p in alive_parties] if p in PARTIES]
@@ -368,23 +369,25 @@ def _central_preference_weights(
             **evidence_diagnostic,
         }
 
-    # Explicit final-pair priors are deliberate model inputs and take
-    # precedence over pooled fallback evidence for the same alive set.
-    if elim == "LNP" and alive == {"ALP", "ON"}:
-        baselines = params.get("baselines", {})
-        p_on = baselines.get("LNP_TO_ON_BY_SEAT", {}).get(str(division_key or "").upper())
-        if p_on is None:
-            p_on = baselines.get("LNP_TO_ON", {}).get(
-                seat_state,
-                baselines.get("LNP_TO_ON", {}).get("NAT"),
+    if elim == "LNP" and "ON" in alive and len(alive) > 1:
+        models = params.get("coalition_on_flows", {})
+        profiles = models.get(coalition_party, models.get("LNP", {}))
+        model = profiles.get(alive_key, profiles.get("wider"))
+        if model is not None:
+            centre, spread = model
+            p_on = _clamp01(centre + params.get("_coalition_on_offset", 0.0)
+                            + spread * params.get("_coalition_on_z", 0.0))
+            remaining = alive - {"ON"}
+            prior = params.get("ideology", {}).get(elim, {})
+            other_weights = _normalise_alive(
+                [base[i] if aec_usable else prior.get(party, 0.0)
+                 for i, party in enumerate(PARTIES)], remaining
             )
-        if p_on is not None and math.isfinite(float(p_on)):
-            out = [0.0] * len(PARTIES)
-            out[PARTIES.index("ON")] = float(p_on)
-            out[PARTIES.index("ALP")] = 1.0 - float(p_on)
-            vec = _normalise_alive(out, alive)
-            return _dict_from_vector(vec), {
-                "basis": "lnp_to_alp_on_state_baseline",
+            out = _dict_from_vector([(1 - p_on) * value for value in other_weights])
+            out["ON"] = p_on
+            return out, {
+                "basis": "coalition_on_directional_evidence",
+                "coalition_on_party": coalition_party,
                 "coverage": coverage,
                 "missing": [PARTIES[i] for i in missing],
                 "anchor_weight": 0.0,
@@ -670,6 +673,8 @@ def get_preference_weights(*args, **kwargs):
         import inspect
         bound = inspect.signature(_central_preference_weights).bind(*args, **kwargs)
         kwargs = bound.arguments
+    if diagnostic.get('basis') == 'coalition_on_directional_evidence':
+        return weights, diagnostic
     from .forecast_preferences import perturb
     weights = perturb(weights, kwargs['elim_party'], diagnostic.get('basis',''),
                       kwargs.get('seat_class',''), kwargs['params'],

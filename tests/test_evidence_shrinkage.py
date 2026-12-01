@@ -119,10 +119,7 @@ class EvidenceShrinkageTests(unittest.TestCase):
                 "POOL_SHRINKAGE_K": 0,
                 "MATRIX_POSTERIOR_BLEND_WEIGHT": 0,
             },
-            "baselines": {
-                "LNP_TO_ON": {"NSW": 0.70, "NAT": 0.71},
-                "LNP_TO_ON_BY_SEAT": {},
-            },
+            "coalition_on_flows": {"LNP": {"ALP+ON": (.70, .10)}},
             "ideology": {"LNP": {"ALP": 0.1, "ON": 0.9}},
             "POSTERIOR_SCENARIO_EVIDENCE": {
                 "LNP|ALP+ON": {
@@ -139,7 +136,7 @@ class EvidenceShrinkageTests(unittest.TestCase):
             params=params,
             seat_state="NSW",
         )
-        self.assertEqual(diagnostic["basis"], "lnp_to_alp_on_state_baseline")
+        self.assertEqual(diagnostic["basis"], "coalition_on_directional_evidence")
         self.assertAlmostEqual(weights["ON"], 0.70)
 
     def test_exact_flow_uses_category_evidence_multiplier(self):

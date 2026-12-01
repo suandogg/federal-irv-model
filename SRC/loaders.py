@@ -540,19 +540,7 @@ def load_params(*, legacy: bool = False) -> dict:
         "on_geography_b": forecast_settings["ON_GEOGRAPHY_B"],
         **({"legacy_primary_builder": True} if legacy else {}),
         "primary_model": load_primary_model_params(param_df),
-        "baselines": {
-            "LNP_TO_ON": {
-                "NSW": 0.743,
-                "QLD": 0.733,
-                "VIC": 0.699,
-                "WA": 0.692,
-                "SA": 0.685,
-                "NT": 0.666,
-                "TAS": 0.592,
-                "NAT": 0.716,
-            },
-            "LNP_TO_ON_BY_SEAT": load_lnp_to_on_by_seat(),
-        },
+        "coalition_on_flows": {} if legacy else load_coalition_on_flows(),
         "POSTERIOR_SCENARIOS": load_posterior_scenarios(),
         "POSTERIOR_SCENARIO_EVIDENCE": load_posterior_scenario_evidence(),
         "POSTERIOR_SCENARIO_EVIDENCE_BY_CLASS": load_posterior_scenario_evidence_by_class(),
@@ -702,53 +690,17 @@ def load_primary_model_params(param_df: pd.DataFrame) -> dict:
     return out
 
 
-def load_lnp_to_on_by_seat() -> dict[str, float]:
-    return load_primary_2cp_lnp_to_on()
-
-
-def load_primary_2cp_lnp_to_on() -> dict[str, float]:
-    path = RAW_DIR / "PRIMARY_2CP.csv"
-    if not path.exists():
-        return {}
-
-    header_row = 0
-    with path.open(newline="") as handle:
-        for i, line in enumerate(handle):
-            if line.upper().startswith("SEAT,FINALA,FINALB,PARTY,"):
-                header_row = i
-                break
-
-    df = pd.read_csv(path, header=header_row)
-    required = {"Seat", "FinalA", "FinalB", "Party", "ShareToA", "ShareToB"}
-    if not required.issubset(df.columns):
-        return {}
-
-    out = {}
-    for _, row in df.iterrows():
-        seat = str(row.get("Seat") or "").strip()
-        if not seat:
-            continue
-
-        final_a = str(row.get("FinalA") or "").strip().upper()
-        final_b = str(row.get("FinalB") or "").strip().upper()
-        party = str(row.get("Party") or "").strip().upper()
-        if party != "ON" or {final_a, final_b} != {"ALP", "LNP"}:
-            continue
-
-        share_a = _to_float(row.get("ShareToA"), default=None)
-        share_b = _to_float(row.get("ShareToB"), default=None)
-        if share_a is None or share_b is None:
-            continue
-
-        if final_a == "LNP":
-            lnp_to_on = share_a
-        else:
-            lnp_to_on = share_b
-
-        if 0 <= lnp_to_on <= 1:
-            out[division_key(seat)] = lnp_to_on
-
-    return out
+def load_coalition_on_flows() -> dict:
+    rows = _read_csv("COALITION_ON_FLOWS.csv")
+    values = {}
+    for row in rows.itertuples():
+        if not (0 <= row.Central <= 1 and 0 <= row.Spread <= 1):
+            raise ValueError("Invalid Coalition-to-One Nation centre or spread")
+        fields = values.setdefault(row.Party, {})
+        if row.Field in fields:
+            raise ValueError("Duplicate Coalition-to-One Nation field")
+        fields[row.Field] = (row.Central, row.Spread)
+    return values
 
 
 def load_ideology() -> dict[str, dict[str, float]]:

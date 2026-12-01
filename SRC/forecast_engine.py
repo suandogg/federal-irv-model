@@ -170,6 +170,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         if structured_width is not None else None
     )
     roster_rng = np.random.default_rng(np.random.SeedSequence([settings['SEED'], 3]))
+    coalition_on_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 4]))
     draw_roster = any(value for key, value in settings.items() if "_SD" in key)
     roster = [
         (row.division_key, row.second_coalition_probability)
@@ -186,6 +187,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         national = draw_targets(targets,settings,rng)
         draw_params = copy.deepcopy(params)
         if draw_roster:
+            draw_params["_coalition_on_z"] = coalition_on_rng.normal()
             draw_params["_second_coalition_draw"] = {
                 key: roster_rng.random() < probability for key, probability in roster
             }

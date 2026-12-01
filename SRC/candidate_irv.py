@@ -251,7 +251,7 @@ def run_candidate_irv_for_seat(
             subgroups[entity] = record.get("subgroup", "")
             ids[entity] = record["candidate_id"]
 
-    if len(votes) <= 2 or not any(":" in entity for entity in votes):
+    if not any(":" in entity for entity in votes):
         base_result["candidate_mode"] = False
         base_result["winner_candidate"] = names.get(base_result["winner"], "")
         return base_result, base_trace
@@ -293,7 +293,8 @@ def run_candidate_irv_for_seat(
 
         if weights is None:
             eliminated_category = _entity_category(eliminated)
-            alive_categories = sorted({_entity_category(entity) for entity in alive_after})
+            category_recipients = alive_after - {other_coalition} if senior_first else alive_after
+            alive_categories = sorted({_entity_category(entity) for entity in category_recipients})
             category_weights, diagnostic = get_preference_weights(
                 elim_party=eliminated_category,
                 alive_parties=alive_categories,
@@ -307,7 +308,7 @@ def run_candidate_irv_for_seat(
                 aec_row_party=eliminated_category,
                 seat_class=str(seat_row.get("classification", "") or ""),
             )
-            weights = _split_category_weights(category_weights, alive_after, votes)
+            weights = _split_category_weights(category_weights, category_recipients, votes)
             basis = diagnostic.get("basis", basis)
             if senior_first:
                 others = alive_after - {other_coalition}
@@ -359,7 +360,8 @@ def run_candidate_irv_for_seat(
 
     final = sorted(alive, key=lambda entity: (-votes[entity], entity))
     final_total = sum(votes[entity] for entity in final)
-    winner_entity, runner_entity = final[0], final[1]
+    winner_entity = final[0]
+    runner_entity = final[1] if len(final) > 1 else ""
     base_result.update(
         {
             "candidate_mode": True,
@@ -368,8 +370,8 @@ def run_candidate_irv_for_seat(
             "winner_candidate": names.get(winner_entity, ""),
             "runner_up_candidate": names.get(runner_entity, ""),
             "winner_pct": votes[winner_entity] / final_total,
-            "runner_up_pct": votes[runner_entity] / final_total,
-            "final_two": "+".join(sorted([_entity_category(winner_entity), _entity_category(runner_entity)])),
+            "runner_up_pct": votes.get(runner_entity, 0.0) / final_total,
+            "final_two": "+".join(sorted(_entity_category(entity) for entity in final)),
             "elimination_order": ">".join(row["eliminated"] for row in trace),
             "candidate_elimination_order": ">".join(row["eliminated_entity"] for row in trace),
             **{f"{party}_final": sum(votes[entity] for entity in final if _entity_category(entity) == party)

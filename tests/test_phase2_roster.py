@@ -45,3 +45,15 @@ def test_senior_first_flow_uses_explicit_labor_only_parameter():
         assert trace[1]["basis"] == "assumed_coalition_senior_first"
         assert trace[1]["LNP_flow"] == share
         assert result["LNP_final"] == pytest.approx(.224 + share * .216)
+
+
+def test_coalition_only_primary_can_finish_with_two_coalition_candidates():
+    seats = load_seat_metadata()
+    seat = seats.query("division_key == 'BENDIGO'").iloc[0].copy()
+    seat[["ALP", "LNP", "GRN", "ON", "IND", "OTH"]] = [0, 1, 0, 0, 0, 0]
+    result, _ = run_candidate_irv_for_seat(
+        seat, load_preference_matrices()["BENDIGO"], load_params(), load_candidate_irv_evidence()
+    )
+    assert result["final_two"] == "LNP+LNP"
+    assert result["winner_candidate"] == "Andrew Lethlean"
+    assert result["LNP_final"] == 1

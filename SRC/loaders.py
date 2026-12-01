@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import re
 import csv
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from .constants import PARTIES, STATE_ORDER
+from .model_params import LEGACY_SCALARS, SCALAR_DEFAULTS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -475,13 +477,23 @@ def load_params() -> dict:
     param_df = _read_csv("PARAMS.csv", header=None)
     scalars = {}
 
-    for _, row in param_df.iterrows():
-        key = str(row.iloc[0] or "").strip().upper()
-        if not key:
+    headings = {"ELIMINATED", "MINORPARTY", "GEOGRAPHY", "INNERMETRO", "OUTERMETRO", "PROVINCIAL", "RURAL"}
+    for _, row in param_df.fillna("").iterrows():
+        key = str(row.iloc[0]).strip().upper()
+        if not key or key in PARTIES or key in headings or key.startswith("ADJUSTS PREFERENCE FLOWS BY GEOGRAPHY."):
             continue
+        if key not in SCALAR_DEFAULTS and key not in LEGACY_SCALARS:
+            raise ValueError(f"Unknown PARAMS key: {key}")
+        if key in scalars:
+            raise ValueError(f"Duplicate PARAMS key: {key}")
         value = _to_float(row.iloc[1], default=None)
-        if value is not None:
-            scalars[key] = value
+        if value is None or not math.isfinite(value):
+            raise ValueError(f"PARAMS {key} must be finite and numeric")
+        scalars[key] = value
+
+    missing = set(SCALAR_DEFAULTS) - scalars.keys()
+    if missing:
+        raise ValueError("Missing PARAMS keys: " + ", ".join(sorted(missing)))
 
     return {
         "scalars": scalars,
@@ -612,33 +624,39 @@ def load_category_flow_overrides() -> dict[tuple[str, str, str], dict]:
 
 
 def load_primary_model_params(param_df: pd.DataFrame) -> dict:
-    out = {
-        "a": {party: 1.0 for party in PARTIES},
-        "use_logit": {party: False for party in PARTIES},
-    }
-
-    for row_idx in range(param_df.shape[0]):
-        for col_idx in range(max(param_df.shape[1] - 1, 0)):
-            left = str(param_df.iat[row_idx, col_idx] or "").strip().upper()
-            right = str(param_df.iat[row_idx, col_idx + 1] or "").strip().upper()
-            if left != "PARTY":
+    blocks = {"A": "a", "USELOGIT": "use_logit"}
+    out = {}
+    data = param_df.fillna("")
+    for row_idx in range(len(data)):
+        for col_idx in range(data.shape[1] - 1):
+            if str(data.iat[row_idx, col_idx]).strip().upper() != "PARTY":
                 continue
-
-            if right == "A":
-                for value_idx in range(row_idx + 1, param_df.shape[0]):
-                    party = str(param_df.iat[value_idx, col_idx] or "").strip().upper()
-                    if party not in PARTIES:
-                        break
-                    out["a"][party] = _to_float(param_df.iat[value_idx, col_idx + 1], default=out["a"][party])
-
-            if right == "USELOGIT":
-                for value_idx in range(row_idx + 1, param_df.shape[0]):
-                    party = str(param_df.iat[value_idx, col_idx] or "").strip().upper()
-                    if party not in PARTIES:
-                        break
-                    raw = str(param_df.iat[value_idx, col_idx + 1] or "").strip().upper()
-                    out["use_logit"][party] = raw in {"TRUE", "YES", "1", "Y"}
-
+            header = str(data.iat[row_idx, col_idx + 1]).strip().upper()
+            if header not in blocks or blocks[header] in out:
+                raise ValueError(f"Unknown or duplicate PARAMS primary block: {header}")
+            values = {}
+            for offset in range(1, len(PARTIES) + 1):
+                if row_idx + offset >= len(data):
+                    break
+                party = str(data.iat[row_idx + offset, col_idx]).strip().upper()
+                raw = data.iat[row_idx + offset, col_idx + 1]
+                if party not in PARTIES or party in values:
+                    raise ValueError(f"Unknown or duplicate PARAMS primary party: {party}")
+                if header == "A":
+                    value = _to_float(raw, default=None)
+                    if value is None or not math.isfinite(value):
+                        raise ValueError(f"PARAMS primary strength for {party} must be finite and numeric")
+                else:
+                    flag = str(raw).strip().upper()
+                    if flag not in {"TRUE", "YES", "1", "Y", "FALSE", "NO", "0", "N"}:
+                        raise ValueError(f"PARAMS UseLogit for {party} must be a Boolean")
+                    value = flag in {"TRUE", "YES", "1", "Y"}
+                values[party] = value
+            if set(values) != set(PARTIES):
+                raise ValueError(f"Missing parties in PARAMS primary block: {header}")
+            out[blocks[header]] = values
+    if set(out) != set(blocks.values()):
+        raise ValueError("Missing PARAMS primary block")
     return out
 
 

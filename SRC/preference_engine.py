@@ -70,15 +70,15 @@ def _evidence_shrinkage_enabled(params: dict) -> bool:
 
 
 def _nearest_field_enabled(params: dict) -> bool:
-    return _scalar(params, "USE_NEAREST_FIELD_MATCHING", 1.0) >= 0.5
+    return _scalar(params, "USE_NEAREST_FIELD_MATCHING", 0.0) >= 0.5
 
 
 def _nearest_field_options(params: dict) -> dict:
-    max_distance = _scalar(params, "NEAREST_FIELD_MAX_DISTANCE", 99.0)
+    max_distance = _scalar(params, "NEAREST_FIELD_MAX_DISTANCE", 1.0)
     return {
         "max_distance": int(max_distance) if max_distance < 99 else None,
         "require_all_requested": (
-            _scalar(params, "NEAREST_FIELD_REQUIRE_ALL_REQUESTED", 0.0) >= 0.5
+            _scalar(params, "NEAREST_FIELD_REQUIRE_ALL_REQUESTED", 1.0) >= 0.5
         ),
     }
 
@@ -88,7 +88,7 @@ def _seat_shrinkage_k(params: dict, division_key: str | None) -> float:
     override = params.get("SEAT_SHRINKAGE_K_BY_DIVISION", {}).get(key)
     if override is not None:
         return max(float(override), 0.0)
-    return _scalar(params, "SEAT_SHRINKAGE_K", 1.0)
+    return _scalar(params, "SEAT_SHRINKAGE_K", 0.0)
 
 
 def _scenario_evidence_diagnostic(
@@ -134,11 +134,11 @@ def _shrunk_pooled_scenario(
         parties=parties,
         seats=int(evidence.get("seat_observations", evidence.get("seats", 0)) or 0),
         variance=evidence.get("between_seat_variance", {}),
-        shrinkage_k=_scalar(params, "POOL_SHRINKAGE_K", 1.0),
+        shrinkage_k=_scalar(params, "POOL_SHRINKAGE_K", 0.5),
     )
     class_weight = None
     class_seats = 0
-    use_class = _scalar(params, "USE_CLASS_EFFECTS", 1.0) >= 0.5
+    use_class = _scalar(params, "USE_CLASS_EFFECTS", 0.0) >= 0.5
     class_evidence = params.get(
         "POSTERIOR_SCENARIO_EVIDENCE_BY_CLASS", {}
     ).get(str(seat_class or "").strip(), {})
@@ -558,7 +558,7 @@ def _central_preference_weights(
             requested_alive=[party for party in PARTIES if party in alive],
             scenario_evidence=params.get("POSTERIOR_SCENARIO_EVIDENCE", {}),
             ideology_prior=params.get("ideology", {}).get(elim, {}),
-            shrinkage_k=_scalar(params, "NEAREST_FIELD_SHRINKAGE_K", 1.0),
+            shrinkage_k=_scalar(params, "NEAREST_FIELD_SHRINKAGE_K", 0.5),
             **_nearest_field_options(params),
         )
         if nearest:

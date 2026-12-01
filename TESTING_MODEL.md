@@ -64,3 +64,7 @@ The House, Forecast and Dashboard views share the switch, and the Senate is unaf
 **Why.** At the late-October 2026 Newspoll level (ALP 27, ON 28, LNP 21), additive swing put Indi at 1.3% Labor centrally and below 1% in about half of draws. In the 2010 and 2013 Labor falls, additive swing under-predicted low-Labor divisions by 3–4 points, and the taper roughly halved that bias. K is carried over from Victoria, not fitted.
 
 **Effect at ALP 27 / ON 28** (200 draws, default settings): average seats ALP 65.5 → 65.4, LNP 33.9 → 32.1, IND 9.9 → 11.6. Labor's average across divisions sits about 0.6pp higher than with the switch off. Groom and Grey are sensitive to exclusion order and can change winner on small Labor movements.
+
+## Central PARAMS validation
+
+The runtime requires all active scalar keys and complete primary strength and UseLogit blocks. It rejects unknown and duplicate scalar keys and invalid values. Rows marked legacy are recognised for workbook compatibility and have no runtime effect. Conditional rows may be inactive under the committed switches. The legacy preference matrix, minor-party uplift and geography blocks at the top of PARAMS are unused by the Python count.

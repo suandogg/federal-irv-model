@@ -115,6 +115,17 @@ def load_seat_metadata() -> pd.DataFrame:
     df["on_contests"] = df["on_contests"].eq("YES") | (
         df["on_contests"].fillna("").eq("") & df["division_key"].isin(historical_on)
     )
+    # 2025 formal votes weight national calibration so seat primaries
+    # average to turnout-weighted national targets, as published.
+    df["formal_votes"] = float("nan")
+    if not candidates.empty and {"Electorate", "PrimaryVotes"}.issubset(candidates.columns):
+        rows = candidates
+        if "Election" in rows.columns:
+            election = pd.to_numeric(rows["Election"], errors="coerce")
+            rows = rows[election.eq(election.max())]
+        votes = pd.to_numeric(rows["PrimaryVotes"], errors="coerce")
+        formal = votes.groupby(rows["Electorate"].map(division_key)).sum()
+        df["formal_votes"] = df["division_key"].map(formal).where(lambda v: v > 0)
 
     for party in PARTIES:
         df[party] = df[party].map(_to_float)

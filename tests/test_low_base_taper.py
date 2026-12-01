@@ -8,7 +8,7 @@ from SRC.loaders import (load_seat_metadata, load_params, load_preference_matric
 from SRC.candidate_irv import load_candidate_irv_evidence
 from SRC.forecast_engine import run_forecast, perturb_local_primaries
 from SRC.forecast_params import defaults
-from SRC.irv import apply_statewide_primary_adjustment
+from SRC.irv import apply_statewide_primary_adjustment, calibration_weights
 from SRC.low_base_taper import (load_taper_config, validate_config, tapered_primary, error_scale, with_taper,
                                 DEFAULT_K)
 
@@ -69,8 +69,9 @@ class LowBaseTaperTests(unittest.TestCase):
             np.testing.assert_allclose(frame[PARTIES].sum(axis=1), 1)
         self.assertLess(off.at['INDI', 'ALP'], .02)
         self.assertGreater(on.at['INDI', 'ALP'], .04)
-        np.testing.assert_allclose(on[PARTIES].mean(), np.array(list(NEWSPOLL_LOW.values()))/100, atol=1e-9)
-        np.testing.assert_allclose(off[PARTIES].mean(), on[PARTIES].mean(), atol=1e-9)
+        national = lambda frame: calibration_weights(frame) @ frame[PARTIES].to_numpy()
+        np.testing.assert_allclose(national(on), np.array(list(NEWSPOLL_LOW.values()))/100, atol=1e-9)
+        np.testing.assert_allclose(national(off), national(on), atol=1e-9)
         np.testing.assert_array_equal(on['IND'].eq(0), off['IND'].eq(0))
         raw_off = self.build(NEWSPOLL_LOW, self.params, iterations=0)
         raw_on = self.build(NEWSPOLL_LOW, with_taper(self.params, True, self.national), iterations=0)

@@ -3,7 +3,7 @@ import pytest
 
 from SRC import loaders
 from SRC.constants import PARTIES
-from SRC.irv import apply_statewide_primary_adjustment
+from SRC.irv import apply_statewide_primary_adjustment, calibration_weights
 from SRC.senate_scenario import continuing_seats
 
 
@@ -15,8 +15,26 @@ def test_stress_calibration_keeps_act_one_nation_absent():
         seats, targets, loaders.load_partisan_vote_index(params), params,
         loaders.load_baseline_results_by_seat(), loaders.load_baseline_primary_by_state(),
     )
-    assert (adjusted[PARTIES].mean() * 100).to_dict() == pytest.approx(targets, abs=1e-7)
+    weights = calibration_weights(adjusted)
+    national = dict(zip(PARTIES, weights @ adjusted[PARTIES].to_numpy() * 100))
+    assert national == pytest.approx(targets, abs=1e-7)
     assert adjusted.loc[adjusted.state.eq("ACT"), "ON"].eq(0).all()
+
+
+def test_calibration_is_turnout_weighted():
+    seats = loaders.load_seat_metadata()
+    assert seats["formal_votes"].notna().all()
+    assert seats["formal_votes"].sum() == pytest.approx(15_490_236)
+    params = loaders.load_params()
+    targets = dict(zip(PARTIES, [34.56, 31.82, 12.2, 6.4, 7.27, 7.75]))
+    adjusted = apply_statewide_primary_adjustment(
+        seats, targets, loaders.load_partisan_vote_index(params), params,
+        loaders.load_baseline_results_by_seat(), loaders.load_baseline_primary_by_state(),
+    )
+    weighted = calibration_weights(adjusted) @ adjusted[PARTIES].to_numpy() * 100
+    assert dict(zip(PARTIES, weighted)) == pytest.approx(targets, abs=1e-7)
+    # Equal-seat means legitimately differ from national shares.
+    assert abs(adjusted["ALP"].mean() * 100 - 34.56) > 0.05
 
 
 def test_unknown_and_missing_params_raise(monkeypatch):

@@ -252,6 +252,24 @@ def run_irv_all(
     return pd.DataFrame(results), pd.DataFrame(traces)
 
 
+def calibration_weights(seats: pd.DataFrame):
+    """Seat weights for national calibration, summing to one.
+
+    National targets are turnout-weighted shares, so seats are weighted by
+    2025 formal votes. Seats without a count take the mean; with no counts at
+    all, every seat counts equally.
+    """
+    count = len(seats)
+    if "formal_votes" not in seats:
+        return pd.Series(1.0 / count, index=seats.index).to_numpy()
+    votes = pd.to_numeric(seats["formal_votes"], errors="coerce")
+    votes = votes.where(votes > 0)
+    if votes.notna().sum() == 0:
+        return pd.Series(1.0 / count, index=seats.index).to_numpy()
+    votes = votes.fillna(votes.mean())
+    return (votes / votes.sum()).to_numpy()
+
+
 def apply_statewide_primary_adjustment(
     seats: pd.DataFrame,
     targets: dict[str, float],
@@ -412,8 +430,9 @@ def apply_statewide_primary_adjustment(
     if target_total > 0 and iterations and len(adjusted):
         shares = adjusted[PARTIES].to_numpy(dtype=float, copy=True)
         target = pd.Series(target_shares).reindex(PARTIES).to_numpy()
+        weights = calibration_weights(adjusted)
         for _ in range(iterations):
-            current = shares.mean(axis=0)
+            current = weights @ shares
             if max(abs(current - target)) < 1e-10:
                 break
             scale = target / pd.Series(current).where(current > 0, 1).to_numpy()

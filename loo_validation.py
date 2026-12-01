@@ -231,7 +231,7 @@ def _metrics(
     return mae, brier
 
 
-def build_flow_validation() -> tuple[pd.DataFrame, pd.DataFrame]:
+def build_flow_validation(*, pool_grid=POOL_K_GRID, ideology_by_seat=None) -> tuple[pd.DataFrame, pd.DataFrame]:
     observations = _observations()
     matrices = load_preference_matrices()
     params = load_params()
@@ -246,7 +246,7 @@ def build_flow_validation() -> tuple[pd.DataFrame, pd.DataFrame]:
         for seat_key in loo_evidence_cache
     }
 
-    for pool_k in POOL_K_GRID:
+    for pool_k in pool_grid:
         for scenario_key, by_seat in observations.items():
             for seat_key, actual in by_seat.items():
                 loo_shares, loo_evidence = loo_evidence_cache[seat_key]
@@ -261,7 +261,7 @@ def build_flow_validation() -> tuple[pd.DataFrame, pd.DataFrame]:
                     predicted = _hybrid_prediction(
                         scenario_key,
                         matrix_info,
-                        params,
+                        {**params, "ideology": (ideology_by_seat or {}).get(seat_key, params["ideology"])},
                         loo_shares,
                         loo_evidence,
                         pool_k,

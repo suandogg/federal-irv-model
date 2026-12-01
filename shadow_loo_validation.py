@@ -345,6 +345,7 @@ def _metrics(actual: dict[str, float], predicted: dict[str, float]) -> dict[str,
 
 def build_shadow_loo_validation(
     path: Path = FLOW_OUTPUT,
+    *, pool_grid=POOL_K_GRID, ideology_by_seat=None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     targets, sources = build_validation_observations(path)
     ideology = load_params().get("ideology", {})
@@ -363,11 +364,11 @@ def build_shadow_loo_validation(
         for seat, target in by_seat.items():
             actual = target["shares"]
             for method in EVIDENCE_METHODS:
-                for pool_k in POOL_K_GRID:
+                for pool_k in pool_grid:
                     predicted, match_type, evidence_weight, loo_seats = predict_distribution(
                         scenario,
                         pooled_cache[method][seat],
-                        ideology,
+                        (ideology_by_seat or {}).get(seat, ideology),
                         pool_k,
                     )
                     metrics = _metrics(actual, predicted)

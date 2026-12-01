@@ -1,0 +1,13 @@
+scenario,item,seat,before,after
+default,1,BRADFIELD,IND,LNP
+default,1,GOLDSTEIN,IND,LNP
+default,1,BEAN,IND,ALP
+default,3,BENDIGO,ALP,LNP
+default,combined,BRADFIELD,IND,LNP
+default,combined,GOLDSTEIN,IND,LNP
+default,combined,BENDIGO,ALP,LNP
+default,combined,BEAN,IND,ALP
+on28,1,DEAKIN,LNP,ALP
+on28,3,GREY,ON,LNP
+on28,combined,DEAKIN,LNP,ALP
+on28,combined,GREY,ON,LNP

@@ -32,7 +32,7 @@ All draw allocations must be complete. Balancing failure aborts the run. Means s
 
 Downloads include seat probabilities and MCSEs, party seat counts by draw, national primary targets by draw, seat winners by draw and a manifest. The source hash covers every SRC Python file. The calculation fingerprint includes primary/evidence data, model parameters, candidate evidence, central primaries, uncertainty settings and calibration. The UI additionally includes sync status when invalidating cached results. Narrower/wider runs scale SDs only and never edit the workbook.
 
-`python3 -m unittest discover -s tests -p 'test_forecast.py' -v` checks zero-SD full-House winner/margin/2PP parity, reproducibility, immutability, totals, probabilities, structural zeros, government boundaries, strict validation and source-specific preference effects. The full production count is reused without optimisation, so there is no alternate fast-count implementation requiring separate parity.
+`python3 -m pytest tests` checks zero-SD full-House winner/margin/2PP parity, reproducibility, immutability, totals, probabilities, structural zeros, government boundaries, strict validation and source-specific preference effects. The full production count is reused without optimisation, so there is no alternate fast-count implementation requiring separate parity.
 
 Live native Sheet values and formatting were read back after creation. The Forecast and DISPLAY PARAMS tabs were also inspected in the browser. Hosted deployment has not been performed.
 

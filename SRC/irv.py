@@ -259,7 +259,7 @@ def apply_statewide_primary_adjustment(
     params: dict | None = None,
     baseline_results_by_seat: pd.DataFrame | None = None,
     baseline_primary_by_state: dict[str, dict[str, float]] | None = None,
-    iterations: int = 8,
+    iterations: int = 500,
 ) -> pd.DataFrame:
     adjusted = seats.copy()
 
@@ -378,20 +378,17 @@ def apply_statewide_primary_adjustment(
                     for party in PARTIES:
                         adjusted.at[idx, party] = raw_values[party] / raw_total
 
-    # PVI-anchored GRN/IND values already encode their national response.
-    # Global calibration would shrink their geographic concentration a second time.
-    calibration_iterations = 0 if not baseline_by_seat.empty else iterations
-    for _ in range(calibration_iterations):
-        current_totals = {party: adjusted[party].sum() for party in PARTIES}
-        current_total = sum(current_totals.values())
-
-        for party in PARTIES:
-            current_share = current_totals[party] / current_total if current_total > 0 else 0.0
-            multiplier = target_shares[party] / current_share if current_share > 0 else 1.0
-            adjusted[party] = adjusted[party] * multiplier
-
-        row_totals = adjusted[PARTIES].sum(axis=1)
-        for party in PARTIES:
-            adjusted[party] = adjusted[party] / row_totals.where(row_totals > 0, 1.0)
+    if target_total > 0 and iterations and len(adjusted):
+        shares = adjusted[PARTIES].to_numpy(dtype=float, copy=True)
+        target = pd.Series(target_shares).reindex(PARTIES).to_numpy()
+        for _ in range(iterations):
+            current = shares.mean(axis=0)
+            if max(abs(current - target)) < 1e-10:
+                break
+            scale = target / pd.Series(current).where(current > 0, 1).to_numpy()
+            shares *= scale
+            totals = shares.sum(axis=1)
+            shares /= pd.Series(totals).where(totals > 0, 1).to_numpy()[:, None]
+        adjusted[PARTIES] = shares
 
     return adjusted

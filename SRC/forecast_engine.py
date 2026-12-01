@@ -9,7 +9,7 @@ import pandas as pd
 from .constants import PARTIES
 from .forecast_params import validate
 from .irv import apply_statewide_primary_adjustment, run_irv_all
-from .candidate_irv import run_candidate_irv_all
+from .candidate_irv import prospective_coalition_party, run_candidate_irv_all
 from .low_base_taper import error_scale, validate_config as validate_taper
 
 
@@ -175,7 +175,9 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         (row.division_key, row.second_coalition_probability)
         for row in seats.itertuples()
         if getattr(row, "second_coalition_status", "") in {"likely", "possible"}
-        and pd.notna(getattr(row, "national_fraction", None))
+        and (len(records := [record for record in evidence.get("roster", {}).get(row.division_key, [])
+                            if record["category"] == "LNP"]) > 1
+             or prospective_coalition_party(records, getattr(row, "second_coalition_party", None), row.state))
     ]
     winners, margins, two_pp, counts, primaries = [], [], [], [], []
     primary_draws = []

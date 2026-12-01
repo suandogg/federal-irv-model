@@ -622,6 +622,7 @@ trace_columns = [
     "eliminated_candidate",
     "eliminated_entity",
     "eliminated_subgroup",
+    "coalition_split_source",
     "transfer",
     "alive_after",
     "alive_candidates_after",

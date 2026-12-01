@@ -66,6 +66,17 @@ def load_candidate_irv_evidence() -> dict:
             candidate_lookup[(division_key, record["candidate_id"])] = record
         roster[division_key] = records
 
+    national_fractions = defaultdict(list)
+    for (_, state), group in candidates[candidates.ModelCategory.eq("LNP")].groupby(["division_key", "State"]):
+        if set(group.OfficialPartyCode) == {"LP", "NP"}:
+            fraction = group.loc[group.OfficialPartyCode.eq("NP"), "PrimaryVotes"].sum() / group.PrimaryVotes.sum()
+            national_fractions[state].append(float(fraction))
+    pairs = [value for values in national_fractions.values() for value in values]
+    default_splits = {state: sum(values) / len(values) for state, values in national_fractions.items()}
+    default_splits["NSW"] = .44
+    if pairs:
+        default_splits["National"] = sum(pairs) / len(pairs)
+
     rounds = pd.read_csv(ROUNDS_PATH)
     rounds["division_key"] = rounds["Electorate"].map(_division_key)
     eliminated_rounds = rounds[rounds["IsExcludedThisCount"].fillna(False).astype(bool)].copy()
@@ -122,9 +133,17 @@ def load_candidate_irv_evidence() -> dict:
 
     return {
         "roster": roster,
+        "default_coalition_splits": default_splits,
         "exact_transfers": exact_transfers,
         "candidate_profiles": candidate_profiles,
     }
+
+
+def prospective_coalition_party(records, configured, state):
+    if state in {"QLD", "NT"} or len(records) != 1:
+        return None
+    other = {"LP": "NP", "NP": "LP"}.get(records[0].get("party"))
+    return other if pd.isna(configured) or configured in {"", other} else None
 
 
 def _normalise(values: dict[str, float], alive: set[str]) -> dict[str, float]:
@@ -204,6 +223,7 @@ def run_candidate_irv_for_seat(
     votes = {}
     names = {}
     coalition_senior = None
+    coalition_split_source = ""
     subgroups = {}
     ids = {}
     for party in PARTIES:
@@ -220,13 +240,21 @@ def run_candidate_irv_for_seat(
             selected = params.get("_second_coalition_draw", {}).get(key, status in {"confirmed", "likely"})
             national_fraction = seat_row.get("national_fraction")
             override = pd.notna(national_fraction)
-            if selected and override and len(records) == 1:
-                other = seat_row.get("second_coalition_party")
-                if other in {"LP", "NP"} and other != records[0].get("party"):
-                    records = [*records, {"candidate_id": -1, "candidate_name": "National" if other == "NP" else "Liberal",
-                                          "party": other, "primary_votes": 0}]
-                    split = True
+            if selected and len(records) == 1:
+                state = seat_row.get("state", (matrix_info or {}).get("state", ""))
+                other = prospective_coalition_party(records, seat_row.get("second_coalition_party"), state)
+                if other:
+                    defaults = evidence.get("default_coalition_splits", {})
+                    if not override:
+                        national_fraction = defaults.get(state, defaults.get("National"))
+                    if pd.notna(national_fraction):
+                        coalition_split_source = "roster split" if override else "default split"
+                        override = True
+                        records = [*records, {"candidate_id": -1, "candidate_name": "National" if other == "NP" else "Liberal",
+                                              "party": other, "primary_votes": 0}]
+                        split = True
             if split:
+                coalition_split_source = coalition_split_source or ("roster split" if selected and override else "2025 split")
                 records = sorted(records, key=lambda rec: (-rec["primary_votes"], rec["candidate_id"]))
                 senior = records[0]
                 if any(record["candidate_id"] == -1 for record in records) and national_fraction != .5:
@@ -341,6 +369,7 @@ def run_candidate_irv_for_seat(
                 "eliminated": _entity_category(eliminated),
                 "eliminated_candidate": names.get(eliminated, ""),
                 "eliminated_entity": eliminated,
+                "coalition_split_source": coalition_split_source,
                 "eliminated_subgroup": subgroups.get(eliminated, ""),
                 "transfer": transfer,
                 "alive_after": "+".join(sorted(_entity_category(entity) for entity in alive_after)),
@@ -365,6 +394,7 @@ def run_candidate_irv_for_seat(
     base_result.update(
         {
             "candidate_mode": True,
+            "coalition_split_source": coalition_split_source,
             "winner": _entity_category(winner_entity),
             "runner_up": _entity_category(runner_entity),
             "winner_candidate": names.get(winner_entity, ""),

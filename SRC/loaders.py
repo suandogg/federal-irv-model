@@ -548,6 +548,7 @@ def load_params(*, legacy: bool = False) -> dict:
         "CATEGORY_FLOW_OVERRIDES": load_category_flow_overrides(),
         "siphon": load_siphon(),
         "ideology": load_ideology(),
+        "ideology_subgroup": {} if legacy else load_subgroup_ideology(),
     }
 
 
@@ -701,6 +702,13 @@ def load_coalition_on_flows() -> dict:
             raise ValueError("Duplicate Coalition-to-One Nation field")
         fields[row.Field] = (row.Central, row.Spread)
     return values
+
+
+def load_subgroup_ideology() -> dict:
+    return {
+        (row.Category, row.Subgroup): {party: getattr(row, party) for party in PARTIES}
+        for row in _read_csv("IDEOLOGY_SUBGROUP.csv").itertuples()
+    }
 
 
 def load_ideology() -> dict[str, dict[str, float]]:

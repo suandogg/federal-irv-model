@@ -354,6 +354,7 @@ def run_candidate_irv_for_seat(
                 aec_row_party=eliminated_category,
                 seat_class=str(seat_row.get("classification", "") or ""),
                 coalition_party=affiliations.get(eliminated, seat_row.get("coalition_party", "LNP")),
+                candidate_subgroup=subgroups.get(eliminated, ""),
             )
             weights = _split_category_weights(category_weights, category_recipients, votes)
             basis = diagnostic.get("basis", basis)

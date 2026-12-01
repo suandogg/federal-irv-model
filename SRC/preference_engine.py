@@ -278,6 +278,7 @@ def _central_preference_weights(
     aec_row_party: str | None = None,
     seat_class: str = "",
     coalition_party: str = "LNP",
+    candidate_subgroup: str = "",
 ) -> tuple[dict[str, float], dict]:
     elim = str(elim_party or "").strip().upper()
     alive_arr = [p for p in [str(p).strip().upper() for p in alive_parties] if p in PARTIES]
@@ -585,7 +586,8 @@ def _central_preference_weights(
                 "pooled_mean_variance": 0.0,
             }
 
-    ideology = params.get("ideology", {}).get(elim)
+    subgroup_prior = params.get("ideology_subgroup", {}).get((elim, candidate_subgroup))
+    ideology = subgroup_prior or params.get("ideology", {}).get(elim)
 
     if aec_incomplete:
         prior = [0.0] * len(PARTIES)
@@ -619,7 +621,7 @@ def _central_preference_weights(
             ]
             vec = _normalise_alive(blended, alive)
             return _dict_from_vector(vec), {
-                "basis": "ideology_aec_blend",
+                "basis": "subgroup_ideology_aec_blend" if subgroup_prior else "ideology_aec_blend",
                 "coverage": coverage,
                 "missing": [PARTIES[i] for i in missing],
                 "anchor_weight": w,
@@ -647,7 +649,7 @@ def _central_preference_weights(
         ]
         vec = _normalise_alive(vec, alive)
         return _dict_from_vector(vec), {
-            "basis": "ideology",
+            "basis": "subgroup_ideology" if subgroup_prior else "ideology",
             "coverage": coverage,
             "missing": [PARTIES[i] for i in missing],
             "anchor_weight": 0.0,

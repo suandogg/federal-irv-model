@@ -65,7 +65,7 @@ def continuing_seats() -> dict[str, dict[str, int]]:
     with (PROCESSED / "senate_elected_seats_by_state.csv").open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             state = row["state"]
-            if int(row["election_year"]) != 2022 or state not in result or state in {"ACT", "NT"}:
+            if int(row["election_year"]) != 2025 or state not in result or state in {"ACT", "NT"}:
                 continue
             result[state] = {party: int(row[f"{party}_seats"]) for party in PARTIES}
     return result
@@ -89,6 +89,12 @@ def project_state(national_house_primary: dict[str, float], state: str, pvi: dic
     }
 
 
+def current_chamber() -> dict[str, int]:
+    with (PROCESSED / "senate_current_chamber_by_state.csv").open(newline="", encoding="utf-8") as handle:
+        row = next(row for row in csv.DictReader(handle) if row["state"] == "National")
+    return {party: int(row[f"{party}_seats"]) for party in PARTIES}
+
+
 def project_chamber(national_house_primary: dict[str, float]) -> dict:
     pvi = load_pvi()
     continuing = continuing_seats()
@@ -98,4 +104,4 @@ def project_chamber(national_house_primary: dict[str, float]) -> dict:
         state = result["state"]
         for party in PARTIES:
             chamber[party] += result["projected_seats"][party] + continuing[state][party]
-    return {"states": states, "chamber_seats": {party: chamber[party] for party in PARTIES}}
+    return {"states": states, "current_chamber": current_chamber(), "chamber_seats": {party: chamber[party] for party in PARTIES}}

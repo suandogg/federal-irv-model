@@ -1,5 +1,3 @@
-import csv
-
 import pandas as pd
 import streamlit as st
 
@@ -10,7 +8,7 @@ DISPLAY = st.session_state.get('_display_settings',display_defaults())
 PARTY_LABELS = {p:DISPLAY[p+'_LABEL'] for p in PARTIES}
 PARTY_COLOURS = {p:{'bg':DISPLAY[p+'_COLOUR'],'text':DISPLAY[p+'_TEXT_COLOUR']} for p in PARTIES}
 
-from SRC.senate_scenario import DEFAULT_HOUSE_PRIMARY, PROCESSED, project_chamber
+from SRC.senate_scenario import DEFAULT_HOUSE_PRIMARY, project_chamber
 
 
 def party_style(value):
@@ -25,12 +23,6 @@ def party_style(value):
 @st.cache_data(show_spinner="Running candidate-level Senate counts...")
 def run_senate(target_items):
     return project_chamber(dict(target_items))
-
-
-def baseline_chamber():
-    with (PROCESSED / "senate_current_chamber_by_state.csv").open(newline="") as handle:
-        row = next(row for row in csv.DictReader(handle) if row["state"] == "National")
-    return {party: int(row[f"{party}_seats"]) for party in PARTIES}
 
 
 st.title(DISPLAY["SENATE_TITLE"])
@@ -57,7 +49,7 @@ if abs(total - 100) > 0.01:
 selected_state = st.selectbox("View", ["National", *STATE_ORDER], key="senate_state")
 result = run_senate(tuple(sorted(targets.items())))
 state_index = {row["state"]: row for row in result["states"]}
-baseline = baseline_chamber()
+baseline = result["current_chamber"]
 
 if selected_state == "National":
     st.subheader("Projected Senate Chamber")
@@ -65,7 +57,8 @@ if selected_state == "National":
         {
             "Party": PARTY_LABELS[party],
             "Seats": result["chamber_seats"][party],
-            "Change from election baseline": result["chamber_seats"][party] - baseline[party],
+            "Current chamber (reference)": baseline[party],
+            "Change from current chamber": result["chamber_seats"][party] - baseline[party],
         }
         for party in PARTIES
     ])

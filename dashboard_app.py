@@ -79,7 +79,8 @@ with left:
 with right:
     st.subheader("Senate")
     senate_df = pd.DataFrame([
-        {"Party": PARTY_LABELS[party], "Seats": senate["chamber_seats"][party]} for party in PARTIES
+        {"Party": PARTY_LABELS[party], "Projected seats": senate["chamber_seats"][party],
+         "Current chamber (reference)": senate["current_chamber"][party]} for party in PARTIES
     ])
     table(senate_df.style.map(party_style, subset=["Party"]), width="stretch", hide_index=True)
 

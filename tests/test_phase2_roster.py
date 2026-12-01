@@ -58,3 +58,34 @@ def test_coalition_only_primary_can_finish_with_two_coalition_candidates():
     assert result["final_two"] == "LNP+LNP"
     assert result["winner_candidate"] == "Andrew Lethlean"
     assert result["LNP_final"] == 1
+
+
+def test_new_dual_contest_defaults_to_observed_median_and_keeps_historical_senior():
+    from math import isclose
+
+    seat = load_seat_metadata().query("division_key == 'FARRER'").iloc[0].copy()
+    seat["national_fraction"] = float("nan")
+    seat[["ALP", "LNP", "GRN", "ON", "IND", "OTH"]] = [.2, .25, .14, .22, .19, 0]
+    params = dict(load_params(), _second_coalition_draw={"FARRER": True})
+    result, trace = run_candidate_irv_for_seat(
+        seat, load_preference_matrices()["FARRER"], params, load_candidate_irv_evidence()
+    )
+    assert result["coalition_split_source"] == "default split"
+    assert trace[0]["eliminated_entity"] == "LNP:-1"
+    assert isclose(trace[0]["transfer"], .25 * .26574145128351845)
+
+
+def test_merged_bendigo_pair_leaks_to_other_parties_proportionally():
+    from math import isclose
+
+    seat = load_seat_metadata().query("division_key == 'BENDIGO'").iloc[0].copy()
+    seat["second_coalition_status"] = "none"
+    seat[["ALP", "LNP", "GRN", "ON", "IND", "OTH"]] = [.30, .40, .10, .10, .05, .05]
+    evidence = load_candidate_irv_evidence()
+    result, _ = run_candidate_irv_for_seat(
+        seat, load_preference_matrices()["BENDIGO"], load_params(), evidence
+    )
+    leakage = result["coalition_primary_leakage"]
+    assert isclose(leakage, .40 * .260616 * .125, rel_tol=1e-5)
+    assert isclose(result["LNP_primary"], .40 - leakage)
+    assert isclose(result["ALP_primary"], .30 + .30 / .60 * leakage)

@@ -1,18 +1,19 @@
 import unittest
 from pathlib import Path
 
-from SRC.loaders import load_lnp_to_on_by_seat, load_primary_2cp_lnp_to_on
+from SRC.loaders import load_coalition_on_flows, load_params
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class SeatProbDependencyTests(unittest.TestCase):
-    def test_lnp_to_on_inputs_come_only_from_primary_2cp(self):
-        self.assertEqual(
-            load_lnp_to_on_by_seat(),
-            load_primary_2cp_lnp_to_on(),
-        )
+    def test_directional_coalition_inputs_use_committed_field_profiles(self):
+        profiles = load_coalition_on_flows()
+        self.assertEqual(load_params()["coalition_on_flows"], profiles)
+        self.assertEqual(set(profiles), {"LP", "NP", "LNP"})
+        for party in profiles:
+            self.assertEqual(set(profiles[party]), {"ALP+ON", "ALP+GRN+ON", "IND+ON", "wider"})
 
     def test_abandoned_sheet_is_not_referenced_by_model_or_sync_manifest(self):
         checked_files = (

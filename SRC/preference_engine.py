@@ -282,7 +282,7 @@ def _central_preference_weights(
     seat_flow = (seat_flows or {}).get(f"{elim}|{alive_key}")
     scenario_key = f"{elim}|{alive_key}"
     current_seat_evidence = (seat_flow_evidence or {}).get(scenario_key, {})
-    subgroup_prior = params.get("ideology_subgroup", {}).get((elim, candidate_subgroup))
+    subgroup_prior = params.get("ideology_subgroup", {}).get(elim, {}).get(candidate_subgroup)
     ideology = subgroup_prior or params.get("ideology", {}).get(elim)
     greens_on = params.get("greens_on_final")
     if elim == "GRN" and alive == {"ALP", "ON"} and greens_on is not None:

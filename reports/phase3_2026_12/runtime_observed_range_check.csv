@@ -1,0 +1,25 @@
+stage,scenario,deciding,status,flow_cells
+after,default,False,inside,1398
+after,default,False,no comparable field,1595
+after,default,False,outside,86
+after,default,True,inside,290
+after,default,True,no comparable field,8
+after,default,True,outside,2
+after,on28,False,inside,1037
+after,on28,False,no comparable field,1817
+after,on28,False,outside,154
+after,on28,True,inside,72
+after,on28,True,no comparable field,112
+after,on28,True,outside,116
+before,default,False,inside,1392
+before,default,False,no comparable field,1595
+before,default,False,outside,92
+before,default,True,inside,290
+before,default,True,no comparable field,8
+before,default,True,outside,2
+before,on28,False,inside,1037
+before,on28,False,no comparable field,1817
+before,on28,False,outside,154
+before,on28,True,inside,72
+before,on28,True,no comparable field,112
+before,on28,True,outside,116

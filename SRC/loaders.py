@@ -706,10 +706,12 @@ def load_coalition_on_flows() -> dict:
 
 
 def load_subgroup_ideology() -> dict:
-    return {
-        (row.Category, row.Subgroup): {party: getattr(row, party) for party in PARTIES}
-        for row in _read_csv("IDEOLOGY_SUBGROUP.csv").itertuples()
-    }
+    values = {}
+    for row in _read_csv("IDEOLOGY_SUBGROUP.csv").itertuples():
+        values.setdefault(row.Category, {})[row.Subgroup] = {
+            party: getattr(row, party) for party in PARTIES
+        }
+    return values
 
 
 def load_ideology() -> dict[str, dict[str, float]]:

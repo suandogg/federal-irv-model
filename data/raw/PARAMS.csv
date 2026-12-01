@@ -62,3 +62,5 @@ NEAREST_FIELD_REQUIRE_ALL_REQUESTED,1,Conditional / inactive under committed swi
 USE_CLASS_EFFECTS,0,Seat-class effects remain disabled after only a marginal held-out gain and weaker reconstruction.,,,,,,,,,,
 CLASS_EFFECT_SHRINKAGE_K,10,"Conditional / inactive under committed switches. Strongly partially pools Inner metro, Outer metro, Provincial and Rural effects toward national evidence.",,,,,,,,,,
 USE_CANDIDATE_LEVEL_IND_IRV,1,Set to 1 to keep multiple Independent candidates separate until elimination; set to 0 to use corrected PVI with one aggregated IND category.,,,,,,,,,,
+COALITION_SENIOR_TO_OTHER_ALP_ONLY,0.80,Senior-first transfer when Labor is the only other party.,,,,,,,,,,
+COALITION_SENIOR_TO_OTHER_WIDE,0.55,Senior-first transfer in wider fields.,,,,,,,,,,

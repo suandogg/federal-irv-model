@@ -169,12 +169,24 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         np.random.default_rng(np.random.SeedSequence([settings['SEED'], 2]))
         if structured_width is not None else None
     )
+    roster_rng = np.random.default_rng(np.random.SeedSequence([settings['SEED'], 3]))
+    draw_roster = any(value for key, value in settings.items() if "_SD" in key)
+    roster = [
+        (row.division_key, row.second_coalition_probability)
+        for row in seats.itertuples()
+        if getattr(row, "second_coalition_status", "") in {"likely", "possible"}
+        and pd.notna(getattr(row, "national_fraction", None))
+    ]
     winners, margins, two_pp, counts, primaries = [], [], [], [], []
     primary_draws = []
     runners_up = []
     for draw in range(settings['SIMULATIONS']):
         national = draw_targets(targets,settings,rng)
         draw_params = copy.deepcopy(params)
+        if draw_roster:
+            draw_params["_second_coalition_draw"] = {
+                key: roster_rng.random() < probability for key, probability in roster
+            }
         draw_params["on_geography_b"] = settings["ON_GEOGRAPHY_B"]
         draw_params['_forecast_shocks'] = {
             'settings':settings,

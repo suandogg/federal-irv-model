@@ -503,7 +503,11 @@ def load_params(*, legacy: bool = False) -> dict:
         scalars[key] = value
 
     missing = set(SCALAR_DEFAULTS) - scalars.keys()
+    for key in ("COALITION_SENIOR_TO_OTHER_ALP_ONLY", "COALITION_SENIOR_TO_OTHER_WIDE"):
+        if key in scalars and not 0 <= scalars[key] <= 1:
+            raise ValueError(f"PARAMS {key} must be between 0 and 1")
     if legacy:
+        missing -= {"COALITION_SENIOR_TO_OTHER_ALP_ONLY", "COALITION_SENIOR_TO_OTHER_WIDE"}
         # The archived manual model predates the candidate-level switch.
         missing.discard("USE_CANDIDATE_LEVEL_IND_IRV")
     if missing:

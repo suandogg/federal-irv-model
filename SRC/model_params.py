@@ -1,6 +1,8 @@
 """Schema for scalar and primary-builder settings in PARAMS."""
 
 SCALAR_DEFAULTS = {
+    "COALITION_SENIOR_TO_OTHER_ALP_ONLY": 0.80,
+    "COALITION_SENIOR_TO_OTHER_WIDE": 0.55,
     'POST_ENTRY_STRENGTH': 0.75,
     'AEC_2CP_ANCHOR_ON': 0.15,
     'POST_ENTRY_FLOOR': 0.15,

@@ -32,6 +32,13 @@ def _entity_category(entity: str) -> str:
     return entity.split(":", 1)[0]
 
 
+def _historical_entity(record, coalition_count):
+    category = record["category"]
+    if category in SPLIT_CATEGORIES or (category == "LNP" and coalition_count > 1):
+        return _candidate_entity(record["candidate_id"], category)
+    return category
+
+
 def load_candidate_irv_evidence() -> dict:
     candidates = pd.read_csv(CLASSIFICATION_PATH)
     candidates["division_key"] = candidates["Electorate"].map(_division_key)
@@ -48,6 +55,7 @@ def load_candidate_irv_evidence() -> dict:
             record = {
                 "candidate_id": int(row["CandidateID"]),
                 "candidate_name": str(row.get("CandidateName", "") or ""),
+                "party": row.get("OfficialPartyCode", ""),
                 "category": str(row.get("ModelCategory", "") or "").strip().upper(),
                 "subtype": str(row.get("CandidateSubtype", "") or ""),
                 "subgroup": row.get("CandidateSubgroup", "UNRESOLVED"),
@@ -86,13 +94,14 @@ def load_candidate_irv_evidence() -> dict:
             for value in str(row.get("AliveCandidateIDsAfter", "") or "").split(">")
             if value.strip().isdigit()
         }
+        coalition_count = sum(record["category"] == "LNP" for record in roster[key])
         alive_entities = set()
         for alive_id in alive_ids:
             record = candidate_lookup.get((key, alive_id))
             if not record or record["category"] not in PARTIES:
                 continue
             alive_entities.add(
-                _candidate_entity(alive_id, record["category"]) if record["category"] in SPLIT_CATEGORIES else record["category"]
+                _historical_entity(record, coalition_count)
             )
 
         distribution = defaultdict(float)
@@ -101,11 +110,7 @@ def load_candidate_irv_evidence() -> dict:
             record = candidate_lookup.get((key, recipient_id))
             if not record or record["category"] not in PARTIES:
                 continue
-            entity = (
-                _candidate_entity(recipient_id, record["category"])
-                if record["category"] in SPLIT_CATEGORIES
-                else record["category"]
-            )
+            entity = _historical_entity(record, coalition_count)
             distribution[entity] += float(transfer.get("TransferVotes", 0.0) or 0.0)
 
         total = sum(distribution.values())
@@ -198,6 +203,7 @@ def run_candidate_irv_for_seat(
         by_category[record["category"]].append(record)
     votes = {}
     names = {}
+    coalition_senior = None
     subgroups = {}
     ids = {}
     for party in PARTIES:
@@ -208,7 +214,21 @@ def run_candidate_irv_for_seat(
         if not records:
             votes[party] = total
             continue
-        split = party in SPLIT_CATEGORIES
+        split = party in SPLIT_CATEGORIES or (party == "LNP" and len(records) > 1)
+        if party == "LNP":
+            status = seat_row.get("second_coalition_status", "none")
+            selected = params.get("_second_coalition_draw", {}).get(key, status in {"confirmed", "likely"})
+            national_fraction = seat_row.get("national_fraction")
+            override = pd.notna(national_fraction)
+            if selected and override and len(records) == 1:
+                other = seat_row.get("second_coalition_party")
+                if other in {"LP", "NP"} and other != records[0].get("party"):
+                    records = [*records, {"candidate_id": -1, "candidate_name": "National" if other == "NP" else "Liberal",
+                                          "party": other, "primary_votes": 0}]
+                    split = True
+            if split:
+                records = sorted(records, key=lambda rec: (-rec["primary_votes"], rec["candidate_id"]))
+                coalition_senior = _candidate_entity(records[0]["candidate_id"], party)
         if not split:
             record = records[0]
             votes[party] = total
@@ -220,6 +240,8 @@ def run_candidate_irv_for_seat(
         for record in records:
             entity = _candidate_entity(record["candidate_id"], party)
             fraction = record["primary_votes"] / roster_total if roster_total else 1 / len(records)
+            if party == "LNP" and override and selected:
+                fraction = national_fraction if record.get("party") == "NP" else 1 - national_fraction
             votes[entity] = total * fraction
             names[entity] = record["candidate_name"]
             subgroups[entity] = record.get("subgroup", "")
@@ -245,7 +267,10 @@ def run_candidate_irv_for_seat(
         basis = "category_preference"
         weights = None
 
-        if eliminated in ids:
+        other_coalition = next((entity for entity in sorted(alive_after)
+                                if _entity_category(entity) == "LNP"), None)
+        senior_first = eliminated == coalition_senior and other_coalition is not None
+        if eliminated in ids and not senior_first:
             candidate_id = ids[eliminated]
             exact = evidence["exact_transfers"].get(
                 (key, candidate_id, frozenset(alive_after))
@@ -255,7 +280,8 @@ def run_candidate_irv_for_seat(
                 basis = "exact_candidate_transfer"
             else:
                 profile = evidence["candidate_profiles"].get((key, candidate_id))
-                if profile and _entity_category(eliminated) in SPLIT_CATEGORIES:
+                if profile and (_entity_category(eliminated) in SPLIT_CATEGORIES or
+                                (eliminated.startswith("LNP:") and other_coalition)):
                     weights = _project_candidate_profile(profile, alive_after, votes)
                     if weights:
                         basis = "projected_candidate_transfer"
@@ -278,6 +304,15 @@ def run_candidate_irv_for_seat(
             )
             weights = _split_category_weights(category_weights, alive_after, votes)
             basis = diagnostic.get("basis", basis)
+            if senior_first:
+                others = alive_after - {other_coalition}
+                only_labor = others == {"ALP"}
+                key_name = "COALITION_SENIOR_TO_OTHER_ALP_ONLY" if only_labor else "COALITION_SENIOR_TO_OTHER_WIDE"
+                share = params.get("scalars", {}).get(key_name, .80 if only_labor else .55)
+                residual = _normalise(weights, others)
+                weights = {entity: (1 - share) * value for entity, value in residual.items()}
+                weights[other_coalition] = share
+                basis = "assumed_coalition_senior_first"
             diagnostic.update(assess_reliability(diagnostic))
 
         if basis in {'exact_candidate_transfer', 'projected_candidate_transfer'}:

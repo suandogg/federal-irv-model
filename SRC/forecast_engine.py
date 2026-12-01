@@ -206,8 +206,8 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         values = adjusted[PARTIES].to_numpy()
         if not np.isfinite(values).all() or (values<0).any() or not np.allclose(values.sum(axis=1),1):
             raise ValueError('Invalid simulated primaries')
-        primary_draws.append(values * 100)
         result = count(adjusted,matrices,draw_params,evidence,calibration)
+        primary_draws.append(result[[f"{party}_primary" for party in PARTIES]].to_numpy() * 100)
         if result.division_key.tolist()!=keys or not result.winner.isin(PARTIES).all():
             raise ValueError('Incomplete House draw; no partial results published')
         winners.append(result.winner.tolist())

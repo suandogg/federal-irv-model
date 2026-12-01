@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from pathlib import Path
+from statistics import median
 
 import pandas as pd
 
@@ -60,22 +61,18 @@ def load_candidate_irv_evidence() -> dict:
                 "subtype": str(row.get("CandidateSubtype", "") or ""),
                 "subgroup": row.get("CandidateSubgroup", "UNRESOLVED"),
                 "primary_votes": float(row["PrimaryVotes"]),
+                "tpp_to_alp": pd.to_numeric(str(row.get("TPPToALP", "")).rstrip("%"), errors="coerce") / 100,
                 "elected": str(row.get("Elected", "") or "").strip().upper() == "Y",
             }
             records.append(record)
             candidate_lookup[(division_key, record["candidate_id"])] = record
         roster[division_key] = records
 
-    national_fractions = defaultdict(list)
-    for (_, state), group in candidates[candidates.ModelCategory.eq("LNP")].groupby(["division_key", "State"]):
+    junior_shares = [9901 / (12572 + 9901)]  # AEC Farrer 2026 by-election
+    for _, group in candidates[candidates.ModelCategory.eq("LNP")].groupby("division_key"):
         if set(group.OfficialPartyCode) == {"LP", "NP"}:
-            fraction = group.loc[group.OfficialPartyCode.eq("NP"), "PrimaryVotes"].sum() / group.PrimaryVotes.sum()
-            national_fractions[state].append(float(fraction))
-    pairs = [value for values in national_fractions.values() for value in values]
-    default_splits = {state: sum(values) / len(values) for state, values in national_fractions.items()}
-    default_splits["NSW"] = .44
-    if pairs:
-        default_splits["National"] = sum(pairs) / len(pairs)
+            junior_shares.append(float(group.PrimaryVotes.min() / group.PrimaryVotes.sum()))
+    default_junior_share = median(junior_shares)
 
     rounds = pd.read_csv(ROUNDS_PATH)
     rounds["division_key"] = rounds["Electorate"].map(_division_key)
@@ -133,7 +130,7 @@ def load_candidate_irv_evidence() -> dict:
 
     return {
         "roster": roster,
-        "default_coalition_splits": default_splits,
+        "default_junior_share": default_junior_share,
         "exact_transfers": exact_transfers,
         "candidate_profiles": candidate_profiles,
     }
@@ -209,17 +206,32 @@ def run_candidate_irv_for_seat(
     evidence: dict,
     apply_calibration: bool = True,
 ) -> tuple[dict, list[dict]]:
-    base_result, base_trace = run_irv_for_seat(
-        seat_row,
-        matrix_info,
-        params,
-        apply_calibration=apply_calibration,
-    )
     key = str(seat_row.get("division_key", ""))
     roster = evidence["roster"].get(key, [])
     by_category = defaultdict(list)
     for record in roster:
         by_category[record["category"]].append(record)
+    coalition = sorted(by_category["LNP"], key=lambda rec: (-rec["primary_votes"], rec["candidate_id"]))
+    status = seat_row.get("second_coalition_status")
+    selected = params.get("_second_coalition_draw", {}).get(
+        key, status in {"confirmed", "likely"} or (pd.isna(status) and len(coalition) > 1)
+    )
+    leakage = 0.0
+    if len(coalition) == 2 and not selected:
+        senior, junior = coalition
+        flow = junior.get("tpp_to_alp", float("nan"))
+        non_coalition = [party for party in PARTIES if party != "LNP"]
+        remainder = sum(float(seat_row.get(party, 0)) for party in non_coalition)
+        if pd.notna(flow) and remainder > 0:
+            seat_row = seat_row.copy()
+            leakage = seat_row["LNP"] * junior["primary_votes"] / (senior["primary_votes"] + junior["primary_votes"]) * flow
+            seat_row["LNP"] -= leakage
+            for party in non_coalition:
+                seat_row[party] *= 1 + leakage / remainder
+    base_result, base_trace = run_irv_for_seat(
+        seat_row, matrix_info, params, apply_calibration=apply_calibration
+    )
+    base_result["coalition_primary_leakage"] = leakage
     votes = {}
     names = {}
     coalition_senior = None
@@ -236,8 +248,6 @@ def run_candidate_irv_for_seat(
             continue
         split = party in SPLIT_CATEGORIES or (party == "LNP" and len(records) > 1)
         if party == "LNP":
-            status = seat_row.get("second_coalition_status")
-            selected = params.get("_second_coalition_draw", {}).get(key, status in {"confirmed", "likely"} or (pd.isna(status) and len(records) > 1))
             if split and not selected:
                 records = [min(records, key=lambda rec: (-rec["primary_votes"], rec["candidate_id"]))]
                 split = False
@@ -247,9 +257,10 @@ def run_candidate_irv_for_seat(
                 state = seat_row.get("state", (matrix_info or {}).get("state", ""))
                 other = prospective_coalition_party(records, seat_row.get("second_coalition_party"), state)
                 if other:
-                    defaults = evidence.get("default_coalition_splits", {})
                     if not override:
-                        national_fraction = defaults.get(state, defaults.get("National"))
+                        junior_fraction = evidence.get("default_junior_share")
+                        if junior_fraction is not None:
+                            national_fraction = junior_fraction if other == "NP" else 1 - junior_fraction
                     if pd.notna(national_fraction):
                         coalition_split_source = "roster split" if override else "default split"
                         override = True
@@ -260,9 +271,8 @@ def run_candidate_irv_for_seat(
                 coalition_split_source = coalition_split_source or ("roster split" if selected and override else "2025 split")
                 records = sorted(records, key=lambda rec: (-rec["primary_votes"], rec["candidate_id"]))
                 senior = records[0]
-                if any(record["candidate_id"] == -1 for record in records) and national_fraction != .5:
-                    senior_party = "NP" if national_fraction > .5 else "LP"
-                    senior = next(record for record in records if record["party"] == senior_party)
+                if any(record["candidate_id"] == -1 for record in records):
+                    senior = next(record for record in records if record["candidate_id"] != -1)
                 coalition_senior = _candidate_entity(senior["candidate_id"], party)
         if not split:
             record = records[0]

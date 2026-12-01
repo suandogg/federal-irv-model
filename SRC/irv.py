@@ -300,6 +300,12 @@ def apply_statewide_primary_adjustment(
     if baseline_results_by_seat is not None and not baseline_results_by_seat.empty:
         baseline_by_seat = baseline_results_by_seat.set_index("division_key")
 
+    historical_oth = None
+    if not legacy and "OTH_primary" in baseline_by_seat and len(seats):
+        shares = seats["division_key"].map(baseline_by_seat["OTH_primary"])
+        if shares.notna().all():
+            historical_oth = float(calibration_weights(seats) @ shares.to_numpy()) / 100
+
     def clamp_share(value: float) -> float:
         return min(max(value, 1e-9), 1.0 - 1e-9)
 
@@ -331,6 +337,11 @@ def apply_statewide_primary_adjustment(
                     party in {"GRN", "IND"}
                     and party in baseline_national
                 )
+                if party == "OTH" and historical_oth is not None:
+                    seat_oth = baseline_by_seat.at[div_key, baseline_col] / 100
+                    raw_values[party] = max(0.0, seat_oth + strength * (target_shares[party] - historical_oth))
+                    anchored_parties.add(party)
+                    continue
                 if has_pvi_anchor:
                     national_baseline = float(baseline_national[party]) / 100.0
                     seat_baseline = None

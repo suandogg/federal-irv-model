@@ -21,12 +21,15 @@ def _division_key(value: object) -> str:
     return str(value or "").replace("*", "").strip().upper()
 
 
-def _candidate_entity(candidate_id: object) -> str:
-    return f"IND:{int(float(candidate_id))}"
+SPLIT_CATEGORIES = {"IND", "OTH"}
+
+
+def _candidate_entity(candidate_id: object, category: str = "IND") -> str:
+    return f"{category}:{int(float(candidate_id))}"
 
 
 def _entity_category(entity: str) -> str:
-    return "IND" if entity.startswith("IND:") else entity
+    return entity.split(":", 1)[0]
 
 
 def load_candidate_irv_evidence() -> dict:
@@ -47,6 +50,7 @@ def load_candidate_irv_evidence() -> dict:
                 "candidate_name": str(row.get("CandidateName", "") or ""),
                 "category": str(row.get("ModelCategory", "") or "").strip().upper(),
                 "subtype": str(row.get("CandidateSubtype", "") or ""),
+                "subgroup": row.get("CandidateSubgroup", "UNRESOLVED"),
                 "primary_votes": float(row["PrimaryVotes"]),
                 "elected": str(row.get("Elected", "") or "").strip().upper() == "Y",
             }
@@ -88,7 +92,7 @@ def load_candidate_irv_evidence() -> dict:
             if not record or record["category"] not in PARTIES:
                 continue
             alive_entities.add(
-                _candidate_entity(alive_id) if record["category"] == "IND" else record["category"]
+                _candidate_entity(alive_id, record["category"]) if record["category"] in SPLIT_CATEGORIES else record["category"]
             )
 
         distribution = defaultdict(float)
@@ -98,8 +102,8 @@ def load_candidate_irv_evidence() -> dict:
             if not record or record["category"] not in PARTIES:
                 continue
             entity = (
-                _candidate_entity(recipient_id)
-                if record["category"] == "IND"
+                _candidate_entity(recipient_id, record["category"])
+                if record["category"] in SPLIT_CATEGORIES
                 else record["category"]
             )
             distribution[entity] += float(transfer.get("TransferVotes", 0.0) or 0.0)
@@ -133,7 +137,7 @@ def _project_candidate_profile(
 ) -> dict[str, float] | None:
     projected = defaultdict(float)
     alive_by_category = defaultdict(list)
-    for entity in alive:
+    for entity in sorted(alive):
         alive_by_category[_entity_category(entity)].append(entity)
 
     for recipient, share in profile.items():
@@ -161,7 +165,7 @@ def _split_category_weights(
 ) -> dict[str, float]:
     result = defaultdict(float)
     by_category = defaultdict(list)
-    for entity in alive:
+    for entity in sorted(alive):
         by_category[_entity_category(entity)].append(entity)
     for category, share in category_weights.items():
         recipients = by_category.get(category, [])
@@ -189,27 +193,42 @@ def run_candidate_irv_for_seat(
     )
     key = str(seat_row.get("division_key", ""))
     roster = evidence["roster"].get(key, [])
-    independent_candidates = [record for record in roster if record["category"] == "IND"]
-    if len(independent_candidates) <= 1:
-        base_result["candidate_mode"] = False
-        base_result["winner_candidate"] = ""
-        return base_result, base_trace
-
-    votes = {
-        party: float(seat_row.get(party, 0.0) or 0.0)
-        for party in PARTIES
-        if party != "IND" and float(seat_row.get(party, 0.0) or 0.0) > 0
-    }
-    ind_total = float(seat_row.get("IND", 0.0) or 0.0)
-    roster_total = sum(record["primary_votes"] for record in independent_candidates)
+    by_category = defaultdict(list)
+    for record in roster:
+        by_category[record["category"]].append(record)
+    votes = {}
     names = {}
+    subgroups = {}
     ids = {}
-    for record in independent_candidates:
-        entity = _candidate_entity(record["candidate_id"])
-        share = record["primary_votes"] / roster_total if roster_total > 0 else 1.0 / len(independent_candidates)
-        votes[entity] = ind_total * share
-        names[entity] = record["candidate_name"]
-        ids[entity] = record["candidate_id"]
+    for party in PARTIES:
+        total = float(seat_row.get(party, 0.0) or 0.0)
+        if total <= 0:
+            continue
+        records = by_category[party]
+        if not records:
+            votes[party] = total
+            continue
+        split = party in SPLIT_CATEGORIES
+        if not split:
+            record = records[0]
+            votes[party] = total
+            if len(records) == 1:
+                ids[party] = record["candidate_id"]
+                names[party] = record["candidate_name"]
+            continue
+        roster_total = sum(record["primary_votes"] for record in records)
+        for record in records:
+            entity = _candidate_entity(record["candidate_id"], party)
+            fraction = record["primary_votes"] / roster_total if roster_total else 1 / len(records)
+            votes[entity] = total * fraction
+            names[entity] = record["candidate_name"]
+            subgroups[entity] = record.get("subgroup", "")
+            ids[entity] = record["candidate_id"]
+
+    if len(votes) <= 2 or not any(":" in entity for entity in votes):
+        base_result["candidate_mode"] = False
+        base_result["winner_candidate"] = names.get(base_result["winner"], "")
+        return base_result, base_trace
 
     total = sum(votes.values())
     votes = {entity: value / total for entity, value in votes.items()}
@@ -226,7 +245,7 @@ def run_candidate_irv_for_seat(
         basis = "category_preference"
         weights = None
 
-        if eliminated.startswith("IND:"):
+        if eliminated in ids:
             candidate_id = ids[eliminated]
             exact = evidence["exact_transfers"].get(
                 (key, candidate_id, frozenset(alive_after))
@@ -236,7 +255,7 @@ def run_candidate_irv_for_seat(
                 basis = "exact_candidate_transfer"
             else:
                 profile = evidence["candidate_profiles"].get((key, candidate_id))
-                if profile:
+                if profile and _entity_category(eliminated) in SPLIT_CATEGORIES:
                     weights = _project_candidate_profile(profile, alive_after, votes)
                     if weights:
                         basis = "projected_candidate_transfer"
@@ -275,6 +294,7 @@ def run_candidate_irv_for_seat(
                 "eliminated": _entity_category(eliminated),
                 "eliminated_candidate": names.get(eliminated, ""),
                 "eliminated_entity": eliminated,
+                "eliminated_subgroup": subgroups.get(eliminated, ""),
                 "transfer": transfer,
                 "alive_after": "+".join(sorted(_entity_category(entity) for entity in alive_after)),
                 "alive_candidates_after": "+".join(sorted(names.get(entity, entity) for entity in alive_after)),
@@ -287,7 +307,7 @@ def run_candidate_irv_for_seat(
         alive = alive_after
         round_no += 1
 
-    final = sorted(alive, key=lambda entity: votes[entity], reverse=True)
+    final = sorted(alive, key=lambda entity: (-votes[entity], entity))
     final_total = sum(votes[entity] for entity in final)
     winner_entity, runner_entity = final[0], final[1]
     base_result.update(

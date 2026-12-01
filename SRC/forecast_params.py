@@ -8,6 +8,7 @@ from SRC.constants import PARTIES
 # Section, parameter, default, units, explanation, lower bound, upper bound.
 SPECS = [
     ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,5000),
+    ('Primary model','ON_GEOGRAPHY_B',1.0,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),
     ('Reporting','LOWER_QUANTILE',.05,'fraction','Lower endpoint of the displayed central seat-count interval.',0,.49),
     ('Reporting','UPPER_QUANTILE',.95,'fraction','Upper endpoint of the displayed central seat-count interval.',.51,1),

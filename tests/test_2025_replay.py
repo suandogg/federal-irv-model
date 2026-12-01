@@ -19,6 +19,7 @@ from SRC.senate_scenario import DEFAULT_HOUSE_PRIMARY
 )
 def test_replay_2025_seat_primaries_and_winners():
     params = load_params()
+    params["on_geography_b"] = 1.0
     projected = apply_statewide_primary_adjustment(
         load_seat_metadata(), DEFAULT_HOUSE_PRIMARY, load_partisan_vote_index(params),
         params=params, baseline_results_by_seat=load_baseline_results_by_seat(),

@@ -352,7 +352,21 @@ def apply_statewide_primary_adjustment(
                         )
                     anchored_parties.add(party)
                     continue
-                if party == "ON" and not row.get("on_contests", True):
+                if party == "ON" and "ON" in baseline_national and "ON_primary" in baseline_by_seat and div_key in baseline_by_seat.index:
+                    seat_on = baseline_by_seat.at[div_key, "ON_primary"]
+                    if not row.get("on_contests", True) or not target_shares[party]:
+                        raw_values[party] = 0.0
+                    elif pd.isna(seat_on) or seat_on <= 0:
+                        # New contest has no historical seat geography.
+                        raw_values[party] = target_shares[party]
+                    else:
+                        b = (params or {}).get("on_geography_b", 1.0)
+                        national_on = float(baseline_national["ON"]) / 100.0
+                        raw_values[party] = inv_logit(
+                            logit(target_shares[party]) + b * (logit(seat_on / 100.0) - logit(national_on))
+                        )
+                    anchored_parties.add(party)
+                elif party == "ON" and not row.get("on_contests", True):
                     raw_values[party] = 0.0
                 elif bool(use_logit.get(party, False)):
                     raw_values[party] = inv_logit(logit(target_shares[party]) + strength * pvi_value)
@@ -364,15 +378,15 @@ def apply_statewide_primary_adjustment(
                 else:
                     raw_values[party] = max(target_shares[party] + strength * pvi_value, 0.0)
 
-            anchored_total = min(sum(raw_values[p] for p in anchored_parties), 1.0)
+            anchored_total = sum(raw_values[p] for p in anchored_parties)
             other_parties = [party for party in PARTIES if party not in anchored_parties]
             other_total = sum(raw_values[party] for party in other_parties)
             if anchored_parties and other_total > 0:
                 for party in anchored_parties:
-                    adjusted.at[idx, party] = raw_values[party]
+                    adjusted.at[idx, party] = raw_values[party] / max(1.0, anchored_total)
                 for party in other_parties:
                     adjusted.at[idx, party] = (
-                        raw_values[party] / other_total * (1.0 - anchored_total)
+                        raw_values[party] / other_total * max(0.0, 1.0 - anchored_total)
                     )
             else:
                 raw_total = sum(raw_values.values())

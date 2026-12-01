@@ -495,8 +495,12 @@ def load_params() -> dict:
     if missing:
         raise ValueError("Missing PARAMS keys: " + ", ".join(sorted(missing)))
 
+    from .forecast_params import load_forecast_params
+
+    forecast_settings, _ = load_forecast_params(RAW_DIR / "FORECAST PARAMS.csv")
     return {
         "scalars": scalars,
+        "on_geography_b": forecast_settings["ON_GEOGRAPHY_B"],
         "primary_model": load_primary_model_params(param_df),
         "baselines": {
             "LNP_TO_ON": {

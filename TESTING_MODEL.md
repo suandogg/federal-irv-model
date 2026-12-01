@@ -68,3 +68,9 @@ The House, Forecast and Dashboard views share the switch, and the Senate is unaf
 ## Central PARAMS validation
 
 The runtime requires all active scalar keys and complete primary strength and UseLogit blocks. It rejects unknown and duplicate scalar keys and invalid values. Rows marked legacy are recognised for workbook compatibility and have no runtime effect. Conditional rows may be inactive under the committed switches. The legacy preference matrix, minor-party uplift and geography blocks at the top of PARAMS are unused by the Python count.
+
+## National House targets and One Nation geography
+
+The House national primary adjustment balances equal-seat averages to the entered national targets after constructing seat primaries. The separately labelled supported-AEC calibration switch concerns preferences. The local forecast perturbations preserve the adjusted equal-seat averages.
+
+`One Nation contests` in SEAT_HELPER accepts Yes or No. Blank inherits the 2025 candidate roster. An explicitly enabled new seat starts from the national ON share before national calibration. `ON_GEOGRAPHY_B` in FORECAST PARAMS controls the logit slope of 2025 ON seat geography and defaults to 1.0. The ON entries in the legacy A and UseLogit columns are retained for scenarios without historical anchor inputs.

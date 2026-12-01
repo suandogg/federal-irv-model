@@ -175,6 +175,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
     for draw in range(settings['SIMULATIONS']):
         national = draw_targets(targets,settings,rng)
         draw_params = copy.deepcopy(params)
+        draw_params["on_geography_b"] = settings["ON_GEOGRAPHY_B"]
         draw_params['_forecast_shocks'] = {
             'settings':settings,
             'sparse_pool_width':sparse_pool_width,

@@ -74,7 +74,11 @@ def test_matching_sheet_values_are_not_reported_as_differences():
     assert rows
     assert not live_sync.repo_difference("FORECAST PARAMS.csv", rows)
     changed = [list(row) for row in rows]
-    changed[1][1] = "999"
+    seed_row = next(i for i, row in enumerate(changed) if len(row) > 1 and row[1] == "SIMULATIONS")
+    changed[seed_row][2] = "999"
+    assert not live_sync.repo_difference("FORECAST PARAMS.csv", changed)
+    model_row = next(i for i, row in enumerate(changed) if len(row) > 1 and row[1] == "ON_GEOGRAPHY_B")
+    changed[model_row][2] = "1.0"
     assert live_sync.repo_difference("FORECAST PARAMS.csv", changed)
 
 

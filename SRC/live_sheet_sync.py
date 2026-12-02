@@ -96,11 +96,23 @@ _COMMITTED_ROWS = {
 }
 
 
+# Run settings change only draw count and reporting, not the model itself.
+RUN_SETTING_KEYS = frozenset({"SIMULATIONS", "SEED", "LOWER_QUANTILE", "UPPER_QUANTILE"})
+
+
+def _model_rows(csv_filename: str, rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+    if csv_filename != "FORECAST PARAMS.csv":
+        return rows
+    return [row for row in rows if not (len(row) > 1 and row[1].upper() in RUN_SETTING_KEYS)]
+
+
 def repo_difference(csv_filename: str, values: list[list[Any]]) -> bool:
     committed = _COMMITTED_ROWS.get(csv_filename)
     if committed is None:
         return False
-    return _normalise_rows(values) != _normalise_rows(committed)
+    return _model_rows(csv_filename, _normalise_rows(values)) != _model_rows(
+        csv_filename, _normalise_rows(committed)
+    )
 
 
 SYNC_BATCH_SIZE = 10

@@ -13,6 +13,12 @@ from SRC.presentation import apply_theme
 from SRC.input_refresh import refresh_model_inputs
 
 st.session_state['_current_sync_status'] = load_sync_status()
+_differences = st.session_state['_current_sync_status'].get('repo_differences') or []
+if _differences:
+    st.sidebar.warning(
+        'Google Sheet values differ from the committed model in: ' + ', '.join(_differences)
+        + '. Results reflect these Sheet edits, not the validated release.'
+    )
 display, display_warnings = load_display_params()
 st.session_state['_display_settings'] = display
 apply_theme(display)

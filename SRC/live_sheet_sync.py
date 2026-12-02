@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import io
 import json
 import os
 from pathlib import Path
@@ -17,10 +19,10 @@ CREDENTIALS_FILE = ROOT / "credentials.json"
 SHEET_ID_FILE = ROOT / "sheet_id.txt"
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
 
-# Only files read by the production Streamlit runtime belong in the live-sync
-# path.  The workbook also contains dozens of diagnostics, archived model
-# sheets, and validation outputs; downloading all of them on every app restart
-# can exhaust the Google Sheets per-minute request quota.
+# Only inputs the owner edits by hand are synced from the live workbook.
+# Classification, PVI, baselines, preference evidence and IDEOLOGY are built by
+# scripts in this repository, so they always come from the committed files; a
+# stale workbook copy must never replace them at startup.
 PRODUCTION_SYNC_CSV_FILES = frozenset(
     {
         "Classification.csv",
@@ -30,9 +32,14 @@ PRODUCTION_SYNC_CSV_FILES = frozenset(
         "PARAMS.csv",
         "FORECAST PARAMS.csv",
         "DISPLAY PARAMS.csv",
-        "CANDIDATE_CLASSIFICATION.csv",
         "SEAT_SHRINKAGE_OVERRIDES.csv",
         "CATEGORY_FLOW_OVERRIDES.csv",
+    }
+)
+# Generated model inputs: repository only, never synced by default.
+REPO_ONLY_CSV_FILES = frozenset(
+    {
+        "CANDIDATE_CLASSIFICATION.csv",
         "CATEGORY_PREF_FLOWS_LONG.csv",
         "CATEGORY_SCENARIO_STATS.csv",
         "BASELINE_PRIMARY_BY_STATE.csv",
@@ -48,6 +55,54 @@ PRODUCTION_SYNC_CSV_FILES = frozenset(
         },
     }
 )
+# Synced files whose values change model results (display settings excluded).
+# A difference from the committed release is reported to the app.
+MODEL_AFFECTING_SYNC_FILES = PRODUCTION_SYNC_CSV_FILES - {"DISPLAY PARAMS.csv"}
+
+
+def _read_rows(path: Path) -> list[list[str]] | None:
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (FileNotFoundError, OSError):
+        return None
+    return list(csv.reader(io.StringIO(text)))
+
+
+def _normalise_rows(rows: list[list[Any]]) -> list[tuple[str, ...]]:
+    out = []
+    for row in rows:
+        cells = []
+        for cell in row:
+            value = "" if cell is None else str(cell).strip()
+            try:
+                number = float(value.rstrip("%"))
+                if value.endswith("%"):
+                    number /= 100
+                value = repr(round(number, 9))
+            except ValueError:
+                pass
+            cells.append(value)
+        while cells and cells[-1] == "":
+            cells.pop()
+        if cells:
+            out.append(tuple(cells))
+    return out
+
+
+# Committed inputs as shipped with this release, read once before any sync
+# overwrites them in this process.
+_COMMITTED_ROWS = {
+    name: _read_rows(DATA_DIR / name) for name in sorted(MODEL_AFFECTING_SYNC_FILES)
+}
+
+
+def repo_difference(csv_filename: str, values: list[list[Any]]) -> bool:
+    committed = _COMMITTED_ROWS.get(csv_filename)
+    if committed is None:
+        return False
+    return _normalise_rows(values) != _normalise_rows(committed)
+
+
 SYNC_BATCH_SIZE = 10
 
 
@@ -185,6 +240,7 @@ def sync_inputs_from_google_sheet(
 
     synced = 0
     errors = []
+    repo_differences = []
     for start in range(0, len(selected_files), SYNC_BATCH_SIZE):
         batch = selected_files[start : start + SYNC_BATCH_SIZE]
         ranges = [
@@ -200,6 +256,8 @@ def sync_inputs_from_google_sheet(
                 )
             for (tab_name, csv_filename), value_range in zip(batch, value_ranges):
                 values = value_range.get("values", [])
+                if csv_filename in MODEL_AFFECTING_SYNC_FILES and repo_difference(csv_filename, values):
+                    repo_differences.append(tab_name)
                 pd.DataFrame(values).to_csv(
                     DATA_DIR / csv_filename,
                     index=False,
@@ -215,5 +273,6 @@ def sync_inputs_from_google_sheet(
         "synced": synced,
         "skipped": skipped,
         "errors": errors,
+        "repo_differences": sorted(repo_differences),
         "message": f"Synced {synced} Google Sheet tabs",
     }

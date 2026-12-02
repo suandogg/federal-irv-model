@@ -24,6 +24,7 @@ class FakeSheet:
 def test_default_live_sync_batches_only_production_inputs(monkeypatch, tmp_path):
     manifest = [
         ("PARAMS", "PARAMS.csv"),
+        ("SEAT_HELPER", "SEAT_HELPER.csv"),
         ("PARTISAN_VOTE_INDEX", "PARTISAN_VOTE_INDEX.csv"),
         ("LOGIT_PVI", "LOGIT_PVI.csv"),
         ("SHRINKAGE_LEVEL_VALIDATION", "SHRINKAGE_LEVEL_VALIDATION.csv"),
@@ -41,9 +42,10 @@ def test_default_live_sync_batches_only_production_inputs(monkeypatch, tmp_path)
 
     assert status["ok"] is True
     assert status["synced"] == 2
-    assert sheet.requested_batches == [["'PARAMS'", "'PARTISAN_VOTE_INDEX'"]]
+    assert sheet.requested_batches == [["'PARAMS'", "'SEAT_HELPER'"]]
     assert (tmp_path / "PARAMS.csv").exists()
-    assert (tmp_path / "PARTISAN_VOTE_INDEX.csv").exists()
+    assert not (tmp_path / "PARTISAN_VOTE_INDEX.csv").exists()
+    assert status["repo_differences"] == ["PARAMS", "SEAT_HELPER"]
     assert not (tmp_path / "LOGIT_PVI.csv").exists()
     assert not (tmp_path / "SHRINKAGE_LEVEL_VALIDATION.csv").exists()
 
@@ -53,11 +55,27 @@ def test_live_sync_scope_excludes_aborted_and_diagnostic_outputs():
     assert "SHRINKAGE_LEVEL_VALIDATION.csv" not in live_sync.PRODUCTION_SYNC_CSV_FILES
     assert "CATEGORY_FLOW_PRODUCTION_IMPACT.csv" not in live_sync.PRODUCTION_SYNC_CSV_FILES
     assert "PARAMS.csv" in live_sync.PRODUCTION_SYNC_CSV_FILES
-    assert "CATEGORY_PREF_FLOWS_LONG.csv" in live_sync.PRODUCTION_SYNC_CSV_FILES
-    assert "PARTISAN_VOTE_INDEX.csv" in live_sync.PRODUCTION_SYNC_CSV_FILES
     assert "LOGIT_PVI.csv" not in live_sync.PRODUCTION_SYNC_CSV_FILES
-    assert {"FORECAST PARAMS.csv", "DISPLAY PARAMS.csv", "CANDIDATE_CLASSIFICATION.csv"}.issubset(live_sync.PRODUCTION_SYNC_CSV_FILES)
-    assert len(live_sync.PRODUCTION_SYNC_CSV_FILES) == 27
+    assert {"FORECAST PARAMS.csv", "DISPLAY PARAMS.csv", "ROSTER_2028.csv"}.issubset(live_sync.PRODUCTION_SYNC_CSV_FILES)
+    assert len(live_sync.PRODUCTION_SYNC_CSV_FILES) == 9
+
+
+def test_generated_inputs_are_repository_only():
+    generated = {
+        "CANDIDATE_CLASSIFICATION.csv", "CATEGORY_PREF_FLOWS_LONG.csv", "CATEGORY_SCENARIO_STATS.csv",
+        "BASELINE_RESULTS_BY_SEAT.csv", "PARTISAN_VOTE_INDEX.csv", "IDEOLOGY.csv", "PREF_MATRIX_NSW.csv",
+    }
+    assert generated <= live_sync.REPO_ONLY_CSV_FILES
+    assert not generated & live_sync.PRODUCTION_SYNC_CSV_FILES
+
+
+def test_matching_sheet_values_are_not_reported_as_differences():
+    rows = live_sync._COMMITTED_ROWS["FORECAST PARAMS.csv"]
+    assert rows
+    assert not live_sync.repo_difference("FORECAST PARAMS.csv", rows)
+    changed = [list(row) for row in rows]
+    changed[1][1] = "999"
+    assert live_sync.repo_difference("FORECAST PARAMS.csv", changed)
 
 
 def test_testing_workbook_cannot_be_redirected_by_main_setting(monkeypatch, tmp_path):

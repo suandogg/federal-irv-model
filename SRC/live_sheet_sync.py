@@ -109,13 +109,29 @@ def _model_rows(csv_filename: str, rows: list[tuple[str, ...]]) -> list[tuple[st
     return [row for row in rows if not (len(row) > 1 and row[1].upper() in RUN_SETTING_KEYS)]
 
 
-def repo_difference(csv_filename: str, values: list[list[Any]]) -> bool:
+def first_difference(csv_filename: str, values: list[list[Any]]) -> str | None:
+    """Describe the first cell where the Sheet differs from the release, if any."""
     committed = _COMMITTED_ROWS.get(csv_filename)
     if committed is None:
-        return False
-    return _model_rows(csv_filename, _normalise_rows(values)) != _model_rows(
-        csv_filename, _normalise_rows(committed)
-    )
+        return None
+    sheet = _model_rows(csv_filename, _normalise_rows(values))
+    release = _model_rows(csv_filename, _normalise_rows(committed))
+    if sheet == release:
+        return None
+    for index, (sheet_row, release_row) in enumerate(zip(sheet, release)):
+        if sheet_row != release_row:
+            label = sheet_row[0] if sheet_row else f"row {index + 1}"
+            for column in range(max(len(sheet_row), len(release_row))):
+                left = sheet_row[column] if column < len(sheet_row) else ""
+                right = release_row[column] if column < len(release_row) else ""
+                if left != right:
+                    header = release[0][column] if release and column < len(release[0]) else f"column {column + 1}"
+                    return f"{label}, {header}: Sheet '{left}' vs release '{right}'"
+    return f"Sheet has {len(sheet)} filled rows, release has {len(release)}"
+
+
+def repo_difference(csv_filename: str, values: list[list[Any]]) -> bool:
+    return first_difference(csv_filename, values) is not None
 
 
 SYNC_BATCH_SIZE = 10
@@ -256,6 +272,7 @@ def sync_inputs_from_google_sheet(
     synced = 0
     errors = []
     repo_differences = []
+    difference_details = {}
     for start in range(0, len(selected_files), SYNC_BATCH_SIZE):
         batch = selected_files[start : start + SYNC_BATCH_SIZE]
         ranges = [
@@ -271,8 +288,11 @@ def sync_inputs_from_google_sheet(
                 )
             for (tab_name, csv_filename), value_range in zip(batch, value_ranges):
                 values = value_range.get("values", [])
-                if csv_filename in MODEL_AFFECTING_SYNC_FILES and repo_difference(csv_filename, values):
-                    repo_differences.append(tab_name)
+                if csv_filename in MODEL_AFFECTING_SYNC_FILES:
+                    detail = first_difference(csv_filename, values)
+                    if detail:
+                        repo_differences.append(tab_name)
+                        difference_details[tab_name] = detail
                 pd.DataFrame(values).to_csv(
                     DATA_DIR / csv_filename,
                     index=False,
@@ -289,5 +309,6 @@ def sync_inputs_from_google_sheet(
         "skipped": skipped,
         "errors": errors,
         "repo_differences": sorted(repo_differences),
+        "repo_difference_details": difference_details,
         "message": f"Synced {synced} Google Sheet tabs",
     }

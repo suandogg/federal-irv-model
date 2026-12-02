@@ -19,6 +19,8 @@ if _differences:
         'Google Sheet values differ from the committed model in: ' + ', '.join(_differences)
         + '. Results reflect these Sheet edits, not the validated release.'
     )
+    for _tab, _detail in (st.session_state['_current_sync_status'].get('repo_difference_details') or {}).items():
+        st.sidebar.caption(f'{_tab}: first difference at {_detail}')
 display, display_warnings = load_display_params()
 st.session_state['_display_settings'] = display
 apply_theme(display)

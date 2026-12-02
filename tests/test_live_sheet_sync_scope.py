@@ -107,3 +107,10 @@ def test_forecast_tab_refresh_changes_loaded_settings(monkeypatch,tmp_path):
 
 def test_sheet_boolean_display_matches_committed_text():
     assert live_sync._normalise_rows([["UseOverride", "FALSE"]]) == live_sync._normalise_rows([["UseOverride", "False"]])
+
+
+def test_first_difference_names_the_cell():
+    rows = [list(row) for row in live_sync._COMMITTED_ROWS["FORECAST PARAMS.csv"]]
+    target = next(i for i, row in enumerate(rows) if len(row) > 1 and row[1] == "ON_GEOGRAPHY_B")
+    rows[target][2] = "1.0"
+    assert "Value" in live_sync.first_difference("FORECAST PARAMS.csv", rows)

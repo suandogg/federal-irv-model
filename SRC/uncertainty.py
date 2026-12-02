@@ -76,3 +76,12 @@ def geography_shock(seats, settings, regional, local, rng, model=None):
          for p,status in zip(PARTIES,strata)] for cls,strata in zip(classes,statuses)])
     width = np.sqrt(np.maximum(width**2-group_width**2,.01))
     return (state+local*width*seat_factor)/100
+
+def independent_wave(base, classes, ranks, shock, class_weights):
+    """Tilt established IND seats together while preserving candidate support."""
+    ind = PARTIES.index("IND")
+    gate = np.clip(base[:,ind]/.15,0,1)
+    load = gate * np.asarray(ranks) * np.asarray([class_weights.get(c,.75) for c in classes])
+    result = np.zeros_like(base)
+    result[:,ind] = shock * load / 100
+    return result

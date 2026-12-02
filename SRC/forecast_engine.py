@@ -10,7 +10,7 @@ from .constants import PARTIES
 from .forecast_params import validate
 from .irv import apply_statewide_primary_adjustment, run_irv_all
 from .candidate_irv import prospective_coalition_party, run_candidate_irv_all
-from .uncertainty import geography_shock, national_draw, national_tail
+from .uncertainty import geography_shock, independent_wave, national_draw, national_tail, profile
 from .low_base_taper import error_scale, validate_config as validate_taper
 
 
@@ -18,7 +18,7 @@ def engine_source_hash():
     root = Path(__file__).resolve().parent
     files = list(root.glob("*.py"))
     raw = root.parent/"data/raw"
-    files.extend(path for path in (raw/"NATIONAL_ERROR_MODEL.json",raw/"GEOGRAPHY_ERROR_MODEL.json") if path.is_file())
+    files.extend(path for path in (raw/"NATIONAL_ERROR_MODEL.json",raw/"GEOGRAPHY_ERROR_MODEL.json",raw/"INDEPENDENT_WAVE_MODEL.json") if path.is_file())
     return hashlib.sha256(b"".join(path.name.encode()+path.read_bytes() for path in sorted(files))).hexdigest()
 
 
@@ -80,8 +80,8 @@ def draw_targets(targets, settings, rng, tail_rng=None):
 
 
 def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, structured_rng=None, concentration_width=0,
-                            low_base_taper=None, geography_rng=None):
-    if not any((settings['REGION_PRIMARY_SD_PP'], settings['SEAT_PRIMARY_SD_PP'], concentration_width)):
+                            low_base_taper=None, geography_rng=None, ind_wave=0):
+    if not any((settings['REGION_PRIMARY_SD_PP'], settings['SEAT_PRIMARY_SD_PP'], concentration_width, ind_wave)):
         return adjusted.copy()
     base = adjusted[PARTIES].to_numpy(dtype=float)
     if (base<0).any() or not np.isfinite(base).all():
@@ -139,6 +139,11 @@ def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, 
             shock[active, index] += base[active, index] * np.expm1(
                 power_delta * (log_strength - log_strength.mean())
             )
+    if ind_wave:
+        wave = profile("INDEPENDENT_WAVE_MODEL.json")
+        shock += independent_wave(base,adjusted.classification,
+                                  [wave["rank"].get(key,.5) for key in adjusted.division_key],
+                                  ind_wave,wave["class_weight"])
     perturbed = np.where(base>0, np.maximum(base+shock,1e-12),0)
     # Raking preserves the current draw's column totals and every seat total.
     # This does not turn the calculator's equal-seat primary convention into
@@ -209,6 +214,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         np.random.default_rng(np.random.SeedSequence([settings['SEED'], 2]))
         if structured_width is not None else None
     )
+    wave_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 10]))
     tail_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 9]))
     structural_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 7]))
     geography_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 6]))
@@ -246,6 +252,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
             adjusted, settings, rng, concentration_rng=concentration_rng,
             structured_rng=structured_rng, concentration_width=structured_width or 0,
             low_base_taper=low_base_taper, geography_rng=geography_rng,
+            ind_wave=wave_rng.normal()*settings["IND_WAVE_SD_PP"] if settings["UNCERTAINTY_MODEL"] else 0,
         )
         values = adjusted[PARTIES].to_numpy()
         if not np.isfinite(values).all() or (values<0).any() or not np.allclose(values.sum(axis=1),1):

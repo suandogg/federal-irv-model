@@ -19,7 +19,8 @@ from validate_routes import empirical, forecast
 from SRC.forecast_engine import perturb_local_primaries, sample_preferences, sample_structure, simplex
 from SRC.loaders import load_params
 from SRC.forecast_params import defaults
-from SRC.uncertainty import geography_shock, national_tail
+from SRC.uncertainty import geography_shock, independent_wave, national_tail
+from fit_ind_wave import CLASS_WEIGHT, donor_errors, wave_width
 
 
 def forecast_targets(row):
@@ -97,6 +98,9 @@ def run_year(year,draws,stage,scale=1.0):
     models=fit(training)
     seats,bases,splits,previous=historical_inputs(year,catalogs)
     contest=bases>0
+    donors=donor_errors()
+    ind_width=wave_width(donors[donors.year.lt(year)])
+    ind_ranks=pd.Series(bases[:,PARTIES.index("IND")]).rank(pct=True).to_numpy()
     results=[]
     data=[]
     bands=[]
@@ -114,6 +118,7 @@ def run_year(year,draws,stage,scale=1.0):
         auxiliary=np.random.default_rng(20261015)
         settings=defaults()
         pref_rng=np.random.default_rng(np.random.SeedSequence([20261014,8]))
+        wave_rng=np.random.default_rng(np.random.SeedSequence([20261014,10]))
         tail_rng=np.random.default_rng(np.random.SeedSequence([20261014,9]))
         structural_rng=np.random.default_rng(np.random.SeedSequence([20261014,7]))
         coalition_rng=np.random.default_rng(np.random.SeedSequence([20261014,4]))
@@ -144,6 +149,9 @@ def run_year(year,draws,stage,scale=1.0):
             else:
                 regional={s:rng.normal(size=len(PARTIES)) for s in sorted(seats.state.unique())}
                 shock=geography_shock(seats,settings,regional,rng.normal(size=central.shape),auxiliary,geo)
+                if stage>=3:
+                    shock+=independent_wave(central,seats.classification,ind_ranks,
+                                            wave_rng.normal()*ind_width,CLASS_WEIGHT)
                 perturbed=np.where(contest,np.maximum(central+shock,1e-12),0)
                 cols=central.sum(axis=0)
                 for _ in range(500):

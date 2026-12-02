@@ -134,7 +134,7 @@ def _shrunk_pooled_scenario(
         parties=parties,
         seats=int(evidence.get("seat_observations", evidence.get("seats", 0)) or 0),
         variance=evidence.get("between_seat_variance", {}),
-        shrinkage_k=_scalar(params, "POOL_SHRINKAGE_K", 0.5),
+        shrinkage_k=_scalar(params, "POOL_SHRINKAGE_K", 1.0),
     )
     class_weight = None
     class_seats = 0

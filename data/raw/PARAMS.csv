@@ -53,7 +53,7 @@ AEC_MISMATCH_MAX,0.3,Maximum allowed AEC anchor weight when the AEC row is missi
 AEC_ANCHOR_WHEN_MISSING,0.4,"Baseline AEC weight applied when alive parties are missing, regardless of coverage",,,,,,,,,,
 USE_EVIDENCE_SHRINKAGE,1,Enables the conservative pooled-evidence framework; nearest-field and seat-class features remain separately controlled.,,,,,,,,,,
 USE_NEAREST_FIELD_MATCHING,0,Disabled for production development; restricted nearest-field matching remains available for shadow testing.,,,,,,,,,,
-POOL_SHRINKAGE_K,0.5,Mild national pooled shrinkage selected by the isolated exact-scenario held-out validation.,,,,,,,,,,
+POOL_SHRINKAGE_K,1,Owner-approved after the Phase 3 held-out validation.,,,,,,,,,,
 SEAT_SHRINKAGE_K,0,Exact historical seat flows remain unshrunk; every positive level tested worsened reconstruction.,,,,,,,,,,
 MATRIX_POSTERIOR_BLEND_WEIGHT,0,Weight on the generalised matrix in the validated posterior blend. Zero reflects the best flow validation result.,,,,,,,,,,
 NEAREST_FIELD_SHRINKAGE_K,0.5,Conditional / inactive under committed switches. Shadow-test setting for restricted nearest-field borrowing; inactive while USE_NEAREST_FIELD_MATCHING is zero.,,,,,,,,,,

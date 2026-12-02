@@ -18,7 +18,7 @@ SPECS = [
     ('National votes','NATIONAL_TAIL_DF',6,'degrees of freedom','0 uses Gaussian national errors; otherwise variance-matched Student-t.',0,100),
     ('Local votes','IND_WAVE_SD_PP',7.083862,'primary pp SD','Shared national displacement in strong Independent seats.',0,20),
     ('Local votes','EMPIRICAL_SEAT_SPREAD_FACTOR',2.0,'multiplier','Empirical calibration adjustment for independent seat residuals.',1,2),
-    ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,5000),
+    ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,10000),
     ('Primary model','ON_GEOGRAPHY_B',DEFAULT_ON_GEOGRAPHY_B,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),
     ('Reporting','LOWER_QUANTILE',.05,'fraction','Lower endpoint of the displayed central seat-count interval.',0,.49),

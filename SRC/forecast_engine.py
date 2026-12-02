@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from .constants import PARTIES
 from .forecast_params import validate
+from .forecast_parallel import ordered_counts
 from .irv import apply_statewide_primary_adjustment, run_irv_all
 from .candidate_irv import prospective_coalition_party, run_candidate_irv_all
 from .uncertainty import geography_shock, independent_wave, national_draw, national_tail, profile
@@ -190,8 +191,10 @@ def sample_preferences(settings, rng, classes, sparse_pool_width=None):
 
 def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primary,
                  evidence, targets, settings, calibration=True, progress=None, sync_status=None,
-                 *, concentration_trial=False, structured_width=None, sparse_pool_width=None):
+                 *, concentration_trial=False, structured_width=None, workers=1, sparse_pool_width=None):
     settings = validate(settings)
+    if isinstance(workers,bool) or not isinstance(workers,int) or workers<1:
+        raise ValueError("workers must be a positive integer")
     for name, width in [('Concentration', structured_width), ('Sparse pool', sparse_pool_width)]:
         if width is not None and (not np.isfinite(width) or not 0 <= width <= 1):
             raise ValueError(f'{name} width must be between 0 and 1')
@@ -233,31 +236,36 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
     winners, margins, two_pp, counts, primaries = [], [], [], [], []
     primary_draws = []
     runners_up = []
-    for draw in range(settings['SIMULATIONS']):
-        national = draw_targets(targets,settings,rng,tail_rng)
-        draw_params = copy.deepcopy(params)
-        if draw_roster:
-            draw_params["_coalition_on_z"] = coalition_on_rng.normal()
-            draw_params["_second_coalition_draw"] = {
-                key: roster_rng.random() < probability for key, probability in roster
-            }
-        draw_params["on_geography_b"] = settings["ON_GEOGRAPHY_B"]
-        sample_structure(draw_params, settings, structural_rng, evidence)
-        draw_params["origin_tracking"] = settings["ORIGIN_TRACKING"]
-        draw_params["_origin_trace"] = False
-        draw_params["_forecast_shocks"] = sample_preferences(settings,rng,seat_classes,sparse_pool_width)
-        adjusted = apply_statewide_primary_adjustment(seats,national,pvi,params=draw_params,
-                    baseline_results_by_seat=baseline_results,baseline_primary_by_state=baseline_primary)
-        adjusted = perturb_local_primaries(
-            adjusted, settings, rng, concentration_rng=concentration_rng,
-            structured_rng=structured_rng, concentration_width=structured_width or 0,
-            low_base_taper=low_base_taper, geography_rng=geography_rng,
-            ind_wave=wave_rng.normal()*settings["IND_WAVE_SD_PP"] if settings["UNCERTAINTY_MODEL"] else 0,
-        )
-        values = adjusted[PARTIES].to_numpy()
-        if not np.isfinite(values).all() or (values<0).any() or not np.allclose(values.sum(axis=1),1):
-            raise ValueError('Invalid simulated primaries')
-        result = count(adjusted,matrices,draw_params,evidence,calibration)
+    def prepared_draws():
+        for _ in range(settings['SIMULATIONS']):
+            national = draw_targets(targets,settings,rng,tail_rng)
+            draw_params = dict(params)
+            if draw_roster:
+                draw_params["_coalition_on_z"] = coalition_on_rng.normal()
+                draw_params["_second_coalition_draw"] = {
+                    key: roster_rng.random() < probability for key, probability in roster
+                }
+            draw_params["on_geography_b"] = settings["ON_GEOGRAPHY_B"]
+            sample_structure(draw_params, settings, structural_rng, evidence)
+            draw_params["origin_tracking"] = settings["ORIGIN_TRACKING"]
+            draw_params["_origin_trace"] = False
+            draw_params["_forecast_shocks"] = sample_preferences(settings,rng,seat_classes,sparse_pool_width)
+            adjusted = apply_statewide_primary_adjustment(seats,national,pvi,params=draw_params,
+                        baseline_results_by_seat=baseline_results,baseline_primary_by_state=baseline_primary)
+            adjusted = perturb_local_primaries(
+                adjusted, settings, rng, concentration_rng=concentration_rng,
+                structured_rng=structured_rng, concentration_width=structured_width or 0,
+                low_base_taper=low_base_taper, geography_rng=geography_rng,
+                ind_wave=wave_rng.normal()*settings["IND_WAVE_SD_PP"] if settings["UNCERTAINTY_MODEL"] else 0,
+            )
+            values = adjusted[PARTIES].to_numpy()
+            if not np.isfinite(values).all() or (values<0).any() or not np.allclose(values.sum(axis=1),1):
+                raise ValueError('Invalid simulated primaries')
+            yield national,adjusted,draw_params
+
+    prepared = prepared_draws()
+    for draw,(national,result) in enumerate(ordered_counts(
+            prepared,matrices,params,evidence,calibration,workers)):
         primary_draws.append(result[[f"{party}_primary" for party in PARTIES]].to_numpy() * 100)
         if result.division_key.tolist()!=keys or not result.winner.isin(PARTIES).all():
             raise ValueError('Incomplete House draw; no partial results published')

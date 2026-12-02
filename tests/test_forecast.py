@@ -49,6 +49,24 @@ class ForecastTests(unittest.TestCase):
         self.assertAlmostEqual(a['summary'].Average.sum(),len(self.seats))
         np.testing.assert_allclose(a['seats'][[p+' win %' for p in PARTIES]].sum(axis=1),100)
         self.assertNotEqual(fingerprint(settings),fingerprint({**settings,'SEED':3}))
+    def test_parallel_forecast_matches_serial_output_bytes(self):
+        import json
+
+        settings = {**defaults(), "SIMULATIONS": 9}
+        args = (self.seats,self.matrices,self.params,self.pvi,self.baseline,
+                self.national,self.evidence,self.targets,settings)
+        serial = run_forecast(*args)
+        parallel = run_forecast(*args,workers=2)
+        for key in serial:
+            if key == "manifest":
+                a,b = [dict(result[key]) for result in (serial,parallel)]
+                a.pop("timestamp_utc")
+                b.pop("timestamp_utc")
+                self.assertEqual(json.dumps(a,sort_keys=True),json.dumps(b,sort_keys=True))
+            else:
+                self.assertEqual(serial[key].to_csv(index=False).encode(),
+                                 parallel[key].to_csv(index=False).encode(),key)
+
     def test_local_balance_and_zeros(self):
         adjusted=apply_statewide_primary_adjustment(self.seats,self.targets,self.pvi,params=self.params,baseline_results_by_seat=self.baseline,baseline_primary_by_state=self.national)
         varied=perturb_local_primaries(adjusted,defaults(),np.random.default_rng(2))

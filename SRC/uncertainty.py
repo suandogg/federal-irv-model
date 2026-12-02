@@ -74,6 +74,7 @@ def geography_shock(seats, settings, regional, local, rng, model=None):
     width = np.array([
         [model["seat_strata"].get(f"{p}|{cls}|{status}",{}).get("sd_pp",model["seat_pp"][p])
          for p,status in zip(PARTIES,strata)] for cls,strata in zip(classes,statuses)])
+    state *= settings.get("EMPIRICAL_CORRELATED_SPREAD_FACTOR",1)
     width = np.sqrt(np.maximum(width**2-group_width**2,.01))
     return (state+local*width*seat_factor*settings.get("EMPIRICAL_SEAT_SPREAD_FACTOR",1))/100
 

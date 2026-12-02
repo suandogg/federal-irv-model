@@ -87,7 +87,7 @@ def historical_inputs(year, catalogs):
     return pd.DataFrame(detail), np.array(bases), splits, nationwide.to_numpy()
 
 
-def run_year(year,draws,stage,scale=1.0):
+def run_year(year,draws,stage,scale=1.0,correlated=1.0):
     poll_history=pd.read_csv(PHASE4/"national_poll_errors.csv")
     national=fit_poll(poll_history[poll_history.year.lt(year)])
     geo=pd.read_csv(PHASE4/"geography_residuals.csv").fillna("")
@@ -117,7 +117,7 @@ def run_year(year,draws,stage,scale=1.0):
     for old in (False,):
         rng=np.random.default_rng(20261014)
         auxiliary=np.random.default_rng(20261015)
-        settings={**defaults(),"EMPIRICAL_SEAT_SPREAD_FACTOR":scale}
+        settings={**defaults(),"EMPIRICAL_SEAT_SPREAD_FACTOR":scale,"EMPIRICAL_CORRELATED_SPREAD_FACTOR":correlated}
         pref_rng=np.random.default_rng(np.random.SeedSequence([20261014,8]))
         wave_rng=np.random.default_rng(np.random.SeedSequence([20261014,10]))
         tail_rng=np.random.default_rng(np.random.SeedSequence([20261014,9]))

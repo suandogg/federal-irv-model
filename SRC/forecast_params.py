@@ -17,7 +17,8 @@ SPECS = [
     ('Structure','COALITION_JUNIOR_SD',0.14476803,'fraction SD','Nationally shared structural uncertainty.',0,.5),
     ('National votes','NATIONAL_TAIL_DF',6,'degrees of freedom','0 uses Gaussian national errors; otherwise variance-matched Student-t.',0,100),
     ('Local votes','IND_WAVE_SD_PP',7.083862,'primary pp SD','Shared national displacement in strong Independent seats.',0,20),
-    ('Local votes','EMPIRICAL_SEAT_SPREAD_FACTOR',2.0,'multiplier','Empirical calibration adjustment for independent seat residuals.',1,2),
+    ('Local votes','EMPIRICAL_SEAT_SPREAD_FACTOR',1.5,'multiplier','Empirical calibration adjustment for independent seat residuals.',1,2),
+    ('Local votes','EMPIRICAL_CORRELATED_SPREAD_FACTOR',1.0,'multiplier','Scale for common state and seat-class shocks.',1,2.5),
     ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,10000),
     ('Primary model','ON_GEOGRAPHY_B',DEFAULT_ON_GEOGRAPHY_B,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),
@@ -82,7 +83,7 @@ def load_forecast_params(path=None):
     if raw.Parameter.duplicated().any():
         raise ValueError('Duplicate FORECAST PARAMS parameter')
     missing = set(defaults())-set(raw.Parameter)
-    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD', 'ON_GEOGRAPHY_SD', 'GREENS_ON_FINAL_SD', 'COALITION_JUNIOR_SD','NATIONAL_TAIL_DF','IND_WAVE_SD_PP','EMPIRICAL_SEAT_SPREAD_FACTOR'}
+    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD', 'ON_GEOGRAPHY_SD', 'GREENS_ON_FINAL_SD', 'COALITION_JUNIOR_SD','NATIONAL_TAIL_DF','IND_WAVE_SD_PP','EMPIRICAL_SEAT_SPREAD_FACTOR','EMPIRICAL_CORRELATED_SPREAD_FACTOR'}
     if required_missing:
         raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(required_missing)))
     source = 'Loaded FORECAST PARAMS (provisional uncertainty settings)'

@@ -15,6 +15,7 @@ SPECS = [
     ('Structure','ON_GEOGRAPHY_SD',0.07142857,'fraction SD','Nationally shared structural uncertainty.',0,.5),
     ('Structure','GREENS_ON_FINAL_SD',0.03880388,'fraction SD','Nationally shared structural uncertainty.',0,.5),
     ('Structure','COALITION_JUNIOR_SD',0.14476803,'fraction SD','Nationally shared structural uncertainty.',0,.5),
+    ('National votes','NATIONAL_TAIL_DF',6,'degrees of freedom','0 uses Gaussian national errors; otherwise variance-matched Student-t.',0,100),
     ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,5000),
     ('Primary model','ON_GEOGRAPHY_B',DEFAULT_ON_GEOGRAPHY_B,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),
@@ -56,10 +57,12 @@ def validate(values):
             raise ValueError(f'{key} must be numeric') from exc
         if not math.isfinite(value) or not low <= value <= high:
             raise ValueError(f'{key} must be between {low} and {high}')
-        if key in ('SIMULATIONS','SEED','ORIGIN_TRACKING','UNCERTAINTY_MODEL'):
+        if key in ('SIMULATIONS','SEED','ORIGIN_TRACKING','UNCERTAINTY_MODEL','NATIONAL_TAIL_DF'):
             if value != int(value):
                 raise ValueError(f'{key} must be an integer')
             value = int(value)
+        if key == 'NATIONAL_TAIL_DF' and 0 < value < 3:
+            raise ValueError('NATIONAL_TAIL_DF must be zero or at least 3')
         result[key] = value
     return result
 
@@ -77,7 +80,7 @@ def load_forecast_params(path=None):
     if raw.Parameter.duplicated().any():
         raise ValueError('Duplicate FORECAST PARAMS parameter')
     missing = set(defaults())-set(raw.Parameter)
-    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD', 'ON_GEOGRAPHY_SD', 'GREENS_ON_FINAL_SD', 'COALITION_JUNIOR_SD'}
+    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD', 'ON_GEOGRAPHY_SD', 'GREENS_ON_FINAL_SD', 'COALITION_JUNIOR_SD','NATIONAL_TAIL_DF'}
     if required_missing:
         raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(required_missing)))
     source = 'Loaded FORECAST PARAMS (provisional uncertainty settings)'

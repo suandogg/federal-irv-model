@@ -19,7 +19,7 @@ from validate_routes import empirical, forecast
 from SRC.forecast_engine import perturb_local_primaries, sample_preferences, sample_structure, simplex
 from SRC.loaders import load_params
 from SRC.forecast_params import defaults
-from SRC.uncertainty import geography_shock
+from SRC.uncertainty import geography_shock, national_tail
 
 
 def forecast_targets(row):
@@ -114,6 +114,7 @@ def run_year(year,draws,stage,scale=1.0):
         auxiliary=np.random.default_rng(20261015)
         settings=defaults()
         pref_rng=np.random.default_rng(np.random.SeedSequence([20261014,8]))
+        tail_rng=np.random.default_rng(np.random.SeedSequence([20261014,9]))
         structural_rng=np.random.default_rng(np.random.SeedSequence([20261014,7]))
         coalition_rng=np.random.default_rng(np.random.SeedSequence([20261014,4]))
         classes_in_draw=sorted(set(seats.classification))
@@ -133,7 +134,8 @@ def run_year(year,draws,stage,scale=1.0):
                                "_coalition_on_z":coalition_rng.normal(),
                                "_forecast_shocks":sample_preferences(settings,pref_rng,classes_in_draw)}
                 sample_structure(preferences,settings,structural_rng,{"default_junior_share":.26574145128})
-            n=draw_national(forecast_targets(targets),rng.normal(size=len(PARTIES)),national,old)
+            n=draw_national(forecast_targets(targets),national_tail(rng.normal(size=len(PARTIES)),
+                             settings["NATIONAL_TAIL_DF"] if stage>=2 else 0,tail_rng),national,old)
             central=np.where(contest,bases*np.divide(n/100,np.maximum(previous,.008)),0)
             central/=central.sum(axis=1,keepdims=True)
             if old:

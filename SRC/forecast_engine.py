@@ -10,7 +10,7 @@ from .constants import PARTIES
 from .forecast_params import validate
 from .irv import apply_statewide_primary_adjustment, run_irv_all
 from .candidate_irv import prospective_coalition_party, run_candidate_irv_all
-from .uncertainty import geography_shock, national_draw
+from .uncertainty import geography_shock, national_draw, national_tail
 from .low_base_taper import error_scale, validate_config as validate_taper
 
 
@@ -64,7 +64,7 @@ def simplex(values, total=100.0):
     return np.maximum(x-threshold,0)
 
 
-def draw_targets(targets, settings, rng):
+def draw_targets(targets, settings, rng, tail_rng=None):
     centre = np.array([float(targets[p]) for p in PARTIES])
     if not np.isfinite(centre).all() or (centre<0).any() or centre.sum()<=0:
         raise ValueError('Central primaries must be finite, non-negative and have a positive total')
@@ -73,7 +73,8 @@ def draw_targets(targets, settings, rng):
     if not sd.any():
         return dict(zip(PARTIES,centre))
     noise = rng.normal(size=len(PARTIES))
-    draw = (national_draw(centre,settings,noise) if settings.get("UNCERTAINTY_MODEL")
+    draw = (national_draw(centre,settings,national_tail(noise,settings.get("NATIONAL_TAIL_DF",0),
+                                                       rng if tail_rng is None else tail_rng)) if settings.get("UNCERTAINTY_MODEL")
             else simplex(centre+noise*sd))
     return dict(zip(PARTIES,draw))
 
@@ -208,6 +209,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         np.random.default_rng(np.random.SeedSequence([settings['SEED'], 2]))
         if structured_width is not None else None
     )
+    tail_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 9]))
     structural_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 7]))
     geography_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 6]))
     roster_rng = np.random.default_rng(np.random.SeedSequence([settings['SEED'], 3]))
@@ -226,7 +228,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
     primary_draws = []
     runners_up = []
     for draw in range(settings['SIMULATIONS']):
-        national = draw_targets(targets,settings,rng)
+        national = draw_targets(targets,settings,rng,tail_rng)
         draw_params = copy.deepcopy(params)
         if draw_roster:
             draw_params["_coalition_on_z"] = coalition_on_rng.normal()

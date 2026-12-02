@@ -24,3 +24,4 @@ Preferences,PARCEL_ENDPOINT_LOG_SD,0.105572,log-weight SD,Federal matching-field
 Structure,ON_GEOGRAPHY_SD,0.07142857,fraction SD,Nationally shared structural uncertainty.
 Structure,GREENS_ON_FINAL_SD,0.03880388,fraction SD,Nationally shared structural uncertainty.
 Structure,COALITION_JUNIOR_SD,0.14476803,fraction SD,Nationally shared structural uncertainty.
+National votes,NATIONAL_TAIL_DF,6,degrees of freedom,Variance-matched Student-t national errors (0 for normal).

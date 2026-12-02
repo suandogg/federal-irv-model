@@ -19,6 +19,12 @@ def national_factor():
     return np.linalg.cholesky(profile("NATIONAL_ERROR_MODEL.json")["correlation"])
 
 
+def national_tail(noise,df,rng):
+    if df:
+        return noise*np.sqrt((df-2)/rng.chisquare(df))
+    return noise
+
+
 def national_draw(centre, settings, noise):
     model = profile("NATIONAL_ERROR_MODEL.json")
     months = settings["POLL_HORIZON_MONTHS"]

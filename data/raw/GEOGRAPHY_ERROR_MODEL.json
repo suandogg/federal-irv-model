@@ -1,0 +1,340 @@
+{
+  "state_pp": {
+    "ALP": 3.2771650355231756,
+    "GRN": 1.5568013077493874,
+    "IND": 2.0453295355303878,
+    "LNP": 2.9709308074238314,
+    "ON": 1.5019731647665278,
+    "OTH": 4.217485725519372
+  },
+  "seat_pp": {
+    "ALP": 4.007622445182463,
+    "GRN": 2.215977883761624,
+    "IND": 7.955363483276236,
+    "LNP": 4.01344114562442,
+    "ON": 3.3753302870080675,
+    "OTH": 3.3936135883788654
+  },
+  "group_pp": {
+    "ALP": 0.7618172016960497,
+    "GRN": 0.2524526454443961,
+    "IND": 1.8767519599739437,
+    "LNP": 0.4454207680794675,
+    "ON": 1.217747203293886,
+    "OTH": 1.1791388683001949
+  },
+  "seat_strata": {
+    "ALP|InnerMetro|change": {
+      "n": 122,
+      "sd_pp": 4.374735418596158
+    },
+    "ALP|InnerMetro|incumbent": {
+      "n": 114,
+      "sd_pp": 3.3624476008850923
+    },
+    "ALP|InnerMetro|returning": {
+      "n": 32,
+      "sd_pp": 3.199728747301859
+    },
+    "ALP|OuterMetro|change": {
+      "n": 152,
+      "sd_pp": 4.446647591229605
+    },
+    "ALP|OuterMetro|incumbent": {
+      "n": 114,
+      "sd_pp": 4.156958360811171
+    },
+    "ALP|OuterMetro|returning": {
+      "n": 38,
+      "sd_pp": 3.342223027241029
+    },
+    "ALP|Provincial|change": {
+      "n": 82,
+      "sd_pp": 4.279729533097154
+    },
+    "ALP|Provincial|incumbent": {
+      "n": 58,
+      "sd_pp": 3.4281065900829697
+    },
+    "ALP|Provincial|returning": {
+      "n": 18,
+      "sd_pp": 3.495355051983579
+    },
+    "ALP|Rural|change": {
+      "n": 178,
+      "sd_pp": 4.0976921286836525
+    },
+    "ALP|Rural|incumbent": {
+      "n": 36,
+      "sd_pp": 4.31205966348139
+    },
+    "ALP|Rural|returning": {
+      "n": 37,
+      "sd_pp": 3.2551707839248394
+    },
+    "ALP|Unknown|change": {
+      "n": 35,
+      "sd_pp": 4.708956630571663
+    },
+    "ALP|Unknown|incumbent": {
+      "n": 10,
+      "sd_pp": 4.020724260944951
+    },
+    "ALP|Unknown|returning": {
+      "n": 9,
+      "sd_pp": 3.660132131025753
+    },
+    "GRN|InnerMetro|change": {
+      "n": 220,
+      "sd_pp": 2.7309256302008307
+    },
+    "GRN|InnerMetro|incumbent": {
+      "n": 7,
+      "sd_pp": 3.4435710786671474
+    },
+    "GRN|InnerMetro|returning": {
+      "n": 41,
+      "sd_pp": 2.4099182088104976
+    },
+    "GRN|OuterMetro|change": {
+      "n": 269,
+      "sd_pp": 1.813634229876736
+    },
+    "GRN|OuterMetro|incumbent": {
+      "n": 1,
+      "sd_pp": 2.162590485976642
+    },
+    "GRN|OuterMetro|returning": {
+      "n": 34,
+      "sd_pp": 1.9310811484075203
+    },
+    "GRN|Provincial|change": {
+      "n": 139,
+      "sd_pp": 1.9052824429430206
+    },
+    "GRN|Provincial|returning": {
+      "n": 19,
+      "sd_pp": 2.358864283562688
+    },
+    "GRN|Rural|change": {
+      "n": 210,
+      "sd_pp": 2.0472073086126903
+    },
+    "GRN|Rural|returning": {
+      "n": 41,
+      "sd_pp": 2.140902553531436
+    },
+    "GRN|Unknown|change": {
+      "n": 47,
+      "sd_pp": 2.3076378394179895
+    },
+    "GRN|Unknown|returning": {
+      "n": 7,
+      "sd_pp": 2.3720270304591233
+    },
+    "IND|InnerMetro|change": {
+      "n": 78,
+      "sd_pp": 8.863144785332363
+    },
+    "IND|InnerMetro|incumbent": {
+      "n": 8,
+      "sd_pp": 7.104448183435805
+    },
+    "IND|InnerMetro|returning": {
+      "n": 13,
+      "sd_pp": 6.335956317613639
+    },
+    "IND|OuterMetro|change": {
+      "n": 101,
+      "sd_pp": 6.592274973483555
+    },
+    "IND|OuterMetro|incumbent": {
+      "n": 2,
+      "sd_pp": 7.5955800967954055
+    },
+    "IND|OuterMetro|returning": {
+      "n": 12,
+      "sd_pp": 6.38240567444912
+    },
+    "IND|Provincial|change": {
+      "n": 69,
+      "sd_pp": 6.610728089007353
+    },
+    "IND|Provincial|returning": {
+      "n": 7,
+      "sd_pp": 7.037744528949157
+    },
+    "IND|Rural|change": {
+      "n": 139,
+      "sd_pp": 9.976276203235718
+    },
+    "IND|Rural|incumbent": {
+      "n": 5,
+      "sd_pp": 7.3869678222820205
+    },
+    "IND|Rural|returning": {
+      "n": 10,
+      "sd_pp": 7.565191761663273
+    },
+    "IND|Unknown|change": {
+      "n": 21,
+      "sd_pp": 7.3973401975338255
+    },
+    "IND|Unknown|incumbent": {
+      "n": 2,
+      "sd_pp": 8.222725440567405
+    },
+    "IND|Unknown|returning": {
+      "n": 2,
+      "sd_pp": 7.601877797948725
+    },
+    "LNP|InnerMetro|change": {
+      "n": 180,
+      "sd_pp": 3.423778987719534
+    },
+    "LNP|InnerMetro|incumbent": {
+      "n": 60,
+      "sd_pp": 3.8205750979621116
+    },
+    "LNP|InnerMetro|returning": {
+      "n": 28,
+      "sd_pp": 3.9048067406529032
+    },
+    "LNP|OuterMetro|change": {
+      "n": 166,
+      "sd_pp": 3.785310984226639
+    },
+    "LNP|OuterMetro|incumbent": {
+      "n": 98,
+      "sd_pp": 3.4870228817077544
+    },
+    "LNP|OuterMetro|returning": {
+      "n": 40,
+      "sd_pp": 3.309552268002731
+    },
+    "LNP|Provincial|change": {
+      "n": 85,
+      "sd_pp": 4.296768848322807
+    },
+    "LNP|Provincial|incumbent": {
+      "n": 51,
+      "sd_pp": 3.8955883302930983
+    },
+    "LNP|Provincial|returning": {
+      "n": 22,
+      "sd_pp": 3.593850425712414
+    },
+    "LNP|Rural|change": {
+      "n": 93,
+      "sd_pp": 6.157250029242645
+    },
+    "LNP|Rural|incumbent": {
+      "n": 125,
+      "sd_pp": 3.9242309350177
+    },
+    "LNP|Rural|returning": {
+      "n": 33,
+      "sd_pp": 4.194818010678191
+    },
+    "LNP|Unknown|change": {
+      "n": 28,
+      "sd_pp": 3.631316588269865
+    },
+    "LNP|Unknown|incumbent": {
+      "n": 15,
+      "sd_pp": 3.6965605231096466
+    },
+    "LNP|Unknown|returning": {
+      "n": 11,
+      "sd_pp": 3.5165872729829895
+    },
+    "ON|InnerMetro|change": {
+      "n": 102,
+      "sd_pp": 1.9005119744612953
+    },
+    "ON|InnerMetro|returning": {
+      "n": 8,
+      "sd_pp": 2.9392086361656813
+    },
+    "ON|OuterMetro|change": {
+      "n": 127,
+      "sd_pp": 2.6660865848601
+    },
+    "ON|OuterMetro|returning": {
+      "n": 7,
+      "sd_pp": 2.9369531860177913
+    },
+    "ON|Provincial|change": {
+      "n": 69,
+      "sd_pp": 4.107345952075836
+    },
+    "ON|Provincial|returning": {
+      "n": 3,
+      "sd_pp": 4.054898228698104
+    },
+    "ON|Rural|change": {
+      "n": 110,
+      "sd_pp": 4.489473392505702
+    },
+    "ON|Rural|returning": {
+      "n": 5,
+      "sd_pp": 3.604961537488766
+    },
+    "ON|Unknown|change": {
+      "n": 6,
+      "sd_pp": 3.065644431400486
+    },
+    "OTH|InnerMetro|change": {
+      "n": 242,
+      "sd_pp": 2.919278350150005
+    },
+    "OTH|InnerMetro|returning": {
+      "n": 13,
+      "sd_pp": 3.01438413210974
+    },
+    "OTH|OuterMetro|change": {
+      "n": 283,
+      "sd_pp": 2.9992921878748766
+    },
+    "OTH|OuterMetro|returning": {
+      "n": 15,
+      "sd_pp": 2.831045141867751
+    },
+    "OTH|Provincial|change": {
+      "n": 155,
+      "sd_pp": 3.505530255264888
+    },
+    "OTH|Provincial|returning": {
+      "n": 3,
+      "sd_pp": 3.1946841375136743
+    },
+    "OTH|Rural|change": {
+      "n": 230,
+      "sd_pp": 4.235203801832566
+    },
+    "OTH|Rural|incumbent": {
+      "n": 7,
+      "sd_pp": 5.001778159576692
+    },
+    "OTH|Rural|returning": {
+      "n": 9,
+      "sd_pp": 3.0691999937654626
+    },
+    "OTH|Unknown|change": {
+      "n": 49,
+      "sd_pp": 2.8647793958453396
+    },
+    "OTH|Unknown|returning": {
+      "n": 5,
+      "sd_pp": 3.1849974334638183
+    }
+  },
+  "df": {
+    "GRN": 4,
+    "ON": 4,
+    "OTH": 4,
+    "LNP": 4,
+    "ALP": 6,
+    "IND": 4
+  }
+}

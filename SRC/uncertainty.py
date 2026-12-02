@@ -39,3 +39,34 @@ def national_draw(centre, settings, noise):
     output = np.zeros_like(centre)
     output[active] = 100*probabilities/probabilities.sum()
     return output
+
+
+def geography_shock(seats, settings, regional, local, rng, model=None):
+    """Preserve local support via the caller's balancing while using fitted primary shocks."""
+    model = model or profile("GEOGRAPHY_ERROR_MODEL.json")
+    states = seats.state.tolist()
+    classes = seats.classification.fillna("Unknown").tolist()
+    state_width = np.array([model["state_pp"][p] for p in PARTIES])
+    group_width = np.array([model["group_pp"][p] for p in PARTIES])
+    state_factor = settings["REGION_PRIMARY_SD_PP"]/.75
+    seat_factor = settings["SEAT_PRIMARY_SD_PP"]/1.5
+    state = np.array([regional[s] for s in states]) * state_width * state_factor
+    group = {cell:rng.normal(size=len(PARTIES)) for cell in sorted(set(zip(states,classes)))}
+    state += np.array([group[cell] for cell in zip(states,classes)])*group_width*seat_factor
+    df = np.array([model["df"][p] for p in PARTIES])
+    active_t = df>0
+    if active_t.any():
+        local[:,active_t] *= np.sqrt(
+            (df[active_t]-2)/rng.chisquare(df[active_t],size=(len(seats),sum(active_t))))
+    if "_uncertainty_status" in seats:
+        statuses = seats["_uncertainty_status"].tolist()
+    else:
+        holders = seats["held_by"].tolist() if "held_by" in seats else [""]*len(seats)
+        retiring = seats["retiring"].tolist() if "retiring" in seats else [""]*len(seats)
+        statuses = [tuple("incumbent" if p == holder and str(flag).lower() != "yes" else "change"
+                          for p in PARTIES) for holder,flag in zip(holders,retiring)]
+    width = np.array([
+        [model["seat_strata"].get(f"{p}|{cls}|{status}",{}).get("sd_pp",model["seat_pp"][p])
+         for p,status in zip(PARTIES,strata)] for cls,strata in zip(classes,statuses)])
+    width = np.sqrt(np.maximum(width**2-group_width**2,.01))
+    return (state+local*width*seat_factor)/100

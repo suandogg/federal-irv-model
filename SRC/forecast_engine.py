@@ -10,7 +10,7 @@ from .constants import PARTIES
 from .forecast_params import validate
 from .irv import apply_statewide_primary_adjustment, run_irv_all
 from .candidate_irv import prospective_coalition_party, run_candidate_irv_all
-from .uncertainty import national_draw
+from .uncertainty import geography_shock, national_draw
 from .low_base_taper import error_scale, validate_config as validate_taper
 
 
@@ -76,7 +76,7 @@ def draw_targets(targets, settings, rng):
 
 
 def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, structured_rng=None, concentration_width=0,
-                            low_base_taper=None):
+                            low_base_taper=None, geography_rng=None):
     if not any((settings['REGION_PRIMARY_SD_PP'], settings['SEAT_PRIMARY_SD_PP'], concentration_width)):
         return adjusted.copy()
     base = adjusted[PARTIES].to_numpy(dtype=float)
@@ -89,8 +89,8 @@ def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, 
     taper_column = PARTIES.index(low_base_taper['party']) if low_base_taper else None
     taper_scale = error_scale(base[:, taper_column], low_base_taper) if low_base_taper else None
     region_names = sorted(adjusted.state.unique())
-    regional = {region:rng.normal(0,settings['REGION_PRIMARY_SD_PP'],len(PARTIES))/100
-                for region in region_names}
+    standard_regional = {region:rng.normal(size=len(PARTIES)) for region in region_names}
+    regional = {region:noise*settings['REGION_PRIMARY_SD_PP']/100 for region,noise in standard_regional.items()}
     if concentration_rng is None:
         shock = np.array([regional[region] for region in adjusted.state])
     else:
@@ -105,7 +105,11 @@ def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, 
         pattern = np.divide(centred, spread, out=np.zeros_like(base), where=spread > 1e-12)
         concentration = concentration_rng.normal(0, settings['REGION_PRIMARY_SD_PP'] / 100, len(PARTIES))
         shock = pattern * concentration
-    shock += rng.normal(0,settings['SEAT_PRIMARY_SD_PP']/100,base.shape)
+    local = rng.normal(size=base.shape)
+    shock += local*settings['SEAT_PRIMARY_SD_PP']/100
+    if settings.get("UNCERTAINTY_MODEL") and concentration_rng is None and structured_rng is None:
+        shock = geography_shock(adjusted,settings,standard_regional,local,
+                                geography_rng if geography_rng is not None else copy.deepcopy(rng))
     if low_base_taper and structured_rng is None:
         shock[:, taper_column] *= taper_scale
     if structured_rng is not None:
@@ -174,6 +178,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         np.random.default_rng(np.random.SeedSequence([settings['SEED'], 2]))
         if structured_width is not None else None
     )
+    geography_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 6]))
     roster_rng = np.random.default_rng(np.random.SeedSequence([settings['SEED'], 3]))
     coalition_on_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 4]))
     draw_roster = any(value for key, value in settings.items() if "_SD" in key)
@@ -210,7 +215,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         adjusted = perturb_local_primaries(
             adjusted, settings, rng, concentration_rng=concentration_rng,
             structured_rng=structured_rng, concentration_width=structured_width or 0,
-            low_base_taper=low_base_taper,
+            low_base_taper=low_base_taper, geography_rng=geography_rng,
         )
         values = adjusted[PARTIES].to_numpy()
         if not np.isfinite(values).all() or (values<0).any() or not np.allclose(values.sum(axis=1),1):

@@ -3,6 +3,7 @@ import pandas as pd
 
 from fit_routes import OUT, SOURCE, fit, prepare, profiles_for
 from SRC.origin_tracking import move_parcels
+from SRC.forecast_preferences import perturb
 
 
 def empirical(catalog):
@@ -35,7 +36,7 @@ def holder_weights(catalog, holder, recipients, votes, models):
     return {r:v/total for r,v in by_entity.items()} if total else dict.fromkeys(recipients,1/len(recipients))
 
 
-def forecast(catalog, models, tracking, last_only=False):
+def forecast(catalog, models, tracking, last_only=False, preference_params=None):
     types = catalog["origins"]
     initial = catalog["initial"]
     ids = {candidate:f"{category}:{candidate}" for candidate,category in types.items()}
@@ -53,6 +54,31 @@ def forecast(catalog, models, tracking, last_only=False):
             holder = min(votes,key=lambda candidate:(votes[candidate],candidate))
             recipients = tuple(sorted(set(votes)-{holder}))
         weights = holder_weights(catalog, holder, recipients, votes, models)
+        if preference_params:
+            origin = types[holder]
+            field = "+".join(sorted({types[r] for r in recipients}))
+            destination = {ids[r]:value for r,value in weights.items()}
+            if origin == "LNP" and "ON" in field.split("+") and "LNP" not in field.split("+"):
+                affiliate = catalog.get("affiliations",{}).get(holder,"LNP")
+                models_on = preference_params["coalition_on_flows"]
+                profile = models_on.get(affiliate,models_on["LNP"])
+                _,spread = profile.get(field,profile["wider"])
+                change = spread * preference_params["_coalition_on_z"]
+                selected = "ON"
+            elif origin == "GRN" and field == "ALP+ON":
+                change = preference_params["greens_on_final"]-preference_params["_greens_centre"]
+                selected = "ON"
+            else:
+                basis = "posterior" if (origin,"*",field) in models else "ideology"
+                destination = perturb(destination, origin, basis, catalog["seat_class"], preference_params)
+                selected = None
+            if selected:
+                baseline = sum(w for key,w in destination.items() if key.startswith(selected+":"))
+                target = min(1,max(0,baseline+change))
+                if 0 < baseline < 1:
+                    destination = {key:w*(target/baseline if key.startswith(selected+":") else
+                                       (1-target)/(1-baseline)) for key,w in destination.items()}
+            weights = {r:destination[ids[r]] for r in recipients}
         earlier_observed = observed is not None and len(recipients) > 2
         if earlier_observed:
             weights = {r:v/sum(observed.values()) for r,v in observed.items()}
@@ -60,7 +86,9 @@ def forecast(catalog, models, tracking, last_only=False):
         if tracking:
             moves,_ = move_parcels(parcels, ids[holder], tuple(ids[r] for r in recipients),
                                    {ids[r]:v for r,v in weights.items()}, fitted,
-                                   anchor=earlier_observed)
+                                   anchor=earlier_observed,
+                                   shocks=(preference_params or {}).get("_forecast_shocks",{}).get("origin"),
+                                   widths=(preference_params or {}).get("_forecast_shocks",{}).get("parcel_widths"))
             for recipient,value in moves.items():
                 votes[raw_ids[recipient]] += value
         else:

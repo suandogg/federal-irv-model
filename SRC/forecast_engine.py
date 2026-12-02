@@ -155,6 +155,33 @@ def perturb_local_primaries(adjusted, settings, rng, *, concentration_rng=None, 
 
 
 
+def sample_structure(draw_params, settings, structural_rng, evidence):
+    if settings["UNCERTAINTY_MODEL"]:
+        b_z, green_z, junior_z = structural_rng.normal(size=3)
+        b_sd = settings["ON_GEOGRAPHY_SD"]
+        greens_sd = settings["GREENS_ON_FINAL_SD"]
+        junior_sd = settings["COALITION_JUNIOR_SD"]
+        if b_sd:
+            centre = settings["ON_GEOGRAPHY_B"]
+            draw_params["on_geography_b"] = float(np.clip(centre+b_z*b_sd,
+                                                           max(0, centre-.14),min(2, centre+.14)))
+        if greens_sd and draw_params.get("greens_on_final") is not None:
+            draw_params["greens_on_final"] = float(np.clip(
+                draw_params["greens_on_final"]+green_z*greens_sd,0,.2010647261954033))
+        if junior_sd and evidence.get("default_junior_share") is not None:
+            draw_params["_default_junior_share"] = float(np.clip(
+                evidence["default_junior_share"]+junior_z*junior_sd,0,.5))
+
+
+def sample_preferences(settings, rng, classes, sparse_pool_width=None):
+    return {
+        'settings':settings,
+        'parcel_widths':{kind:settings[f'PARCEL_{kind.upper()}_LOG_SD'] for kind in ('latent','endpoint')},
+        'sparse_pool_width':sparse_pool_width,
+        'origin':{p:dict(zip(PARTIES,rng.normal(size=len(PARTIES)))) for p in PARTIES},
+        'class_on':{c:float(rng.normal()) for c in classes},
+    } if sparse_pool_width or any(settings[k] for k in settings if k.startswith(('PREF_','PARCEL_'))) else None
+
 def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primary,
                  evidence, targets, settings, calibration=True, progress=None, sync_status=None,
                  *, concentration_trial=False, structured_width=None, sparse_pool_width=None):
@@ -194,6 +221,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
                             if record["category"] == "LNP"]) > 1
              or prospective_coalition_party(records, getattr(row, "second_coalition_party", None), row.state))
     ]
+    seat_classes = sorted(set(seats.classification.fillna("").astype(str)))
     winners, margins, two_pp, counts, primaries = [], [], [], [], []
     primary_draws = []
     runners_up = []
@@ -206,30 +234,10 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
                 key: roster_rng.random() < probability for key, probability in roster
             }
         draw_params["on_geography_b"] = settings["ON_GEOGRAPHY_B"]
-        if settings["UNCERTAINTY_MODEL"]:
-            b_z, green_z, junior_z = structural_rng.normal(size=3)
-            b_sd = settings["ON_GEOGRAPHY_SD"]
-            greens_sd = settings["GREENS_ON_FINAL_SD"]
-            junior_sd = settings["COALITION_JUNIOR_SD"]
-            if b_sd:
-                centre = settings["ON_GEOGRAPHY_B"]
-                draw_params["on_geography_b"] = float(np.clip(centre+b_z*b_sd,
-                                                               max(0, centre-.14),min(2, centre+.14)))
-            if greens_sd and params.get("greens_on_final") is not None:
-                draw_params["greens_on_final"] = float(np.clip(
-                    params["greens_on_final"]+green_z*greens_sd,0,.2010647261954033))
-            if junior_sd and evidence.get("default_junior_share") is not None:
-                draw_params["_default_junior_share"] = float(np.clip(
-                    evidence["default_junior_share"]+junior_z*junior_sd,0,.5))
+        sample_structure(draw_params, settings, structural_rng, evidence)
         draw_params["origin_tracking"] = settings["ORIGIN_TRACKING"]
         draw_params["_origin_trace"] = False
-        draw_params['_forecast_shocks'] = {
-            'settings':settings,
-            'parcel_widths':{kind:settings[f'PARCEL_{kind.upper()}_LOG_SD'] for kind in ('latent','endpoint')},
-            'sparse_pool_width':sparse_pool_width,
-            'origin':{p:dict(zip(PARTIES,rng.normal(size=len(PARTIES)))) for p in PARTIES},
-            'class_on':{c:float(rng.normal()) for c in sorted(set(seats.classification.fillna('').astype(str)))},
-        } if sparse_pool_width or any(settings[k] for k in settings if k.startswith(('PREF_','PARCEL_'))) else None
+        draw_params["_forecast_shocks"] = sample_preferences(settings,rng,seat_classes,sparse_pool_width)
         adjusted = apply_statewide_primary_adjustment(seats,national,pvi,params=draw_params,
                     baseline_results_by_seat=baseline_results,baseline_primary_by_state=baseline_primary)
         adjusted = perturb_local_primaries(

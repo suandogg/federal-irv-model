@@ -26,13 +26,15 @@ def main():
         seat = donors.groupby(["year","seat","recipient"]).votes.sum()
         shares = seat / seat.groupby(level=[0,1]).transform("sum")
         variance = shares.groupby(level="recipient").var(ddof=0).to_dict()
-        measured = dict(zip(rows.Recipient,rows.Share))
+        raw_shares = rows["EndpointShare"] if "EndpointShare" in rows else rows.Share
+        measured = dict(zip(rows.Recipient,raw_shares))
         fitted, weight = shrink_distribution(measured, dict(zip(rows.Recipient,rows.Old)),
                                              rows.Recipient.tolist(), rows.SeatElections.iloc[0],
                                              variance, 1)
         for row in rows.itertuples():
             pairs.loc[row.Index, ["EndpointShare","Share","EvidenceWeight","ChangePP"]] = [
-                row.Share, fitted[row.Recipient], weight, 100*(fitted[row.Recipient]-row.Share)]
+                measured[row.Recipient], fitted[row.Recipient], weight,
+                100*(fitted[row.Recipient]-measured[row.Recipient])]
     pairs.to_csv(raw/"IDEOLOGY_ENDPOINT_PAIRS.csv", index=False)
     pairs[pairs.ChangePP.abs().gt(2)].to_csv(OUT/"endpoint_changes_over_2pp.csv", index=False)
 

@@ -1,0 +1,5 @@
+mode,scenario,draws,origin_tracking,bridge_seconds,bridge_json_bytes
+fixed_seed,default,20,1,16.278850750008132,65236
+fixed_seed,on28,20,1,16.217195750010433,65113
+zero_sd,default,1,1,3.84451004100265,64260
+zero_sd,on28,1,1,3.8663426249986514,63970

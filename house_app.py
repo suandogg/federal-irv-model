@@ -327,7 +327,8 @@ adjusted_seats = apply_statewide_primary_adjustment(
 )
 for party, target in adjusted_seats.attrs.get("dropped_primary_targets", {}).items():
     st.warning(f"{party} national target of {target:.2f}% was dropped because the party contests no seats.")
-candidate_level_ind_enabled = (
+origin_tracking_enabled = bool(params.get("origin_tracking"))
+candidate_level_ind_enabled = origin_tracking_enabled or (
     float(params.get("scalars", {}).get("USE_CANDIDATE_LEVEL_IND_IRV", 1.0)) >= 0.5
 )
 st.caption(
@@ -337,6 +338,7 @@ st.caption(
         if candidate_level_ind_enabled
         else "Category-level IRV"
     )
+    + (" with first-preference parcels" if origin_tracking_enabled else "")
 )
 if candidate_level_ind_enabled:
     candidate_evidence = load_candidate_irv_evidence()

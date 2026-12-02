@@ -1,0 +1,15 @@
+basis,eliminated,rounds,transferred_share
+aec_perfect,OTH,1,0.0005572050198838913
+exact_candidate_transfer,ALP,16,2.9688135351354985
+exact_candidate_transfer,GRN,132,18.224354470022597
+exact_candidate_transfer,IND,99,6.719533126450794
+exact_candidate_transfer,LNP,21,4.517818792027326
+exact_candidate_transfer,ON,135,13.508214777068982
+exact_candidate_transfer,OTH,381,12.352180298657915
+posterior_shrunk,GRN,3,0.317609343354478
+posterior_shrunk,ON,6,0.7822619549353891
+posterior_shrunk,OTH,7,0.0038951234757123514
+projected_candidate_transfer,IND,9,0.5206113484164431
+projected_candidate_transfer,OTH,10,0.2899855833542113
+seat_pref_flow_shrunk,GRN,5,0.8156750159426813
+seat_pref_flow_shrunk,ON,6,0.54441126408734

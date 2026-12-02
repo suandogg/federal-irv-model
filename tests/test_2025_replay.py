@@ -37,3 +37,7 @@ def test_replay_2025_seat_primaries_and_winners(origin_tracking):
         f"Primary errors above 0.5 pp: {errors[errors.gt(.005)].to_dict()}; "
         f"unexpected winner differences: {sorted(mismatches)}"
     )
+
+    actual_candidates = candidates[candidates.Elected.eq("Y")].set_index("division_key").CandidateName
+    predicted_candidates = results.set_index("division_key").winner_candidate.reindex(actual_candidates.index)
+    assert predicted_candidates.eq(actual_candidates).all(), predicted_candidates[predicted_candidates.ne(actual_candidates)].to_dict()

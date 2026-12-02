@@ -16,7 +16,10 @@ from .low_base_taper import error_scale, validate_config as validate_taper
 
 def engine_source_hash():
     root = Path(__file__).resolve().parent
-    return hashlib.sha256(b''.join(p.name.encode()+p.read_bytes() for p in sorted(root.glob('*.py')))).hexdigest()
+    files = list(root.glob("*.py"))
+    raw = root.parent/"data/raw"
+    files.extend(path for path in (raw/"NATIONAL_ERROR_MODEL.json",raw/"GEOGRAPHY_ERROR_MODEL.json") if path.is_file())
+    return hashlib.sha256(b"".join(path.name.encode()+path.read_bytes() for path in sorted(files))).hexdigest()
 
 
 def fingerprint(*inputs):
@@ -296,13 +299,16 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
                   'targets':targets,'settings':settings,'model_params':params,'house_size':len(keys),
                   'majority':len(keys)//2+1,'calibration':calibration,'sync_status':sync_status,
                   'geography_mode': ('bounded concentration and state/class blend' if structured_rng is not None
-                                     else 'concentration trial' if concentration_trial else 'state shocks'),
+                                     else 'concentration trial' if concentration_trial else
+                                     'fitted state, class and seat shocks' if settings['UNCERTAINTY_MODEL'] else 'legacy state shocks'),
                   'structured_concentration_width': structured_width,
                   'sparse_pool_log_sd': sparse_pool_width,
                   'low_base_taper': low_base_taper,
                   'mean_division_2pp_sd_pp': float(probabilities['ALP–LNP 2PP SD (pp)'].mean()),
                   'method':'Federal production primary builder and full candidate-aware IRV; equal-seat aggregation',
-                  'caveats':['Conditional on entered primaries; no polling model','Uncertainty widths provisional; central model parameters fixed',
+                  'caveats':['Conditional on entered polling or scenario primaries and the selected horizon',
                              'Structural zeros preserved relative to each production primary draw',
-                             'Events overlap; independent support not predicted; LNP groups Liberals and Nationals',
-                             'Projection and clipping may shift means; no fitted covariance','Zero simulated wins does not imply impossibility']})
+                             'Events overlap; independent support is not predicted; LNP groups Liberals and Nationals',
+                             'National composition and local balancing can shift average shares',
+                             'High-support One Nation uncertainty includes an explicit assumption',
+                             'Zero simulated wins does not imply impossibility']})

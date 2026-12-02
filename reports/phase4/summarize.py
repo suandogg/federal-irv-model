@@ -1,5 +1,4 @@
 """Summarize selected scenario and structural comparisons from saved draws."""
-from pathlib import Path
 import pandas as pd
 
 from history import OUT, PARTIES

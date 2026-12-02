@@ -97,7 +97,7 @@ class ForecastTests(unittest.TestCase):
             path=Path(folder)/'params.csv';table=parameter_table();table=table.iloc[:-1];table.to_csv(path,index=False)
             with self.assertRaises(ValueError):load_forecast_params(path)
         profile=uncertainty_profile(defaults(),.5)
-        self.assertEqual(profile['SEED'],defaults()['SEED']);self.assertEqual(profile['NATIONAL_SD_ON_PP'],1.5)
+        self.assertEqual(profile['SEED'],defaults()['SEED']);self.assertEqual(profile['NATIONAL_SD_ON_PP'],.5*defaults()['NATIONAL_SD_ON_PP'])
     def test_preference_source_and_zeros(self):
         shocks={'settings':defaults(),'origin':{p:{q:float(i) for i,q in enumerate(PARTIES)} for p in PARTIES},'class_on':{'Rural':1}}
         params={'_forecast_shocks':shocks};weights={'ALP':.5,'LNP':.5,'ON':0}
@@ -134,3 +134,16 @@ def test_older_forecast_settings_tab_keeps_release_geography_default(tmp_path):
     settings, source = load_forecast_params(path)
     assert settings["ON_GEOGRAPHY_B"] == 0.8
     assert "ON_GEOGRAPHY_B missing" not in source
+
+
+def test_federal_national_draw_horizon_and_composition():
+    from SRC.forecast_engine import draw_targets
+
+    targets = dict(zip(PARTIES,[27,21,13,28,5.5,5.5]))
+    base = defaults()
+    before = np.array(list(draw_targets(targets,base,np.random.default_rng(2026)).values()))
+    after = np.array(list(draw_targets(targets,{**base,"POLL_HORIZON_MONTHS":16},
+                                       np.random.default_rng(2026)).values()))
+    assert (before > 0).all() and (after > 0).all()
+    np.testing.assert_allclose([before.sum(),after.sum()],100)
+    assert not np.allclose(before,after)

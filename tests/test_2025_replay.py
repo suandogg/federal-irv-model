@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from SRC.constants import PARTIES
 from SRC.forecast_engine import count
@@ -10,8 +11,10 @@ from SRC.loaders import (
 )
 
 
-def test_replay_2025_seat_primaries_and_winners():
+@pytest.mark.parametrize("origin_tracking",[0,1])
+def test_replay_2025_seat_primaries_and_winners(origin_tracking):
     params = load_params()
+    params["origin_tracking"] = origin_tracking
     params["on_geography_b"] = 1.0
     candidates = pd.read_csv(RAW_DIR / "CANDIDATE_CLASSIFICATION.csv")
     candidates["division_key"] = candidates.Electorate.map(division_key)

@@ -1,0 +1,12 @@
+{
+  "runtime": "Pyodide 0.29.2, Python 3.13.2, NumPy 2.2.5, pandas 2.3.3",
+  "fixture_commit": "1cdecb3",
+  "poll_horizon_months": 16,
+  "initialization_seconds": 6.3226,
+  "bundle_bytes": 1425882,
+  "runs": [
+    {"draws": 20, "seconds": 10.9987, "json_bytes": 63243},
+    {"draws": 50, "seconds": 35.1803, "json_bytes": 65035},
+    {"draws": 200, "seconds": 132.6567, "json_bytes": 73554}
+  ]
+}

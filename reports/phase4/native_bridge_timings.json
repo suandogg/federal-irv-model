@@ -1,0 +1,21 @@
+{
+  "commit": "bb40dad847998d49fa2d155d5d3a95a1b4d074ac",
+  "current_polling": true,
+  "runs": [
+    {
+      "draws": 0,
+      "seconds": 3.0580202499986626,
+      "json_bytes": 43242
+    },
+    {
+      "draws": 20,
+      "seconds": 8.819352833001176,
+      "json_bytes": 65215
+    },
+    {
+      "draws": 200,
+      "seconds": 137.42905408301158,
+      "json_bytes": 74978
+    }
+  ]
+}

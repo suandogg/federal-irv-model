@@ -1,0 +1,17 @@
+scenario,item,seat,before,after
+on28,1,CORIO,ON,ALP
+on28,1,SPENCE,ON,ALP
+on28,2,LYNE,ON,LNP
+on28,3,MACKELLAR,LNP,IND
+on28,3,HUME,ON,LNP
+on28,3,LYNE,LNP,ON
+on28,3,NEW ENGLAND,ON,LNP
+on28,3,ASTON,ALP,LNP
+on28,3,DEAKIN,ALP,LNP
+on28,combined,MACKELLAR,LNP,IND
+on28,combined,HUME,ON,LNP
+on28,combined,NEW ENGLAND,ON,LNP
+on28,combined,ASTON,ALP,LNP
+on28,combined,DEAKIN,ALP,LNP
+on28,combined,CORIO,ON,ALP
+on28,combined,SPENCE,ON,ALP

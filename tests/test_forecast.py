@@ -117,3 +117,20 @@ class ForecastTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+def test_older_forecast_settings_tab_keeps_release_geography_default(tmp_path):
+    from SRC.forecast_params import load_forecast_params, parameter_table
+
+    path = tmp_path / "FORECAST PARAMS.csv"
+    table = parameter_table()
+    table[table.Parameter.ne("ON_GEOGRAPHY_B")].to_csv(path, index=False)
+    settings, source = load_forecast_params(path)
+    assert settings["ON_GEOGRAPHY_B"] == 0.9
+    assert "ON_GEOGRAPHY_B missing" in source
+
+    table.loc[table.Parameter.eq("ON_GEOGRAPHY_B"), "Value"] = 0.8
+    table.to_csv(path, index=False)
+    settings, source = load_forecast_params(path)
+    assert settings["ON_GEOGRAPHY_B"] == 0.8
+    assert "ON_GEOGRAPHY_B missing" not in source

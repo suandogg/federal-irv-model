@@ -1,0 +1,14 @@
+Event,Probability %,MCSE pp
+ALP majority,19.5,2.8015620642777126
+LNP majority,0.0,0.0
+GRN majority,0.0,0.0
+ON majority,0.0,0.0
+IND majority,0.0,0.0
+OTH majority,0.0,0.0
+ALP + GRN or IND arithmetic (ALP below majority),18.0,2.716615541441225
+LNP + ON arithmetic (LNP-led),4.5,1.4658615214269048
+LNP + ON arithmetic (ON-led),39.5,3.4566963997435467
+LNP + ON arithmetic (tied leadership),1.0,0.7035623639735145
+Hung parliament,80.5,2.8015620642777126
+Any party majority,19.5,2.8015620642777126
+Neither ALP+GRN nor LNP+ON reaches majority,25.5,3.0820042180373473

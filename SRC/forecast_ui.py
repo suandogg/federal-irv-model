@@ -45,7 +45,7 @@ def render_forecast():
         params=with_taper(params,True,baseline_primary)
     display=display_settings()
     st.title(display['FORECAST_TITLE'])
-    st.warning('Experimental conditional scenario probabilities. Uncertainty settings are provisional; this is not a polling-based election forecast. House only.')
+    st.warning('Conditional federal House scenario probabilities. See the calibration report for historical coverage and model limits.')
     st.caption(status['message'] if status.get('ok') and status.get('synced') else 'Using committed CSV inputs: '+status['message'])
     if status.get('errors') or status.get('skipped'): st.warning('Some live tabs unavailable; see input status below. Available local inputs retained.')
     targets={}
@@ -57,6 +57,9 @@ def render_forecast():
     try: settings,source=load_forecast_params()
     except ValueError as exc: st.error(str(exc)); return
     st.caption(source)
+    settings["POLL_HORIZON_MONTHS"] = st.number_input(
+        "Months from polling to election",0.0,36.0,float(settings["POLL_HORIZON_MONTHS"]),1.0
+    )
     if params.get('low_base_taper'):
         st.caption('Labor low-baseline taper is on. This is a review setting, not an approved central method.')
     geography = st.selectbox(
@@ -73,7 +76,7 @@ def render_forecast():
     with st.expander('Settings, methodology and input status'):
         render_table(parameter_table(settings),hide_index=True)
         st.write('Edit column C in FORECAST PARAMS. PARAMS remains the central deterministic model. DISPLAY PARAMS changes presentation only. Refresh inputs after Sheet edits.')
-        st.write('National errors are projected to 100%; local shocks preserve the production builder’s equal-seat totals and structural zeros. Full production counting includes candidate-level independents. Preference noise follows central source selection. Central model parameters and candidate roster stay fixed.')
+        st.write('The federal uncertainty model uses correlated national primary shocks, state and seat-class variation, and heavy-tailed seat residuals. Raking preserves each draw’s equal-seat totals and structural zeros. Parcel routes and nationally shared structural quantities vary by draw.')
         st.write('Preference scales: exact-seat/candidate and perfect AEC evidence; pooled/projected/shrunk evidence; other matrix/ideology/assumed flows. Widths are not calibrated from sample sizes.')
         st.write('Government events overlap and are seat arithmetic. ALP support routes are OR-counted once; independents are not assumed to agree to support. Tied LNP–ON leadership is reported separately.')
         st.json(status); st.json(params)

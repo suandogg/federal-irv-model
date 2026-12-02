@@ -1,0 +1,79 @@
+Event,Probability %,MCSE pp,scenario,model
+ALP majority,100.0,0.0,default,old
+LNP majority,0.0,0.0,default,old
+GRN majority,0.0,0.0,default,old
+ON majority,0.0,0.0,default,old
+IND majority,0.0,0.0,default,old
+OTH majority,0.0,0.0,default,old
+ALP + GRN or IND arithmetic (ALP below majority),0.0,0.0,default,old
+LNP + ON arithmetic (LNP-led),0.0,0.0,default,old
+LNP + ON arithmetic (ON-led),0.0,0.0,default,old
+LNP + ON arithmetic (tied leadership),0.0,0.0,default,old
+Hung parliament,0.0,0.0,default,old
+Any party majority,100.0,0.0,default,old
+Neither ALP+GRN nor LNP+ON reaches majority,0.0,0.0,default,old
+ALP majority,100.0,0.0,default,fitted
+LNP majority,0.0,0.0,default,fitted
+GRN majority,0.0,0.0,default,fitted
+ON majority,0.0,0.0,default,fitted
+IND majority,0.0,0.0,default,fitted
+OTH majority,0.0,0.0,default,fitted
+ALP + GRN or IND arithmetic (ALP below majority),0.0,0.0,default,fitted
+LNP + ON arithmetic (LNP-led),0.0,0.0,default,fitted
+LNP + ON arithmetic (ON-led),0.0,0.0,default,fitted
+LNP + ON arithmetic (tied leadership),0.0,0.0,default,fitted
+Hung parliament,0.0,0.0,default,fitted
+Any party majority,100.0,0.0,default,fitted
+Neither ALP+GRN nor LNP+ON reaches majority,0.0,0.0,default,fitted
+ALP majority,18.0,2.716615541441225,on28,old
+LNP majority,0.0,0.0,on28,old
+GRN majority,0.0,0.0,on28,old
+ON majority,1.0,0.7035623639735145,on28,old
+IND majority,0.0,0.0,on28,old
+OTH majority,0.0,0.0,on28,old
+ALP + GRN or IND arithmetic (ALP below majority),22.5,2.9527529527544294,on28,old
+LNP + ON arithmetic (LNP-led),1.0,0.7035623639735145,on28,old
+LNP + ON arithmetic (ON-led),41.0,3.47778665245584,on28,old
+LNP + ON arithmetic (tied leadership),0.5,0.4987484335815001,on28,old
+Hung parliament,81.0,2.773986301336039,on28,old
+Any party majority,19.0,2.773986301336039,on28,old
+Neither ALP+GRN nor LNP+ON reaches majority,32.0,3.298484500494128,on28,old
+ALP majority,16.5,2.6246428328441187,on28,fitted
+LNP majority,0.0,0.0,on28,fitted
+GRN majority,0.0,0.0,on28,fitted
+ON majority,4.0,1.3856406460551018,on28,fitted
+IND majority,0.0,0.0,on28,fitted
+OTH majority,0.0,0.0,on28,fitted
+ALP + GRN or IND arithmetic (ALP below majority),23.0,2.975735203273302,on28,fitted
+LNP + ON arithmetic (LNP-led),0.5,0.4987484335815001,on28,fitted
+LNP + ON arithmetic (ON-led),39.5,3.4566963997435467,on28,fitted
+LNP + ON arithmetic (tied leadership),0.0,0.0,on28,fitted
+Hung parliament,79.5,2.8546015483776364,on28,fitted
+Any party majority,20.5,2.854601548377637,on28,fitted
+Neither ALP+GRN nor LNP+ON reaches majority,33.0,3.32490601370926,on28,fitted
+ALP majority,19.5,2.8015620642777126,current,old
+LNP majority,0.0,0.0,current,old
+GRN majority,0.0,0.0,current,old
+ON majority,0.0,0.0,current,old
+IND majority,0.0,0.0,current,old
+OTH majority,0.0,0.0,current,old
+ALP + GRN or IND arithmetic (ALP below majority),18.0,2.716615541441225,current,old
+LNP + ON arithmetic (LNP-led),4.5,1.4658615214269048,current,old
+LNP + ON arithmetic (ON-led),39.5,3.4566963997435467,current,old
+LNP + ON arithmetic (tied leadership),1.0,0.7035623639735145,current,old
+Hung parliament,80.5,2.8015620642777126,current,old
+Any party majority,19.5,2.8015620642777126,current,old
+Neither ALP+GRN nor LNP+ON reaches majority,25.5,3.0820042180373473,current,old
+ALP majority,27.500000000000004,3.1573327350787723,current,fitted
+LNP majority,2.0,0.9899494936611664,current,fitted
+GRN majority,0.0,0.0,current,fitted
+ON majority,2.0,0.9899494936611664,current,fitted
+IND majority,0.0,0.0,current,fitted
+OTH majority,0.0,0.0,current,fitted
+ALP + GRN or IND arithmetic (ALP below majority),16.5,2.6246428328441187,current,fitted
+LNP + ON arithmetic (LNP-led),10.5,2.1676600286945367,current,fitted
+LNP + ON arithmetic (ON-led),28.999999999999996,3.208582241426889,current,fitted
+LNP + ON arithmetic (tied leadership),0.5,0.4987484335815001,current,fitted
+Hung parliament,68.5,3.284623266068728,current,fitted
+Any party majority,31.5,3.2846232660687287,current,fitted
+Neither ALP+GRN nor LNP+ON reaches majority,23.5,2.9981244136960026,current,fitted

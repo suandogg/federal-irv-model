@@ -1,0 +1,33 @@
+{
+  "as_of": "2026-12-02",
+  "latest_fieldwork": "2026-11-15",
+  "poll_count": 160,
+  "pollster_count": 13,
+  "split_donors": 41,
+  "ind_fraction": 0.48819740630993097,
+  "targets": {
+    "ALP": 26.62,
+    "LNP": 22.91,
+    "GRN": 13.78,
+    "ON": 26.29,
+    "IND": 5.07,
+    "OTH": 5.33
+  },
+  "horizon_months": 16,
+  "frozen_targets": {
+    "ALP": 26.76,
+    "LNP": 22.27,
+    "GRN": 13.45,
+    "ON": 26.32,
+    "IND": 5.6,
+    "OTH": 5.6
+  },
+  "frozen_manifest": {
+    "model_commit": "db7ab5f8fb992e64c68b87a6c8fac2351b8fc4b1",
+    "model_zip_sha256": "eb33d72554fdec48d50ef4c280581d1cdfc8ab33d8c40117aa04edc40247eb29",
+    "polling_as_of": "2026-11-09",
+    "poll_count": 157,
+    "latest_fieldwork": "2026-11-07",
+    "polling_snapshot_sha256": "d8a12eed88c46ba8622cf01d819b8c9e16ac6f631ac1d97d14cd9675e8fb2ccb"
+  }
+}

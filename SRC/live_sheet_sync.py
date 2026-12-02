@@ -74,6 +74,9 @@ def _normalise_rows(rows: list[list[Any]]) -> list[tuple[str, ...]]:
         cells = []
         for cell in row:
             value = "" if cell is None else str(cell).strip()
+            if value.upper() in {"TRUE", "FALSE"}:
+                # Sheets displays booleans as TRUE/FALSE; committed CSVs may say True/False.
+                value = value.upper()
             try:
                 number = float(value.rstrip("%"))
                 if value.endswith("%"):

@@ -103,3 +103,7 @@ def test_forecast_tab_refresh_changes_loaded_settings(monkeypatch,tmp_path):
     monkeypatch.setattr(live_sync.gspread,'authorize',lambda _:SimpleNamespace(open_by_key=lambda _:sheet))
     assert live_sync.sync_inputs_from_google_sheet()['ok']
     assert load_forecast_params(tmp_path/'FORECAST PARAMS.csv')[0]['SEED']==42
+
+
+def test_sheet_boolean_display_matches_committed_text():
+    assert live_sync._normalise_rows([["UseOverride", "FALSE"]]) == live_sync._normalise_rows([["UseOverride", "False"]])

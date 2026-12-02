@@ -1,0 +1,18 @@
+{
+  "widths": {
+    "PREF_EXACT_LOG_SD": 0.24894694565569755,
+    "PREF_POOLED_LOG_SD": 0.17217297257690184,
+    "PREF_GENERIC_LOG_SD": 0.19856317191374764,
+    "PREF_CLASS_ON_LOG_SD": 0,
+    "PARCEL_LATENT_LOG_SD": 0.160519813993339,
+    "PARCEL_ENDPOINT_LOG_SD": 0.10557240743889357
+  },
+  "matched_log_coordinates": {
+    "holder": 107,
+    "endpoint": 36,
+    "direct": 40,
+    "latent": 267,
+    "exact": 1180
+  },
+  "coalition_on_spread": "retained; cross-election exact federal comparisons unavailable"
+}

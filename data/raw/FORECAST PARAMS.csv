@@ -5,10 +5,10 @@ Reporting,LOWER_QUANTILE,0.05,fraction,Lower endpoint of the displayed central s
 Reporting,UPPER_QUANTILE,0.95,fraction,Upper endpoint of the displayed central seat-count interval.
 Local votes,REGION_PRIMARY_SD_PP,0.75,primary pp SD,Shared party shock within each of the states and territories; rebalanced to drawn equal-seat national totals.
 Local votes,SEAT_PRIMARY_SD_PP,1.5,primary pp SD,Independent seat/party residual; rebalanced to drawn equal-seat national totals. Includes unmodelled candidate variation.
-Preferences,PREF_EXACT_LOG_SD,0.05,log-weight SD,Observed exact seat/candidate evidence; provisional transport uncertainty.
-Preferences,PREF_POOLED_LOG_SD,0.1,log-weight SD,"Pooled, projected or shrunk federal evidence; provisional."
-Preferences,PREF_GENERIC_LOG_SD,0.2,log-weight SD,"Matrix, ideology, special assumptions and fallback flows; provisional."
-Preferences,PREF_CLASS_ON_LOG_SD,0.1,log-weight SD,ON recipient shock shared within a seat classification.
+Preferences,PREF_EXACT_LOG_SD,0.248947,log-weight SD,Federal matching-field uncertainty.
+Preferences,PREF_POOLED_LOG_SD,0.172173,log-weight SD,Federal matching-field uncertainty.
+Preferences,PREF_GENERIC_LOG_SD,0.198563,log-weight SD,Federal matching-field uncertainty.
+Preferences,PREF_CLASS_ON_LOG_SD,0.000000,log-weight SD,Federal matching-field uncertainty.
 National votes,NATIONAL_SD_ALP_PP,1.7700599083233994,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
 National votes,NATIONAL_SD_LNP_PP,1.4833226411986435,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
 National votes,NATIONAL_SD_GRN_PP,0.901260945986592,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
@@ -19,3 +19,5 @@ Primary model,ON_GEOGRAPHY_B,0.9,logit slope,One Nation 2025 seat geography stre
 Primary model,ORIGIN_TRACKING,1,0 or 1,Use experimental first-preference parcel tracking.
 National votes,UNCERTAINTY_MODEL,1,0 or 1,Use fitted federal uncertainty.
 National votes,POLL_HORIZON_MONTHS,0,months,Months from polling date to election day.
+Preferences,PARCEL_LATENT_LOG_SD,0.160520,log-weight SD,Federal matching-field uncertainty.
+Preferences,PARCEL_ENDPOINT_LOG_SD,0.105572,log-weight SD,Federal matching-field uncertainty.

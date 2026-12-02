@@ -10,6 +10,8 @@ SPECS = [
     ('Primary model','ORIGIN_TRACKING',1,'0 or 1','Use experimental first-preference parcel tracking.',0,1),
     ('National votes','UNCERTAINTY_MODEL',1,'0 or 1','Use fitted federal uncertainty; 0 reproduces the old spread method.',0,1),
     ('National votes','POLL_HORIZON_MONTHS',0,'months','Months from polling date to election day.',0,36),
+    ('Preferences','PARCEL_LATENT_LOG_SD',0.160520,'log-weight SD','Federal matching-field parcel uncertainty.',0,2),
+    ('Preferences','PARCEL_ENDPOINT_LOG_SD',0.105572,'log-weight SD','Federal matching-field parcel uncertainty.',0,2),
     ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,5000),
     ('Primary model','ON_GEOGRAPHY_B',DEFAULT_ON_GEOGRAPHY_B,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),
@@ -17,10 +19,10 @@ SPECS = [
     ('Reporting','UPPER_QUANTILE',.95,'fraction','Upper endpoint of the displayed central seat-count interval.',.51,1),
     ('Local votes','REGION_PRIMARY_SD_PP',.75,'primary pp SD','Scale control: 0.75 applies the fitted federal state SDs by party.',0,10),
     ('Local votes','SEAT_PRIMARY_SD_PP',1.5,'primary pp SD','Scale control: 1.5 applies fitted federal seat and seat-class SDs.',0,15),
-    ('Preferences','PREF_EXACT_LOG_SD',.05,'log-weight SD','Observed exact seat/candidate evidence; provisional transport uncertainty.',0,1),
-    ('Preferences','PREF_POOLED_LOG_SD',.1,'log-weight SD','Pooled, projected or shrunk federal evidence; provisional.',0,1),
-    ('Preferences','PREF_GENERIC_LOG_SD',.2,'log-weight SD','Matrix, ideology, special assumptions and fallback flows; provisional.',0,1),
-    ('Preferences','PREF_CLASS_ON_LOG_SD',.1,'log-weight SD','ON recipient shock shared within a seat classification.',0,1),
+    ('Preferences','PREF_EXACT_LOG_SD',0.248947,'log-weight SD','Observed exact seat/candidate evidence; provisional transport uncertainty.',0,1),
+    ('Preferences','PREF_POOLED_LOG_SD',0.172173,'log-weight SD','Pooled, projected or shrunk federal evidence; provisional.',0,1),
+    ('Preferences','PREF_GENERIC_LOG_SD',0.198563,'log-weight SD','Matrix, ideology, special assumptions and fallback flows; provisional.',0,1),
+    ('Preferences','PREF_CLASS_ON_LOG_SD',0.000000,'log-weight SD','ON recipient shock shared within a seat classification.',0,1),
 ]
 FEDERAL_NATIONAL_DAY_SD = [1.7700599083233994, 1.4833226411986435, 0.901260945986592, 1.0170068387937632, 1.7643734997041445, 1.482878279498389]
 for party, sd in zip(PARTIES, FEDERAL_NATIONAL_DAY_SD):
@@ -72,7 +74,7 @@ def load_forecast_params(path=None):
     if raw.Parameter.duplicated().any():
         raise ValueError('Duplicate FORECAST PARAMS parameter')
     missing = set(defaults())-set(raw.Parameter)
-    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS'}
+    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD'}
     if required_missing:
         raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(required_missing)))
     source = 'Loaded FORECAST PARAMS (provisional uncertainty settings)'

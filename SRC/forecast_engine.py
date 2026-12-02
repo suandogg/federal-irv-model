@@ -206,10 +206,11 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         draw_params["_origin_trace"] = False
         draw_params['_forecast_shocks'] = {
             'settings':settings,
+            'parcel_widths':{kind:settings[f'PARCEL_{kind.upper()}_LOG_SD'] for kind in ('latent','endpoint')},
             'sparse_pool_width':sparse_pool_width,
             'origin':{p:dict(zip(PARTIES,rng.normal(size=len(PARTIES)))) for p in PARTIES},
             'class_on':{c:float(rng.normal()) for c in sorted(set(seats.classification.fillna('').astype(str)))},
-        } if sparse_pool_width or any(settings[k] for k in settings if k.startswith('PREF_')) else None
+        } if sparse_pool_width or any(settings[k] for k in settings if k.startswith(('PREF_','PARCEL_'))) else None
         adjusted = apply_statewide_primary_adjustment(seats,national,pvi,params=draw_params,
                     baseline_results_by_seat=baseline_results,baseline_primary_by_state=baseline_primary)
         adjusted = perturb_local_primaries(

@@ -319,7 +319,9 @@ def run_candidate_irv_for_seat(
         historical_total = sum(historical.values())
         anchor = (historical_total > 0 and set(historical) == alive
                   and all(abs(votes[e] - historical[e] / historical_total) <= .0005 for e in alive))
-        shocks = (params.get("_forecast_shocks") or {}).get("origin")
+        preference_shocks = params.get("_forecast_shocks") or {}
+        shocks = preference_shocks.get("origin")
+        widths = preference_shocks.get("parcel_widths")
 
     matrix = (matrix_info or {}).get("matrix", {})
     seat_flows = (matrix_info or {}).get("seat_flows", {})
@@ -394,7 +396,7 @@ def run_candidate_irv_for_seat(
             parcel_transfers, details = move_parcels(
                 parcels, eliminated, tuple(sorted(alive_after)), weights, routes,
                 anchor=anchor and basis == "exact_candidate_transfer", shocks=shocks,
-                trace=params.get("_origin_trace", True),
+                trace=params.get("_origin_trace", True), widths=widths,
             )
             weights = {entity: mass / transfer for entity, mass in parcel_transfers.items()}
         category_votes = defaultdict(float)

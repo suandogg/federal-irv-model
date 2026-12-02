@@ -41,7 +41,7 @@ def choose_route(holder, origin, field, models, own):
     return models.get(("*", origin, field))
 
 
-def distribution(base, categories, holder, origin, field, models, own, shocks=None):
+def distribution(base, categories, holder, origin, field, models, own, shocks=None, widths=None):
     route = choose_route(holder, origin, field, models, own)
     if not route:
         return base, "holder_prior", 0
@@ -58,7 +58,7 @@ def distribution(base, categories, holder, origin, field, models, own, shocks=No
         probability = (1 - weight) * baseline + weight * shares.get(party, 0) * within
         if shocks and status != "direct":
             # Common origin/destination shock with wider uncertainty for inferred routes.
-            width = .25 if status == "latent" else .12
+            width = (widths or {"latent":.25,"endpoint":.12})[status]
             probability *= exp(width * shocks.get(origin, {}).get(party, 0))
         weights.append(probability)
     total = sum(weights)
@@ -81,13 +81,13 @@ def balance(proposals, row_totals, column_totals):
 
 
 def move_parcels(parcels, holder, recipients, holder_weights, models, *, anchor=False,
-                 shocks=None, trace=False):
+                 shocks=None, trace=False, widths=None):
     origins, masses = zip(*parcels.pop(holder).items())
     categories = tuple(map(category, recipients))
     field = "+".join(sorted(set(categories)))
     base = [holder_weights.get(entity, 0.0) for entity in recipients]
     proposed = [
-        distribution(base, categories, category(holder), category(origin), field, models, origin == holder, shocks)
+        distribution(base, categories, category(holder), category(origin), field, models, origin == holder, shocks, widths)
         for origin in origins
     ]
     amounts = [([mass * p for p in weights] if not anchor else weights)

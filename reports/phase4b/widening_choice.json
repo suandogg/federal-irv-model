@@ -1,0 +1,9 @@
+{
+  "held_out_factor": {
+    "2022": 2.0,
+    "2025": 1.5
+  },
+  "pooled_release_factor": 2.0,
+  "grid_draws": 100,
+  "preference_factor": 1
+}

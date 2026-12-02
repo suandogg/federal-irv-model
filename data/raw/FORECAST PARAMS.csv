@@ -26,3 +26,4 @@ Structure,GREENS_ON_FINAL_SD,0.03880388,fraction SD,Nationally shared structural
 Structure,COALITION_JUNIOR_SD,0.14476803,fraction SD,Nationally shared structural uncertainty.
 National votes,NATIONAL_TAIL_DF,6,degrees of freedom,Variance-matched Student-t national errors (0 for normal).
 Local votes,IND_WAVE_SD_PP,7.083862,primary pp SD,Shared national displacement in strong Independent seats.
+Local votes,EMPIRICAL_SEAT_SPREAD_FACTOR,2.0,multiplier,Empirical calibration adjustment for independent seat residuals.

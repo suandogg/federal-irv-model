@@ -2,6 +2,7 @@
 from collections import Counter
 from pathlib import Path
 import argparse
+import json
 from concurrent.futures import ProcessPoolExecutor
 import sys
 
@@ -116,7 +117,7 @@ def run_year(year,draws,stage,scale=1.0):
     for old in (False,):
         rng=np.random.default_rng(20261014)
         auxiliary=np.random.default_rng(20261015)
-        settings=defaults()
+        settings={**defaults(),"EMPIRICAL_SEAT_SPREAD_FACTOR":scale}
         pref_rng=np.random.default_rng(np.random.SeedSequence([20261014,8]))
         wave_rng=np.random.default_rng(np.random.SeedSequence([20261014,10]))
         tail_rng=np.random.default_rng(np.random.SeedSequence([20261014,9]))
@@ -211,12 +212,16 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("stage",type=int)
     parser.add_argument("--scale",type=float,default=1)
+    parser.add_argument("--held-out-factors",action="store_true")
     parser.add_argument("--draws",type=int,default=200)
     args=parser.parse_args()
     run_dir=OUT/f"stage{args.stage}"
     run_dir.mkdir(exist_ok=True)
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[pool.submit(run_year,y,args.draws,args.stage,args.scale) for y in (2022,2025)]
+        factors = (json.loads((OUT/"widening_choice.json").read_text())["held_out_factor"]
+                   if args.held_out_factors else {})
+        jobs=[pool.submit(run_year,y,args.draws,args.stage,factors.get(str(y),args.scale))
+              for y in (2022,2025)]
         results,data,bands,nation=[sum(part,[]) for part in zip(*(j.result() for j in jobs))]
     pd.DataFrame(results,columns=["year","model","interval","endpoint","n","coverage"]).to_csv(run_dir/"historical_coverage.csv",index=False)
     scores=pd.DataFrame(data,columns=["year","model","seat","actual_margin","brier"])

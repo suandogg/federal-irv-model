@@ -8,6 +8,8 @@ from SRC.constants import DEFAULT_ON_GEOGRAPHY_B, PARTIES
 # Section, parameter, default, units, explanation, lower bound, upper bound.
 SPECS = [
     ('Primary model','ORIGIN_TRACKING',1,'0 or 1','Use experimental first-preference parcel tracking.',0,1),
+    ('National votes','UNCERTAINTY_MODEL',1,'0 or 1','Use fitted federal uncertainty; 0 reproduces the old spread method.',0,1),
+    ('National votes','POLL_HORIZON_MONTHS',0,'months','Months from polling date to election day.',0,36),
     ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,5000),
     ('Primary model','ON_GEOGRAPHY_B',DEFAULT_ON_GEOGRAPHY_B,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),
@@ -20,7 +22,8 @@ SPECS = [
     ('Preferences','PREF_GENERIC_LOG_SD',.2,'log-weight SD','Matrix, ideology, special assumptions and fallback flows; provisional.',0,1),
     ('Preferences','PREF_CLASS_ON_LOG_SD',.1,'log-weight SD','ON recipient shock shared within a seat classification.',0,1),
 ]
-for party, sd in zip(PARTIES, [2,2,1,3,1,1]):
+FEDERAL_NATIONAL_DAY_SD = [1.7700599083233994, 1.4833226411986435, 0.901260945986592, 1.0170068387937632, 1.7643734997041445, 1.482878279498389]
+for party, sd in zip(PARTIES, FEDERAL_NATIONAL_DAY_SD):
     SPECS.append(('National votes',f'NATIONAL_SD_{party}_PP',sd,'primary pp SD',
                   'Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.',0,15))
 
@@ -48,7 +51,7 @@ def validate(values):
             raise ValueError(f'{key} must be numeric') from exc
         if not math.isfinite(value) or not low <= value <= high:
             raise ValueError(f'{key} must be between {low} and {high}')
-        if key in ('SIMULATIONS','SEED','ORIGIN_TRACKING'):
+        if key in ('SIMULATIONS','SEED','ORIGIN_TRACKING','UNCERTAINTY_MODEL'):
             if value != int(value):
                 raise ValueError(f'{key} must be an integer')
             value = int(value)
@@ -69,10 +72,14 @@ def load_forecast_params(path=None):
     if raw.Parameter.duplicated().any():
         raise ValueError('Duplicate FORECAST PARAMS parameter')
     missing = set(defaults())-set(raw.Parameter)
-    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING'}
+    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS'}
     if required_missing:
         raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(required_missing)))
     source = 'Loaded FORECAST PARAMS (provisional uncertainty settings)'
     if 'ON_GEOGRAPHY_B' in missing:
         source += f'. ON_GEOGRAPHY_B missing; using the release default ({DEFAULT_ON_GEOGRAPHY_B:g}).'
-    return validate(dict(zip(raw.Parameter,raw.Value))), source
+    values = dict(zip(raw.Parameter,raw.Value))
+    if "UNCERTAINTY_MODEL" in missing:
+        values.update({key:value for key,value in defaults().items() if "_SD" in key})
+        source += " Using fitted release widths because this tab has no uncertainty model version."
+    return validate(values), source

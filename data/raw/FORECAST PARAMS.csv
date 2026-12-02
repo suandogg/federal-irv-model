@@ -9,11 +9,13 @@ Preferences,PREF_EXACT_LOG_SD,0.05,log-weight SD,Observed exact seat/candidate e
 Preferences,PREF_POOLED_LOG_SD,0.1,log-weight SD,"Pooled, projected or shrunk federal evidence; provisional."
 Preferences,PREF_GENERIC_LOG_SD,0.2,log-weight SD,"Matrix, ideology, special assumptions and fallback flows; provisional."
 Preferences,PREF_CLASS_ON_LOG_SD,0.1,log-weight SD,ON recipient shock shared within a seat classification.
-National votes,NATIONAL_SD_ALP_PP,2,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
-National votes,NATIONAL_SD_LNP_PP,2,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
-National votes,NATIONAL_SD_GRN_PP,1,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
-National votes,NATIONAL_SD_ON_PP,3,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
-National votes,NATIONAL_SD_IND_PP,1,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
-National votes,NATIONAL_SD_OTH_PP,1,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
+National votes,NATIONAL_SD_ALP_PP,1.7700599083233994,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
+National votes,NATIONAL_SD_LNP_PP,1.4833226411986435,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
+National votes,NATIONAL_SD_GRN_PP,0.901260945986592,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
+National votes,NATIONAL_SD_ON_PP,1.0170068387937632,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
+National votes,NATIONAL_SD_IND_PP,1.7643734997041445,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
+National votes,NATIONAL_SD_OTH_PP,1.482878279498389,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
 Primary model,ON_GEOGRAPHY_B,0.9,logit slope,One Nation 2025 seat geography strength.
 Primary model,ORIGIN_TRACKING,1,0 or 1,Use experimental first-preference parcel tracking.
+National votes,UNCERTAINTY_MODEL,1,0 or 1,Use fitted federal uncertainty.
+National votes,POLL_HORIZON_MONTHS,0,months,Months from polling date to election day.

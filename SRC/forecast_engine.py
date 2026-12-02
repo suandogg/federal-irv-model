@@ -10,6 +10,7 @@ from .constants import PARTIES
 from .forecast_params import validate
 from .irv import apply_statewide_primary_adjustment, run_irv_all
 from .candidate_irv import prospective_coalition_party, run_candidate_irv_all
+from .uncertainty import national_draw
 from .low_base_taper import error_scale, validate_config as validate_taper
 
 
@@ -66,7 +67,11 @@ def draw_targets(targets, settings, rng):
         raise ValueError('Central primaries must be finite, non-negative and have a positive total')
     centre = centre/centre.sum()*100
     sd = np.array([settings[f'NATIONAL_SD_{p}_PP'] for p in PARTIES])
-    draw = simplex(centre+rng.normal(size=len(PARTIES))*sd)
+    if not sd.any():
+        return dict(zip(PARTIES,centre))
+    noise = rng.normal(size=len(PARTIES))
+    draw = (national_draw(centre,settings,noise) if settings.get("UNCERTAINTY_MODEL")
+            else simplex(centre+noise*sd))
     return dict(zip(PARTIES,draw))
 
 

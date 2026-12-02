@@ -548,6 +548,7 @@ def load_params(*, legacy: bool = False) -> dict:
         "CATEGORY_FLOW_OVERRIDES": load_category_flow_overrides(),
         "siphon": load_siphon(),
         "ideology": load_ideology(),
+        "ideology_endpoint_pairs": {} if legacy else load_ideology_endpoint_pairs(),
         "ideology_subgroup": {} if legacy else load_subgroup_ideology(),
         "greens_on_final": None if legacy else float(_read_csv("GREENS_ON_FINAL.csv").iloc[0].ShareToON),
     }
@@ -702,6 +703,13 @@ def load_coalition_on_flows() -> dict:
         if row.Field in fields:
             raise ValueError("Duplicate Coalition-to-One Nation field")
         fields[row.Field] = (row.Central, row.Spread)
+    return values
+
+
+def load_ideology_endpoint_pairs() -> dict:
+    values = {}
+    for row in _read_csv("IDEOLOGY_ENDPOINT_PAIRS.csv").itertuples():
+        values.setdefault(f"{row.Origin}|{row.Field}", {})[row.Recipient] = row.Share
     return values
 
 

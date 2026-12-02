@@ -3,11 +3,11 @@ LP,ALP+ON,0.6862670706745527,0.1,1,same field and party,0.6562670706745527
 LP,ALP+GRN+ON,0.5545006216408036,0.15,1,"ALP+ON analogue, estimated field penalty",0.5245006216408036
 LP,IND+ON,0.6328400266252496,0.1,1,same field and party,0.6028400266252496
 LP,wider,0.3534706915872632,0.15,10,"same field, pooled parties",0.3234706915872632
-NP,ALP+ON,0.8008041817450744,0.1,1,same field and party,
-NP,ALP+GRN+ON,0.6806835544833132,0.15,1,"ALP+ON analogue, estimated field penalty",
+NP,ALP+ON,0.8294233612617052,0.1,1,AEC primary-origin endpoint,
+NP,ALP+GRN+ON,0.7050098570724495,0.15,1,AEC primary-origin endpoint analogue,
 NP,IND+ON,0.6194497285760684,0.15,1,"same field, pooled parties",
-NP,wider,0.23478875736030852,0.1,10,same field and party,0.20478875736030852
-LNP,ALP+ON,0.7279316259940181,0.15,2,"same field, pooled parties",
-LNP,ALP+GRN+ON,0.6187418820949153,0.15,2,"ALP+ON analogue, estimated field penalty",
+NP,wider,0.2347887573603085,0.1,10,same field and party,0.2047887573603085
+LNP,ALP+ON,0.8294233612617052,0.15,1,AEC primary-origin endpoint,
+LNP,ALP+GRN+ON,0.7050098570724495,0.15,1,AEC primary-origin endpoint analogue,
 LNP,IND+ON,0.6194497285760684,0.15,1,"same field, pooled parties",
 LNP,wider,0.2060991350995352,0.15,10,"same field, pooled parties",

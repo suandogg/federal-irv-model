@@ -4,7 +4,7 @@ import math
 
 import pandas as pd
 
-from .constants import PARTIES
+from .constants import DEFAULT_ON_GEOGRAPHY_B, PARTIES
 from .low_base_taper import tapered_primary, validate_config as validate_taper
 from .preference_engine import get_preference_weights
 from .reliability import assess_reliability
@@ -395,7 +395,7 @@ def apply_statewide_primary_adjustment(
                         # New contest has no historical seat geography.
                         raw_values[party] = target_shares[party]
                     else:
-                        b = (params or {}).get("on_geography_b", 1.0)
+                        b = (params or {}).get("on_geography_b", DEFAULT_ON_GEOGRAPHY_B)
                         national_on = float(baseline_national["ON"]) / 100.0
                         raw_values[party] = inv_logit(
                             logit(target_shares[party]) + b * (logit(seat_on / 100.0) - logit(national_on))

@@ -19,3 +19,5 @@ PARTY_COLOURS = {
 }
 
 STATE_ORDER = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]
+
+DEFAULT_ON_GEOGRAPHY_B = 0.9

@@ -3,12 +3,12 @@ from pathlib import Path
 import math
 import pandas as pd
 from SRC.loaders import RAW_DIR
-from SRC.constants import PARTIES
+from SRC.constants import DEFAULT_ON_GEOGRAPHY_B, PARTIES
 
 # Section, parameter, default, units, explanation, lower bound, upper bound.
 SPECS = [
     ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,5000),
-    ('Primary model','ON_GEOGRAPHY_B',1.0,'logit slope','One Nation 2025 seat geography strength.',0,2),
+    ('Primary model','ON_GEOGRAPHY_B',DEFAULT_ON_GEOGRAPHY_B,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),
     ('Reporting','LOWER_QUANTILE',.05,'fraction','Lower endpoint of the displayed central seat-count interval.',0,.49),
     ('Reporting','UPPER_QUANTILE',.95,'fraction','Upper endpoint of the displayed central seat-count interval.',.51,1),
@@ -68,6 +68,10 @@ def load_forecast_params(path=None):
     if raw.Parameter.duplicated().any():
         raise ValueError('Duplicate FORECAST PARAMS parameter')
     missing = set(defaults())-set(raw.Parameter)
-    if missing:
-        raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(missing)))
-    return validate(dict(zip(raw.Parameter,raw.Value))), 'Loaded FORECAST PARAMS (provisional uncertainty settings)'
+    required_missing = missing - {'ON_GEOGRAPHY_B'}
+    if required_missing:
+        raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(required_missing)))
+    source = 'Loaded FORECAST PARAMS (provisional uncertainty settings)'
+    if 'ON_GEOGRAPHY_B' in missing:
+        source += f'. ON_GEOGRAPHY_B missing; using the release default ({DEFAULT_ON_GEOGRAPHY_B:g}).'
+    return validate(dict(zip(raw.Parameter,raw.Value))), source

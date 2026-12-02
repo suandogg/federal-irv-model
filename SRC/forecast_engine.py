@@ -178,6 +178,7 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         np.random.default_rng(np.random.SeedSequence([settings['SEED'], 2]))
         if structured_width is not None else None
     )
+    structural_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 7]))
     geography_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 6]))
     roster_rng = np.random.default_rng(np.random.SeedSequence([settings['SEED'], 3]))
     coalition_on_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 4]))
@@ -202,6 +203,21 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
                 key: roster_rng.random() < probability for key, probability in roster
             }
         draw_params["on_geography_b"] = settings["ON_GEOGRAPHY_B"]
+        if settings["UNCERTAINTY_MODEL"]:
+            b_z, green_z, junior_z = structural_rng.normal(size=3)
+            b_sd = settings["ON_GEOGRAPHY_SD"]
+            greens_sd = settings["GREENS_ON_FINAL_SD"]
+            junior_sd = settings["COALITION_JUNIOR_SD"]
+            if b_sd:
+                centre = settings["ON_GEOGRAPHY_B"]
+                draw_params["on_geography_b"] = float(np.clip(centre+b_z*b_sd,
+                                                               max(0, centre-.14),min(2, centre+.14)))
+            if greens_sd and params.get("greens_on_final") is not None:
+                draw_params["greens_on_final"] = float(np.clip(
+                    params["greens_on_final"]+green_z*greens_sd,0,.2010647261954033))
+            if junior_sd and evidence.get("default_junior_share") is not None:
+                draw_params["_default_junior_share"] = float(np.clip(
+                    evidence["default_junior_share"]+junior_z*junior_sd,0,.5))
         draw_params["origin_tracking"] = settings["ORIGIN_TRACKING"]
         draw_params["_origin_trace"] = False
         draw_params['_forecast_shocks'] = {

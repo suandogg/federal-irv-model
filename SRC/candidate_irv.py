@@ -263,7 +263,7 @@ def run_candidate_irv_for_seat(
                 other = prospective_coalition_party(records, seat_row.get("second_coalition_party"), state)
                 if other:
                     if not override:
-                        junior_fraction = evidence.get("default_junior_share")
+                        junior_fraction = params.get("_default_junior_share", evidence.get("default_junior_share"))
                         if junior_fraction is not None:
                             national_fraction = junior_fraction if other == "NP" else 1 - junior_fraction
                     if pd.notna(national_fraction):

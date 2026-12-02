@@ -21,3 +21,6 @@ National votes,UNCERTAINTY_MODEL,1,0 or 1,Use fitted federal uncertainty.
 National votes,POLL_HORIZON_MONTHS,0,months,Months from polling date to election day.
 Preferences,PARCEL_LATENT_LOG_SD,0.160520,log-weight SD,Federal matching-field uncertainty.
 Preferences,PARCEL_ENDPOINT_LOG_SD,0.105572,log-weight SD,Federal matching-field uncertainty.
+Structure,ON_GEOGRAPHY_SD,0.07142857,fraction SD,Nationally shared structural uncertainty.
+Structure,GREENS_ON_FINAL_SD,0.03880388,fraction SD,Nationally shared structural uncertainty.
+Structure,COALITION_JUNIOR_SD,0.14476803,fraction SD,Nationally shared structural uncertainty.

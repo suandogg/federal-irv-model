@@ -12,6 +12,9 @@ SPECS = [
     ('National votes','POLL_HORIZON_MONTHS',0,'months','Months from polling date to election day.',0,36),
     ('Preferences','PARCEL_LATENT_LOG_SD',0.160520,'log-weight SD','Federal matching-field parcel uncertainty.',0,2),
     ('Preferences','PARCEL_ENDPOINT_LOG_SD',0.105572,'log-weight SD','Federal matching-field parcel uncertainty.',0,2),
+    ('Structure','ON_GEOGRAPHY_SD',0.07142857,'fraction SD','Nationally shared structural uncertainty.',0,.5),
+    ('Structure','GREENS_ON_FINAL_SD',0.03880388,'fraction SD','Nationally shared structural uncertainty.',0,.5),
+    ('Structure','COALITION_JUNIOR_SD',0.14476803,'fraction SD','Nationally shared structural uncertainty.',0,.5),
     ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,5000),
     ('Primary model','ON_GEOGRAPHY_B',DEFAULT_ON_GEOGRAPHY_B,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),
@@ -74,7 +77,7 @@ def load_forecast_params(path=None):
     if raw.Parameter.duplicated().any():
         raise ValueError('Duplicate FORECAST PARAMS parameter')
     missing = set(defaults())-set(raw.Parameter)
-    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD'}
+    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD', 'ON_GEOGRAPHY_SD', 'GREENS_ON_FINAL_SD', 'COALITION_JUNIOR_SD'}
     if required_missing:
         raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(required_missing)))
     source = 'Loaded FORECAST PARAMS (provisional uncertainty settings)'

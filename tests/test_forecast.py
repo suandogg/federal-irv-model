@@ -165,3 +165,20 @@ def test_federal_national_draw_horizon_and_composition():
     assert (before > 0).all() and (after > 0).all()
     np.testing.assert_allclose([before.sum(),after.sum()],100)
     assert not np.allclose(before,after)
+
+def test_correlated_multiplier_scales_only_the_shared_component():
+    from SRC.uncertainty import geography_shock
+
+    seats = pd.DataFrame({"state":["NSW","NSW"],"classification":["InnerMetro","InnerMetro"]})
+    settings = defaults()
+    regional = {"NSW":np.arange(len(PARTIES),dtype=float)}
+    local = np.arange(2*len(PARTIES),dtype=float).reshape(2,-1)
+    zero = np.zeros_like(local)
+
+    def shock(factor, residual):
+        return geography_shock(seats,{**settings,"EMPIRICAL_CORRELATED_SPREAD_FACTOR":factor},
+                               regional,residual.copy(),np.random.default_rng(42))
+
+    shared = shock(1.0, zero)
+    assert np.any(shared)
+    np.testing.assert_allclose(shock(2.,local)-shock(1.,local),shared,atol=1e-12)

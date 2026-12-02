@@ -57,8 +57,17 @@ def render_forecast():
     try: settings,source=load_forecast_params()
     except ValueError as exc: st.error(str(exc)); return
     st.caption(source)
-    settings["POLL_HORIZON_MONTHS"] = st.number_input(
-        "Months from polling to election",0.0,36.0,float(settings["POLL_HORIZON_MONTHS"]),1.0
+    draws_col, horizon_col = st.columns(2)
+    settings["SIMULATIONS"] = int(draws_col.number_input(
+        "Number of draws", min_value=50, max_value=5000, step=50,
+        value=int(min(max(int(settings["SIMULATIONS"]), 50), 5000)), key="forecast_draw_count",
+        help="Changes only how many simulations run. Inputs, settings and seed are unchanged. "
+             "Roughly 2 minutes per 200 draws on the hosted app; published probabilities use 10,000 offline.",
+    ))
+    settings["POLL_HORIZON_MONTHS"] = horizon_col.number_input(
+        "Months from polling to election",0.0,36.0,float(settings["POLL_HORIZON_MONTHS"]),1.0,
+        help="0 = polling taken on election day. Larger values widen national uncertainty for "
+             "opinion that can still change before polling day.",
     )
     if params.get('low_base_taper'):
         st.caption('Labor low-baseline taper is on. This is a review setting, not an approved central method.')

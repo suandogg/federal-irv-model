@@ -171,6 +171,9 @@ def _normalise_held_party(value: str) -> str:
         "ONE NATION": "ON",
         "INDEPENDENT": "IND",
         "OTHER": "OTH",
+        "KATTERS AUSTRALIAN PARTY": "OTH",
+        "KATTER'S AUSTRALIAN PARTY": "OTH",
+        "CENTRE ALLIANCE": "OTH",
     }
     return mapping.get(text, text if text in PARTIES else "")
 

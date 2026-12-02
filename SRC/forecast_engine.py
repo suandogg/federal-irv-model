@@ -27,7 +27,7 @@ def uncertainty_profile(settings, multiplier):
 
 
 def count(seats, matrices, params, evidence, calibration=True):
-    if float(params.get('scalars',{}).get('USE_CANDIDATE_LEVEL_IND_IRV',1)) >= .5:
+    if params.get('origin_tracking') or float(params.get('scalars',{}).get('USE_CANDIDATE_LEVEL_IND_IRV',1)) >= .5:
         return run_candidate_irv_all(seats,matrices,params,evidence,calibration)[0]
     return run_irv_all(seats,matrices,params,calibration)[0]
 
@@ -192,6 +192,8 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
                 key: roster_rng.random() < probability for key, probability in roster
             }
         draw_params["on_geography_b"] = settings["ON_GEOGRAPHY_B"]
+        draw_params["origin_tracking"] = settings["ORIGIN_TRACKING"]
+        draw_params["_origin_trace"] = False
         draw_params['_forecast_shocks'] = {
             'settings':settings,
             'sparse_pool_width':sparse_pool_width,

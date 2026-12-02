@@ -8,6 +8,7 @@ import pandas as pd
 
 from .constants import PARTIES
 from .irv import run_irv_for_seat
+from .origin_tracking import load_routes, move_parcels
 from .preference_engine import get_preference_weights
 from .reliability import assess_reliability
 
@@ -297,7 +298,8 @@ def run_candidate_irv_for_seat(
             ids[entity] = record["candidate_id"]
             affiliations[entity] = record.get("party", "LNP")
 
-    if not any(":" in entity for entity in votes):
+    origin_tracking = params.get("origin_tracking", False)
+    if not origin_tracking and not any(":" in entity for entity in votes):
         base_result["candidate_mode"] = False
         base_result["winner_candidate"] = names.get(base_result["winner"], "")
         return base_result, base_trace
@@ -307,6 +309,18 @@ def run_candidate_irv_for_seat(
     alive = {entity for entity, value in votes.items() if value > 0}
     trace = []
     round_no = 1
+    if origin_tracking:
+        routes = evidence.get("origin_routes")
+        if routes is None:
+            routes = load_routes()
+        parcels = {entity: {entity: votes[entity]} for entity in alive}
+        historical = {_historical_entity(record, len(coalition)): record["primary_votes"]
+                      for record in roster}
+        historical_total = sum(historical.values())
+        anchor = (historical_total > 0 and set(historical) == alive
+                  and all(abs(votes[e] - historical[e] / historical_total) <= .0005 for e in alive))
+        shocks = (params.get("_forecast_shocks") or {}).get("origin")
+
     matrix = (matrix_info or {}).get("matrix", {})
     seat_flows = (matrix_info or {}).get("seat_flows", {})
     seat_flow_evidence = (matrix_info or {}).get("seat_flow_evidence", {})
@@ -375,6 +389,14 @@ def run_candidate_irv_for_seat(
                               str(seat_row.get('classification', '') or ''), params)
 
         transfer = votes[eliminated]
+        details = []
+        if origin_tracking:
+            parcel_transfers, details = move_parcels(
+                parcels, eliminated, tuple(sorted(alive_after)), weights, routes,
+                anchor=anchor and basis == "exact_candidate_transfer", shocks=shocks,
+                trace=params.get("_origin_trace", True),
+            )
+            weights = {entity: mass / transfer for entity, mass in parcel_transfers.items()}
         category_votes = defaultdict(float)
         category_flows = defaultdict(float)
         for entity in sorted(alive):
@@ -396,6 +418,7 @@ def run_candidate_irv_for_seat(
                 "alive_candidates_after": "+".join(sorted(names.get(entity, entity) for entity in alive_after)),
                 **diagnostic,
                 "basis": basis,
+                **({"parcel_transfers": details} if details else {}),
                 "missing": "+".join(diagnostic.get("missing", [])),
                 **{party: category_votes[party] for party in PARTIES},
                 **{f"{party}_flow": category_flows[party] for party in PARTIES},

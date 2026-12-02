@@ -538,6 +538,7 @@ def load_params(*, legacy: bool = False) -> dict:
     return {
         "scalars": scalars,
         "on_geography_b": forecast_settings["ON_GEOGRAPHY_B"],
+        "origin_tracking": forecast_settings["ORIGIN_TRACKING"],
         **({"legacy_primary_builder": True} if legacy else {}),
         "primary_model": load_primary_model_params(param_df),
         "coalition_on_flows": {} if legacy else load_coalition_on_flows(),

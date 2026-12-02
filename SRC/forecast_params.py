@@ -7,6 +7,7 @@ from SRC.constants import DEFAULT_ON_GEOGRAPHY_B, PARTIES
 
 # Section, parameter, default, units, explanation, lower bound, upper bound.
 SPECS = [
+    ('Primary model','ORIGIN_TRACKING',0,'0 or 1','Use experimental first-preference parcel tracking.',0,1),
     ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,5000),
     ('Primary model','ON_GEOGRAPHY_B',DEFAULT_ON_GEOGRAPHY_B,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),
@@ -47,7 +48,7 @@ def validate(values):
             raise ValueError(f'{key} must be numeric') from exc
         if not math.isfinite(value) or not low <= value <= high:
             raise ValueError(f'{key} must be between {low} and {high}')
-        if key in ('SIMULATIONS','SEED'):
+        if key in ('SIMULATIONS','SEED','ORIGIN_TRACKING'):
             if value != int(value):
                 raise ValueError(f'{key} must be an integer')
             value = int(value)
@@ -68,7 +69,7 @@ def load_forecast_params(path=None):
     if raw.Parameter.duplicated().any():
         raise ValueError('Duplicate FORECAST PARAMS parameter')
     missing = set(defaults())-set(raw.Parameter)
-    required_missing = missing - {'ON_GEOGRAPHY_B'}
+    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING'}
     if required_missing:
         raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(required_missing)))
     source = 'Loaded FORECAST PARAMS (provisional uncertainty settings)'

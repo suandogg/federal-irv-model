@@ -30,15 +30,19 @@ def load_routes():
     return routes
 
 
-def choose_route(holder, origin, field, models):
+def choose_route(holder, origin, field, models, own):
+    if own:
+        direct = models.get(("SELF", origin, field))
+        if direct is not None:
+            return direct
     route = models.get((holder, origin, field))
     if route is not None:
         return route
     return models.get(("*", origin, field))
 
 
-def distribution(base, categories, holder, origin, field, models, shocks=None):
-    route = choose_route(holder, origin, field, models)
+def distribution(base, categories, holder, origin, field, models, own, shocks=None):
+    route = choose_route(holder, origin, field, models, own)
     if not route:
         return base, "holder_prior", 0
     shares, status, observations = route
@@ -83,7 +87,7 @@ def move_parcels(parcels, holder, recipients, holder_weights, models, *, anchor=
     field = "+".join(sorted(set(categories)))
     base = [holder_weights.get(entity, 0.0) for entity in recipients]
     proposed = [
-        distribution(base, categories, category(holder), category(origin), field, models, shocks)
+        distribution(base, categories, category(holder), category(origin), field, models, origin == holder, shocks)
         for origin in origins
     ]
     amounts = [([mass * p for p in weights] if not anchor else weights)

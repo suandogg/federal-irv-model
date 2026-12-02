@@ -16,4 +16,4 @@ National votes,NATIONAL_SD_ON_PP,3,primary pp SD,Provisional independent party e
 National votes,NATIONAL_SD_IND_PP,1,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
 National votes,NATIONAL_SD_OTH_PP,1,primary pp SD,Provisional independent party error before projecting all six shares to a non-negative total of 100; not an empirically fitted polling covariance.
 Primary model,ON_GEOGRAPHY_B,0.9,logit slope,One Nation 2025 seat geography strength.
-Primary model,ORIGIN_TRACKING,0,0 or 1,Use experimental first-preference parcel tracking.
+Primary model,ORIGIN_TRACKING,1,0 or 1,Use experimental first-preference parcel tracking.

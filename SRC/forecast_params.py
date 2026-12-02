@@ -7,7 +7,7 @@ from SRC.constants import DEFAULT_ON_GEOGRAPHY_B, PARTIES
 
 # Section, parameter, default, units, explanation, lower bound, upper bound.
 SPECS = [
-    ('Primary model','ORIGIN_TRACKING',0,'0 or 1','Use experimental first-preference parcel tracking.',0,1),
+    ('Primary model','ORIGIN_TRACKING',1,'0 or 1','Use experimental first-preference parcel tracking.',0,1),
     ('Run','SIMULATIONS',200,'draws','Preview count; increase after assumptions are reviewed. Not a calibrated forecast.',1,5000),
     ('Primary model','ON_GEOGRAPHY_B',DEFAULT_ON_GEOGRAPHY_B,'logit slope','One Nation 2025 seat geography strength.',0,2),
     ('Run','SEED',20261014,'integer','Fixed seed makes repeated runs reproducible with the same inputs.',0,4294967295),

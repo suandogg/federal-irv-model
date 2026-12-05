@@ -13,6 +13,10 @@ SA_URL = "https://apim-ecsa-production.azure-api.net/results-display/HAChange/20
 FARRER_URL = "https://results.aec.gov.au/31633/Website/HouseDivisionPage-31633-118.htm"
 PROFILES = ("ALP+ON", "ALP+GRN+ON", "IND+ON", "wider")
 ALIASES = {"LIB":"LP","NAT":"NP","NATS":"NP","PHON":"ON","ONP":"ON","GVIC":"GRN","CLP":"LNP"}
+CARD_AUDIT = OUT / "data/ecsa_2026_liberal_card_audit.csv"
+FLOWS = ROOT / "data/raw/COALITION_ON_FLOWS.csv"
+PARTY_ROOMS = ROOT / "data/raw/QLD_2025_COALITION_PARTY_ROOMS.csv"
+NATIONAL_ALP_ON = 0.7416
 rows = []
 
 def add(seat, date, jurisdiction, party, field, share, ballots, card, use, source, n=1):
@@ -27,6 +31,8 @@ def name_key(name):
 def sa_counts():
     static=json.loads((TASK_G/"data/ecsa-ha-static.json").read_text())
     results=json.loads((TASK_G/"data/ecsa-ha-change.json").read_text())
+    cards = pd.read_csv(CARD_AUDIT).set_index(["District", "Field"])
+    directed = set(cards.index[cards.DirectedToON.eq(1)])
     parties={}
     for district in static["districts"]:
         lookup={}
@@ -53,8 +59,10 @@ def sa_counts():
             n=count["excludedCandidateVotes"]
             if on and n:
                 field="+".join(codes[r["candidateId"]] for r in surviving)
+                canonical = "+".join(sorted(ALIASES.get(code, code) for code in field.split("+")))
+                card = "directed" if origin == "LIB" and (name, canonical) in directed else "unverified"
                 add(name,"2026-03-21","SA",ALIASES.get(origin,origin),field,on[0]["voteChange"]/n,n,
-                    "open comparator" if origin!="GRN" else "unverified","lower bound" if origin!="GRN" else "greens",SA_URL)
+                    card,"central" if origin!="GRN" else "greens",SA_URL)
 
 def federal():
     source = pd.read_csv(ROOT/"data/derived/AEC_CANDIDATE_TRANSFERS_LONG.csv")
@@ -86,11 +94,11 @@ def compile_tables():
                 add(seat,None,seat,party,field,None,None,"pending","reserved",None,0)
     data=pd.DataFrame(rows)
     age=(pd.Timestamp("2026-12-01")-pd.to_datetime(data.date)).dt.days
-    data["weight"]=np.where(data.use.eq("central"),data.jurisdiction.map({"federal":4,"WA":1}).fillna(0)*data.card.map({"directed":1,"unverified":.75}).fillna(0)*2**(-age/730),0)
+    data["weight"]=np.where(data.use.eq("central"),data.jurisdiction.map({"federal":4,"WA":1,"SA":1}).fillna(0)*data.card.map({"directed":1,"unverified":.75}).fillna(0)*2**(-age/730),0)
     data.to_csv(OUT/"coalition_on_evidence.csv",index=False)
     central=data[data.weight.gt(0)]
     settings=[]
-    for party in ("LP","NP","LNP"):
+    for party in ("LP","NP"):
         for field in PROFILES:
             matches=central[central.field_group.eq(field)]
             own=matches[matches.coalition_party.eq(party)]
@@ -111,14 +119,32 @@ def compile_tables():
             spread=max(.10, np.sqrt(np.average((own.share_to_on-np.average(own.share_to_on,weights=own.weight))**2,weights=own.weight)))
             if status!="same field and party":
                 spread=max(.15,spread)
-            lower=data[data.use.eq("lower bound") & data.field_group.eq(field) & data.coalition_party.eq(party)]
-            bound=lower.share_to_on.mean() if len(lower) else np.nan
-            # Open cards only constrain the lower edge of the fitted centre.
-            if pd.notna(bound):
-                share=max(share,min(.99,bound+.03))
+            if (party, field) == ("NP", "ALP+ON"):
+                share = NATIONAL_ALP_ON
+                status = "Adopted shrunk Nationals centre (Hunter, WA and Liberal prior)"
             settings.append(dict(Party=party,Field=field,Central=share,Spread=spread,Support=len(own),
-                                 Selection=status,OpenCardLowerBound=bound))
-    pd.DataFrame(settings).to_csv(ROOT/"data/raw/COALITION_ON_FLOWS.csv",index=False)
+                                 Selection=status))
+    liberal = {row["Field"]: row["Central"] for row in settings if row["Party"] == "LP"}
+    for row in settings:
+        if (row["Party"], row["Field"]) == ("NP", "ALP+GRN+ON"):
+            row.update(Central=NATIONAL_ALP_ON * liberal["ALP+GRN+ON"] / liberal["ALP+ON"],
+                       Spread=0.15, Support=0,
+                       Selection="Derived analogue: NP ALP+ON scaled by LP field ratio")
+    fitted = pd.DataFrame(settings)
+    candidates = pd.read_csv(ROOT / "data/raw/CANDIDATE_CLASSIFICATION.csv")
+    coalition = candidates[candidates.Election.eq(2025) & candidates.ModelCategory.eq("LNP")].copy()
+    rooms = pd.read_csv(PARTY_ROOMS).set_index("CandidateID")["WeightParty"]
+    coalition["WeightParty"] = coalition.CandidateID.map(rooms).fillna(coalition.OfficialPartyCode)
+    votes = coalition.groupby("WeightParty").PrimaryVotes.sum().reindex(["LP", "NP"])
+    weights = votes / votes.sum()
+    for field, group in fitted.groupby("Field", sort=False):
+        profiles = group.set_index("Party")
+        settings.append(dict(
+            Party="LNP", Field=field, Central=float(profiles.Central.dot(weights)),
+            Spread=float(profiles.Spread.max()), Support=int(profiles.Support.sum()),
+            Selection=f"2025 first-preference blend (LP {weights['LP']:.4%}, NP {weights['NP']:.4%})",
+        ))
+    pd.DataFrame(settings).to_csv(FLOWS,index=False)
     print(pd.DataFrame(settings).to_string(index=False))
 
 if __name__ == "__main__":

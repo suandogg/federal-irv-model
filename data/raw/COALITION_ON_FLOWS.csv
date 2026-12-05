@@ -1,13 +1,13 @@
-Party,Field,Central,Spread,Support,Selection,OpenCardLowerBound
-LP,ALP+ON,0.6862670706745527,0.1,1,same field and party,0.6562670706745527
-LP,ALP+GRN+ON,0.5545006216408036,0.15,1,"ALP+ON analogue, estimated field penalty",0.5245006216408036
-LP,IND+ON,0.6328400266252496,0.1,1,same field and party,0.6028400266252496
-LP,wider,0.3534706915872632,0.15,10,"same field, pooled parties",0.3234706915872632
-NP,ALP+ON,0.8294233612617052,0.1,1,AEC primary-origin endpoint,
-NP,ALP+GRN+ON,0.7050098570724495,0.15,1,AEC primary-origin endpoint analogue,
-NP,IND+ON,0.6194497285760684,0.15,1,"same field, pooled parties",
-NP,wider,0.2347887573603085,0.1,10,same field and party,0.2047887573603085
-LNP,ALP+ON,0.757845215968129,0.1,1,Equal Liberal and National blend,
-LNP,ALP+GRN+ON,0.6297552393566266,0.15,1,Equal Liberal and National blend,
-LNP,IND+ON,0.6261448776006591,0.15,1,Equal Liberal and National blend,
-LNP,wider,0.2941297244737858,0.15,10,Equal Liberal and National blend,
+Party,Field,Central,Spread,Support,Selection
+LP,ALP+ON,0.6498942521027147,0.1,12,same field and party
+LP,ALP+GRN+ON,0.5245006216408036,0.1,13,same field and party
+LP,IND+ON,0.6162497105364497,0.1,2,same field and party
+LP,wider,0.32347069158726316,0.12329960536239293,3,same field and party
+NP,ALP+ON,0.7416,0.1,1,"Adopted shrunk Nationals centre (Hunter, WA and Liberal prior)"
+NP,ALP+GRN+ON,0.5985122344909491,0.15,0,Derived analogue: NP ALP+ON scaled by LP field ratio
+NP,IND+ON,0.6162497105364497,0.15,2,"same field, pooled parties"
+NP,wider,0.20591727987027045,0.1,13,same field and party
+LNP,ALP+ON,0.6664949474716131,0.1,13,"2025 first-preference blend (LP 81.8979%, NP 18.1021%)"
+LNP,ALP+GRN+ON,0.5378983013594429,0.15,13,"2025 first-preference blend (LP 81.8979%, NP 18.1021%)"
+LNP,IND+ON,0.6162497105364498,0.15,4,"2025 first-preference blend (LP 81.8979%, NP 18.1021%)"
+LNP,wider,0.30219101804189047,0.12329960536239293,16,"2025 first-preference blend (LP 81.8979%, NP 18.1021%)"

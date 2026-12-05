@@ -47,76 +47,76 @@ O'Connor,2025-05-03,federal,GRN,ALP+LNP+ON,wider,0.0683872018236587,12283.0,1,un
 Farrer,2026-05-09,federal,LP,IND+ON,IND+ON,0.6194497285760683,21553.0,1,directed,central,https://results.aec.gov.au/31633/Website/HouseDivisionPage-31633-118.htm,3.289362983080107
 Farrer,2026-05-09,federal,NP,IND+LNP+ON,wider,0.17509247842170161,11354.0,1,directed,central,https://results.aec.gov.au/31633/Website/HouseDivisionPage-31633-118.htm,3.289362983080107
 Farrer (primary origins),2026-05-09,federal,NP,IND+ON,IND+ON,0.6913443086556913,9901.0,1,directed,primary-origin comparator,https://results.aec.gov.au/31633/Website/HouseDivisionPage-31633-118.htm,0.0
-Badcoe,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5854523950325251,3382.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Badcoe,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5854523950325251,3382.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Badcoe,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.08495575221238938,4520.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Black,2026-03-21,SA,LP,ALP+GRN+IND+ON,wider,0.49783889980353635,2545.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Black,2026-03-21,SA,LP,ALP+GRN+IND+ON,wider,0.49783889980353635,2545.0,1,unverified,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.5887175056333086
 Black,2026-03-21,SA,GRN,ALP+IND+ON,wider,0.11280953836747172,3271.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Chaffey,2026-03-21,SA,NP,ALP+GRN+IND+LNP+ON+OTH,wider,0.19791666666666666,192.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Chaffey,2026-03-21,SA,NP,ALP+GRN+IND+LNP+ON+OTH,wider,0.19791666666666666,192.0,1,unverified,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.5887175056333086
 Chaffey,2026-03-21,SA,GRN,ALP+IND+LNP+ON,wider,0.12874493927125505,1235.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Cheltenham,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5135030864197531,2592.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Cheltenham,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5135030864197531,2592.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Cheltenham,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.21570926143024619,4265.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Colton,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.05432098765432099,2430.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Croydon,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.44254278728606355,2045.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Croydon,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.44254278728606355,2045.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Davenport,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.06394199077125906,3034.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Davenport,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6647811116576487,4066.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Davenport,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6647811116576487,4066.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Elder,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.05206366333962773,3707.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Elizabeth,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5456688273423689,1697.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Elizabeth,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5456688273423689,1697.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Elizabeth,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.3315006468305304,3092.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Enfield,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.06895611883346961,3669.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Enfield,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.529667812142039,4365.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Enfield,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.529667812142039,4365.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Finniss,2026-03-21,SA,GRN,ALP+IND+LNP+ON,wider,0.050156739811912224,1914.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Flinders,2026-03-21,SA,NP,ALP+GRN+IND+LNP+ON,wider,0.14971209213051823,521.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Flinders,2026-03-21,SA,NP,ALP+GRN+IND+LNP+ON,wider,0.14971209213051823,521.0,1,unverified,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.5887175056333086
 Flinders,2026-03-21,SA,GRN,ALP+IND+LNP+ON,wider,0.056625141562853906,883.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Florey,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.500823723228995,2428.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Florey,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.500823723228995,2428.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Florey,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.1464987714987715,3256.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Gibson,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.09796400118028917,3389.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Giles,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.15752351097178682,1276.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Giles,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.5662544169611308,2264.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Giles,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.5662544169611308,2264.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Hammond,2026-03-21,SA,GRN,ALP+IND+LNP+ON,wider,0.08120204603580562,1564.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Hammond,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.7345433082484876,6777.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Hammond,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.7345433082484876,6777.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Hartley,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.058184143222506396,3128.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Hurtle Vale,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.597508896797153,2810.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Hurtle Vale,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.597508896797153,2810.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Hurtle Vale,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.22569159134483704,3651.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Kaurna,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5938220378054403,2169.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Kaurna,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5938220378054403,2169.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Kaurna,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.22030848329048844,3890.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Kavel,2026-03-21,SA,GRN,ALP+IND+LNP+ON,wider,0.0366051182377713,3087.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 King,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.20704012112036335,2642.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-King,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6930396954866775,3678.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+King,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6930396954866775,3678.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Lee,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.10055205047318612,2536.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Lee,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6843971631205674,4230.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Lee,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6843971631205674,4230.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Light,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.1462882096069869,2748.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Light,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6825259515570934,3468.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-MacKillop,2026-03-21,SA,NP,ALP+GRN+IND+LNP+ON,wider,0.2667375132837407,941.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Light,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6825259515570934,3468.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
+MacKillop,2026-03-21,SA,NP,ALP+GRN+IND+LNP+ON,wider,0.2667375132837407,941.0,1,unverified,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.5887175056333086
 MacKillop,2026-03-21,SA,GRN,ALP+IND+LNP+ON,wider,0.11389128559102675,1159.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Mawson,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.08814187400741133,3778.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Mawson,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.7234299516908212,4968.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Mawson,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.7234299516908212,4968.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Morialta,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.0656808803301238,2908.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Morphett,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.06920684292379471,2572.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Mount Gambier,2026-03-21,SA,GRN,ALP+IND+LNP+ON,wider,0.061823802163833076,1294.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Mount Gambier,2026-03-21,SA,LP,ALP+IND+ON,wider,0.23529411764705882,3196.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Mount Gambier,2026-03-21,SA,LP,ALP+IND+ON,wider,0.23529411764705882,3196.0,1,unverified,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.5887175056333086
 Narungga,2026-03-21,SA,GRN,ALP+IND+LNP+ON,wider,0.15730337078651685,890.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Newland,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.08745583038869258,2264.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Newland,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6781002638522428,4169.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Newland,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.6781002638522428,4169.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Ngadjuri,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.15057915057915058,1554.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Ngadjuri,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.7242686069425497,6597.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Playford,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.4568023833167825,2014.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Ngadjuri,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.7242686069425497,6597.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
+Playford,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.4568023833167825,2014.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Playford,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.15546218487394958,2856.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Port Adelaide,2026-03-21,SA,LP,ALP+GRN+IND+ON,wider,0.23727905731119442,1867.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Port Adelaide,2026-03-21,SA,LP,ALP+GRN+IND+ON,wider,0.23727905731119442,1867.0,1,unverified,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.5887175056333086
 Port Adelaide,2026-03-21,SA,GRN,ALP+IND+ON,wider,0.07640664961636828,3128.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Ramsay,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.48303516347933373,1621.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Ramsay,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.48303516347933373,1621.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Ramsay,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.24518118735543562,2594.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Reynell,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5256410256410257,2262.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Reynell,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5256410256410257,2262.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Reynell,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.26982029598308666,3784.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Schubert,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.0875979714153988,2169.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Stuart,2026-03-21,SA,GRN,ALP+IND+LNP+ON,wider,0.09971777986829727,1063.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Stuart,2026-03-21,SA,LP,IND+ON,IND+ON,0.6028400266252496,4507.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Taylor,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5064377682403434,2097.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Stuart,2026-03-21,SA,LP,IND+ON,IND+ON,0.6028400266252496,4507.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
+Taylor,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5064377682403434,2097.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Taylor,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.2170212765957447,2820.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Torrens,2026-03-21,SA,GRN,ALP+LNP+ON,wider,0.07166212534059946,3670.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Torrens,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.537929495760821,4482.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-West Torrens,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5388349514563107,2266.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Torrens,2026-03-21,SA,LP,ALP+ON,ALP+ON,0.537929495760821,4482.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
+West Torrens,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5388349514563107,2266.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 West Torrens,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.12058023572076156,4412.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
-Wright,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5284350352843503,2409.0,1,open comparator,lower bound,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
+Wright,2026-03-21,SA,LP,ALP+GRN+ON,ALP+GRN+ON,0.5284350352843503,2409.0,1,directed,central,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.7849566741777448
 Wright,2026-03-21,SA,GRN,ALP+ON,ALP+ON,0.18004702720859925,2977.0,1,unverified,greens,https://apim-ecsa-production.azure-api.net/results-display/HAChange/2026-03-21/0,0.0
 Bicton,2025-03-08,WA,NP,ALP+GRN+LNP+ON,wider,0.1576704545454545,704.0,1,unverified,central,https://www.elections.wa.gov.au/sites/default/files/SGE2025/Reports/WAEC9467%20State%20Election%20Stats%2BResults%20Report%20WEB.pdf#page=63,0.41117920628248894
 Bunbury,2025-03-08,WA,NP,ALP+GRN+LNP+ON+OTH,wider,0.1899298916507329,1569.0,1,unverified,central,https://www.elections.wa.gov.au/sites/default/files/SGE2025/Reports/WAEC9467%20State%20Election%20Stats%2BResults%20Report%20WEB.pdf#page=65,0.41117920628248894

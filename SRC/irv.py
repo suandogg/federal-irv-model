@@ -400,7 +400,12 @@ def apply_statewide_primary_adjustment(
                         b = (params or {}).get("on_geography_b", DEFAULT_ON_GEOGRAPHY_B)
                         national_on = float(baseline_national["ON"]) / 100.0
                         senate = bool((params or {}).get("on_senate_adjust"))
-                        if senate:
+                        # Keep the House geography where the 2025 independent runs again: the suppression of
+                        # One Nation's House vote by that candidate is expected to recur.
+                        recontest = (str(row.get("ind_candidate_status", "") or "").strip().upper() in {
+                            "INCUMBENT", "ESTABLISHED"}
+                            or str(row.get("held_by", "") or "").strip().upper() == "OTH")
+                        if senate and not recontest:
                             from .geography_trials import senate_factor_by_key
                             seat_on = seat_on * senate_factor_by_key().get(div_key, 1.0)
                         geography = b * (logit(seat_on / 100.0) - logit(national_on))

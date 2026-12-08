@@ -47,8 +47,17 @@ class GeographyTrialTests(unittest.TestCase):
         base, trial = self.run_with(), self.run_with(sen=True)
         fac = base["division_key"].map(senate_factor_by_key())
         self.assertGreater((trial["ON"] - base["ON"]).corr(fac), 0.5)
-        wannon = base.index[base["division_key"].eq("WANNON")][0]
-        self.assertGreater(trial.at[wannon, "ON"], base.at[wannon, "ON"])
+        page = base.index[base["division_key"].eq("PAGE")][0]
+        self.assertGreater(trial.at[page, "ON"], base.at[page, "ON"])
+
+    def test_senate_trial_keeps_house_geography_where_independent_recontests(self):
+        base, trial = self.run_with(), self.run_with(sen=True)
+        seats = self.args[0]
+        recontest = seats["ind_candidate_status"].astype(str).str.upper().isin(["INCUMBENT", "ESTABLISHED"])
+        self.assertTrue(recontest.any())
+        # Only calibration rescaling moves these seats: their ON relative to target barely changes.
+        rel_change = (trial.loc[recontest, "ON"] / base.loc[recontest, "ON"])
+        self.assertLess(rel_change.std(), 0.05)
 
 
 if __name__ == "__main__":

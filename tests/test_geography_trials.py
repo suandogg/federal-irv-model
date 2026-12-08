@@ -1,6 +1,6 @@
 import unittest
 
-from SRC.geography_trials import GRN_PERSISTENCE, bachelor_deviation_by_key, with_trials
+from SRC.geography_trials import GRN_PERSISTENCE, bachelor_deviation_by_key, senate_factor_by_key, with_trials
 from SRC.irv import apply_statewide_primary_adjustment
 from SRC.loaders import (load_baseline_primary_by_state, load_baseline_results_by_seat, load_params,
                          load_partisan_vote_index, load_seat_metadata)
@@ -16,8 +16,8 @@ class GeographyTrialTests(unittest.TestCase):
         cls.kw = dict(baseline_results_by_seat=load_baseline_results_by_seat(),
                       baseline_primary_by_state=load_baseline_primary_by_state())
 
-    def run_with(self, grn=False, edu=False):
-        return apply_statewide_primary_adjustment(*self.args, params=with_trials(self.params, grn, edu), **self.kw)
+    def run_with(self, grn=False, edu=False, sen=False):
+        return apply_statewide_primary_adjustment(*self.args, params=with_trials(self.params, grn, edu, sen), **self.kw)
 
     def test_off_is_unchanged(self):
         self.assertIs(with_trials(self.params), self.params)
@@ -38,6 +38,17 @@ class GeographyTrialTests(unittest.TestCase):
         dev = base["division_key"].map(bachelor_deviation_by_key())
         change = trial["ON"] - base["ON"]
         self.assertLess(change.corr(dev), 0)
+
+    def test_senate_factor_covers_all_divisions(self):
+        keys = set(self.args[0]["division_key"])
+        self.assertFalse(keys - set(senate_factor_by_key()))
+
+    def test_senate_trial_follows_factor(self):
+        base, trial = self.run_with(), self.run_with(sen=True)
+        fac = base["division_key"].map(senate_factor_by_key())
+        self.assertGreater((trial["ON"] - base["ON"]).corr(fac), 0.5)
+        wannon = base.index[base["division_key"].eq("WANNON")][0]
+        self.assertGreater(trial.at[wannon, "ON"], base.at[wannon, "ON"])
 
 
 if __name__ == "__main__":

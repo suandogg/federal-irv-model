@@ -5,10 +5,17 @@ Both pass Callum's rule that a model change needs support from at least two of V
 
 - Greens persistence: Greens seat leans shrank toward the mean between elections. Slope of current on prior seat
   deviation: Vic 2026 0.91, SA 2026 0.86, federal 2022->25 0.84. The trial multiplies the Greens PVI by 0.88.
-- One Nation education term: seats with more degree-holders had lower ON vote than prior ON geography implied
-  (Vic, SA and federal 2022->25 all agree). The trial replaces the logit geography slope ON_GEOGRAPHY_B with the
-  common setting 0.4 and subtracts 0.02 x (bachelor-or-higher % minus its division mean) on the logit scale.
-  The ON_GEOGRAPHY_B simulation spread does not apply while the trial is on.
+- Senate-adjusted One Nation geography: within each state, the 2025 House ON geography is replaced by the 2025
+  Senate ON geography (factor = division Senate/House ON ratio, data/raw/ON_SENATE_ADJUSTMENT_2025.csv, built by
+  tools/build_on_senate_adjustment.py). Removes House candidate-field effects: short fields inflated ON, strong
+  independents suppressed it (Wannon 1.72, Page 1.54, Farrer 1.50; Kingsford Smith 0.57, Sydney 0.58). No fitted
+  parameters. Seat ON RMSE improved in Vic 2026 (4.50 -> 2.78) and federal 2022->25 (1.92 -> 1.74); worse in SA 2026.
+- One Nation education term: seats with more degree-holders had lower ON vote than prior ON geography implied.
+  The trial replaces the logit geography slope ON_GEOGRAPHY_B with a smaller prior slope and subtracts a per-point
+  bachelor-or-higher term on the logit scale. Settings depend on the prior: on the Senate-adjusted geography 0.6 and
+  -0.01 per point (stacking education on the Senate prior without lowering the slope double-counts); on the House
+  geography 0.4 and -0.02. On the Senate prior it improved Vic and SA standalone but not federal or the full
+  Victorian model, so it remains a trial. The ON_GEOGRAPHY_B simulation spread does not apply while it is on.
 """
 from functools import lru_cache
 from pathlib import Path
@@ -16,8 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 GRN_PERSISTENCE = 0.88
-ON_EDU_PRIOR_SLOPE = 0.4
-ON_EDU_SLOPE_PER_PP = -0.02
+ON_EDU_SETTINGS = {False: (0.4, -0.02), True: (0.6, -0.01)}  # keyed by Senate adjustment on/off: (prior slope, per pp)
 
 GRN_SESSION_KEY = 'trial_grn_persistence'
 GRN_LABEL = f'Trial: Greens persistence {GRN_PERSISTENCE} (review)'
@@ -25,8 +31,13 @@ GRN_HELP = ('Shrinks Greens seat leans to this share before calibration. Observe
             'SA 0.86, federal 0.84. A trial setting, not an approved central method.')
 EDU_SESSION_KEY = 'trial_on_education'
 EDU_LABEL = 'Trial: One Nation education term (review)'
-EDU_HELP = ('One Nation geography = 0.4 x 2025 logit lean - 0.02 x bachelor-or-higher % (ABS 2021, 2025 boundaries). '
-            'Common setting fitted across Vic 2026, SA 2026 and federal 2022-25. A trial setting, not an approved central method.')
+EDU_HELP = ('One Nation geography = smaller 2025 lean slope minus a bachelor-or-higher term (ABS 2021, 2025 boundaries): '
+            '0.6 and -0.01 per point with the Senate adjustment, 0.4 and -0.02 without. A trial setting, not an approved central method.')
+SEN_SESSION_KEY = 'trial_on_senate_adjust'
+SEN_LABEL = 'Trial: Senate-adjusted One Nation geography (review)'
+SEN_HELP = ('Replaces the 2025 House One Nation geography within each state with the 2025 Senate geography, removing '
+            'House candidate-field effects. No fitted parameters. A review setting pending the defaults decision.')
+SENATE_DATA = Path(__file__).resolve().parents[1] / 'data' / 'raw' / 'ON_SENATE_ADJUSTMENT_2025.csv'
 
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'raw' / 'DIVISION_BACHELOR_PLUS.csv'
 
@@ -41,11 +52,20 @@ def bachelor_deviation_by_key():
     return dict(zip(t['key'], t['bachelor_plus_pct'] - mean))
 
 
-def with_trials(params, grn=False, edu=False):
+@lru_cache(maxsize=1)
+def senate_factor_by_key():
+    from .loaders import division_key
+    t = pd.read_csv(SENATE_DATA)
+    return dict(zip(t['Division'].map(division_key), t['factor']))
+
+
+def with_trials(params, grn=False, edu=False, sen=False):
     """Return params carrying the enabled trials; never mutates the input."""
-    if not grn and not edu:
+    if not grn and not edu and not sen:
         return params
     out = dict(params)
+    if sen:
+        out['on_senate_adjust'] = True
     if grn:
         out['grn_pvi_persistence'] = GRN_PERSISTENCE
     if edu:

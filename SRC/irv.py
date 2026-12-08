@@ -399,12 +399,16 @@ def apply_statewide_primary_adjustment(
                     else:
                         b = (params or {}).get("on_geography_b", DEFAULT_ON_GEOGRAPHY_B)
                         national_on = float(baseline_national["ON"]) / 100.0
+                        senate = bool((params or {}).get("on_senate_adjust"))
+                        if senate:
+                            from .geography_trials import senate_factor_by_key
+                            seat_on = seat_on * senate_factor_by_key().get(div_key, 1.0)
                         geography = b * (logit(seat_on / 100.0) - logit(national_on))
                         if (params or {}).get("on_edu_trial"):
-                            from .geography_trials import (ON_EDU_PRIOR_SLOPE, ON_EDU_SLOPE_PER_PP,
-                                                           bachelor_deviation_by_key)
-                            geography = (ON_EDU_PRIOR_SLOPE * (logit(seat_on / 100.0) - logit(national_on))
-                                         + ON_EDU_SLOPE_PER_PP * bachelor_deviation_by_key().get(div_key, 0.0))
+                            from .geography_trials import ON_EDU_SETTINGS, bachelor_deviation_by_key
+                            slope, per_pp = ON_EDU_SETTINGS[senate]
+                            geography = (slope * (logit(seat_on / 100.0) - logit(national_on))
+                                         + per_pp * bachelor_deviation_by_key().get(div_key, 0.0))
                         raw_values[party] = inv_logit(logit(target_shares[party]) + geography)
                     anchored_parties.add(party)
                 elif not legacy and party == "ON" and not row.get("on_contests", True):

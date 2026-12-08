@@ -8,6 +8,7 @@ from .forecast_params import load_forecast_params, parameter_table
 from .forecast_engine import fingerprint, run_forecast, uncertainty_profile
 from .candidate_irv import load_candidate_irv_evidence
 from .low_base_taper import SESSION_KEY as TAPER_KEY, with_taper
+from .geography_trials import GRN_SESSION_KEY, EDU_SESSION_KEY, with_trials
 from .live_sheet_sync import sync_inputs_from_google_sheet
 from .input_refresh import refresh_model_inputs
 from .loaders import (load_seat_metadata,load_preference_matrices,load_params,
@@ -43,6 +44,7 @@ def render_forecast():
     if st.session_state.get(TAPER_KEY):
         # params is part of the forecast fingerprint, so toggling clears stale results.
         params=with_taper(params,True,baseline_primary)
+    params=with_trials(params,bool(st.session_state.get(GRN_SESSION_KEY)),bool(st.session_state.get(EDU_SESSION_KEY)))
     display=display_settings()
     st.title(display['FORECAST_TITLE'])
     st.warning('Conditional federal House scenario probabilities. See the calibration report for historical coverage and model limits.')

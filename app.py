@@ -30,6 +30,10 @@ labels = {'House':display['NAV_HOUSE'],'Forecast':display['NAV_FORECAST'],
           'Senate':display['NAV_SENATE'],'Dashboard':display['NAV_DASHBOARD']}
 from SRC.low_base_taper import SESSION_KEY as TAPER_KEY, LABEL as TAPER_LABEL, HELP as TAPER_HELP
 st.sidebar.checkbox(TAPER_LABEL, key=TAPER_KEY, help=TAPER_HELP)
+from SRC.geography_trials import (GRN_SESSION_KEY, GRN_LABEL, GRN_HELP,
+                                  EDU_SESSION_KEY, EDU_LABEL, EDU_HELP)
+st.sidebar.checkbox(GRN_LABEL, key=GRN_SESSION_KEY, help=GRN_HELP)
+st.sidebar.checkbox(EDU_LABEL, key=EDU_SESSION_KEY, help=EDU_HELP)
 
 view = st.segmented_control('Model view',options=list(labels),format_func=labels.get,
                             default='House',key='model_view') or 'House'

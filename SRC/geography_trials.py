@@ -1,12 +1,12 @@
 """Geography switches. Approved as defaults on 9 December 2026: Senate-adjusted One Nation geography and Greens
-persistence 0.88 (set in load_params; the switches can turn them off for review). The education term stays an
+persistence 0.90 (set in load_params; the switches can turn them off for review). The education term stays an
 opt-in trial, off by default.
 
 All three pass Callum's rule that a model change needs support from at least two of Vic 2026, SA 2026 and federal 2025
 (evidence: State Model/reports/residual_study_2026-12-08/, project doc claude/VIC2026_RESIDUAL_STUDY_2026-12-08.md).
 
 - Greens persistence: Greens seat leans shrank toward the mean between elections. Slope of current on prior seat
-  deviation: Vic 2026 0.91, SA 2026 0.86, federal 2022->25 0.84. The trial multiplies the Greens PVI by 0.88.
+  deviation: Vic 2026 0.91, SA 2026 0.86, federal 2022->25 0.84. On the 75/25 blended prior (9 Dec): Vic 0.90, federal 0.89-0.90, SA ~1.00 (2018 name-matched); default 0.90.
 - Senate-adjusted One Nation geography: within each state, the 2025 House ON geography is replaced by the 2025
   Senate ON geography (factor = division Senate/House ON ratio, data/raw/ON_SENATE_ADJUSTMENT_2025.csv, built by
   tools/build_on_senate_adjustment.py). Removes House candidate-field effects: short fields inflated ON, strong
@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pandas as pd
 
-GRN_PERSISTENCE = 0.88
+GRN_PERSISTENCE = 0.90
 ON_EDU_SETTINGS = {False: (0.4, -0.02), True: (0.6, -0.01)}  # keyed by Senate adjustment on/off: (prior slope, per pp)
 
 GRN_SESSION_KEY = 'trial_grn_persistence'

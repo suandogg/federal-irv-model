@@ -37,7 +37,7 @@ class GeographyTrialTests(unittest.TestCase):
     def test_greens_trial_flattens_greens(self):
         base, trial = self.run_with(), self.run_with(grn=True)
         self.assertLess(trial["GRN"].std(), base["GRN"].std())
-        self.assertEqual(GRN_PERSISTENCE, 0.88)
+        self.assertEqual(GRN_PERSISTENCE, 0.90)
 
     def test_education_trial_lowers_on_in_high_degree_seats(self):
         base, trial = self.run_with(), self.run_with(edu=True)

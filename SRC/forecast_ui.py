@@ -44,7 +44,7 @@ def render_forecast():
     if st.session_state.get(TAPER_KEY):
         # params is part of the forecast fingerprint, so toggling clears stale results.
         params=with_taper(params,True,baseline_primary)
-    params=with_trials(params,bool(st.session_state.get(GRN_SESSION_KEY)),bool(st.session_state.get(EDU_SESSION_KEY)),bool(st.session_state.get(SEN_SESSION_KEY)))
+    params=with_trials(params,bool(st.session_state.get(GRN_SESSION_KEY, True)),bool(st.session_state.get(EDU_SESSION_KEY)),bool(st.session_state.get(SEN_SESSION_KEY, True)))
     display=display_settings()
     st.title(display['FORECAST_TITLE'])
     st.warning('Conditional federal House scenario probabilities. See the calibration report for historical coverage and model limits.')

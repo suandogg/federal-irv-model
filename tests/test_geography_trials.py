@@ -19,10 +19,16 @@ class GeographyTrialTests(unittest.TestCase):
     def run_with(self, grn=False, edu=False, sen=False):
         return apply_statewide_primary_adjustment(*self.args, params=with_trials(self.params, grn, edu, sen), **self.kw)
 
-    def test_off_is_unchanged(self):
-        self.assertIs(with_trials(self.params), self.params)
-        base = apply_statewide_primary_adjustment(*self.args, params=self.params, **self.kw)
-        self.assertTrue(base.equals(self.run_with()))
+    def test_defaults_are_senate_and_greens_on(self):
+        self.assertTrue(self.params["on_senate_adjust"])
+        self.assertEqual(self.params["grn_pvi_persistence"], GRN_PERSISTENCE)
+        default = apply_statewide_primary_adjustment(*self.args, params=self.params, **self.kw)
+        self.assertTrue(default.equals(self.run_with(grn=True, sen=True)))
+
+    def test_legacy_builder_keeps_earlier_geography(self):
+        legacy = load_params(legacy=True)
+        self.assertFalse(legacy["on_senate_adjust"])
+        self.assertEqual(legacy["grn_pvi_persistence"], 1.0)
 
     def test_bachelor_covers_all_divisions(self):
         keys = set(self.args[0]["division_key"])

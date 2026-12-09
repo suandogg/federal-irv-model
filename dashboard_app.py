@@ -33,7 +33,7 @@ def party_style(value):
 
 
 @st.cache_data(show_spinner="Running House and Senate models...")
-def run_dashboard(target_items, low_base_taper=False, grn_trial=False, edu_trial=False, sen_trial=False):
+def run_dashboard(target_items, low_base_taper=False, grn_trial=True, edu_trial=False, sen_trial=True):
     targets = dict(target_items)
     seats = load_seat_metadata()
     matrices = load_preference_matrices()
@@ -69,7 +69,7 @@ for col, party in zip(cols, PARTIES):
 
 taper_on = bool(st.session_state.get(TAPER_KEY))
 house_seats, senate = run_dashboard(tuple(sorted(targets.items())), taper_on,
-                                    bool(st.session_state.get(GRN_SESSION_KEY)), bool(st.session_state.get(EDU_SESSION_KEY)), bool(st.session_state.get(SEN_SESSION_KEY)))
+                                    bool(st.session_state.get(GRN_SESSION_KEY, True)), bool(st.session_state.get(EDU_SESSION_KEY)), bool(st.session_state.get(SEN_SESSION_KEY, True)))
 if taper_on:
     st.caption("Labor low-baseline taper is on for the House. The Senate projection is unchanged.")
 left, right = st.columns(2) if DISPLAY['DASHBOARD_CHAMBERS_SIDE_BY_SIDE'] else (st.container(),st.container())

@@ -19,7 +19,9 @@ BASELINE_2025 = dict(zip(PARTIES, [34.56, 31.82, 12.2, 6.4, 7.27, 7.75]))
 class LowBaseTaperTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.seats = load_seat_metadata(); cls.params = load_params(); cls.matrices = load_preference_matrices()
+        cls.seats = load_seat_metadata(); cls.matrices = load_preference_matrices()
+        # The taper thresholds below were set on the pre-9-Dec geography; pin it so these tests check the taper only.
+        cls.params = dict(load_params(), on_senate_adjust=False, grn_pvi_persistence=1.0)
         cls.pvi = load_partisan_vote_index(cls.params); cls.baseline = load_baseline_results_by_seat()
         cls.national = load_baseline_primary_by_state(); cls.evidence = load_candidate_irv_evidence()
         cls.config = load_taper_config(cls.national)

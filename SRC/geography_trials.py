@@ -1,6 +1,8 @@
-"""Opt-in geography trials (8 December 2026). Off by default: without them every caller keeps the current method exactly.
+"""Geography switches. Approved as defaults on 9 December 2026: Senate-adjusted One Nation geography and Greens
+persistence 0.88 (set in load_params; the switches can turn them off for review). The education term stays an
+opt-in trial, off by default.
 
-Both pass Callum's rule that a model change needs support from at least two of Vic 2026, SA 2026 and federal 2025
+All three pass Callum's rule that a model change needs support from at least two of Vic 2026, SA 2026 and federal 2025
 (evidence: State Model/reports/residual_study_2026-12-08/, project doc claude/VIC2026_RESIDUAL_STUDY_2026-12-08.md).
 
 - Greens persistence: Greens seat leans shrank toward the mean between elections. Slope of current on prior seat
@@ -29,17 +31,17 @@ GRN_PERSISTENCE = 0.88
 ON_EDU_SETTINGS = {False: (0.4, -0.02), True: (0.6, -0.01)}  # keyed by Senate adjustment on/off: (prior slope, per pp)
 
 GRN_SESSION_KEY = 'trial_grn_persistence'
-GRN_LABEL = f'Trial: Greens persistence {GRN_PERSISTENCE} (review)'
+GRN_LABEL = f'Greens persistence {GRN_PERSISTENCE} (default on)'
 GRN_HELP = ('Shrinks Greens seat leans to this share before calibration. Observed shrinkage: Vic 0.91, '
-            'SA 0.86, federal 0.84. A trial setting, not an approved central method.')
+            'SA 0.86, federal 0.84. Approved default (9 Dec 2026); untick to use the full 2025 Greens lean.')
 EDU_SESSION_KEY = 'trial_on_education'
 EDU_LABEL = 'Trial: One Nation education term (review)'
 EDU_HELP = ('One Nation geography = smaller 2025 lean slope minus a bachelor-or-higher term (ABS 2021, 2025 boundaries): '
             '0.6 and -0.01 per point with the Senate adjustment, 0.4 and -0.02 without. A trial setting, not an approved central method.')
 SEN_SESSION_KEY = 'trial_on_senate_adjust'
-SEN_LABEL = 'Trial: Senate-adjusted One Nation geography (review)'
+SEN_LABEL = 'Senate-adjusted One Nation geography (default on)'
 SEN_HELP = ('Replaces the 2025 House One Nation geography within each state with the 2025 Senate geography, removing '
-            'House candidate-field effects. No fitted parameters. A review setting pending the defaults decision.')
+            'House candidate-field effects. No fitted parameters. Approved default (9 Dec 2026); untick to use the House geography.')
 SENATE_DATA = Path(__file__).resolve().parents[1] / 'data' / 'raw' / 'ON_SENATE_ADJUSTMENT_2025.csv'
 
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'raw' / 'DIVISION_BACHELOR_PLUS.csv'
@@ -62,15 +64,11 @@ def senate_factor_by_key():
     return dict(zip(t['Division'].map(division_key), t['factor']))
 
 
-def with_trials(params, grn=False, edu=False, sen=False):
-    """Return params carrying the enabled trials; never mutates the input."""
-    if not grn and not edu and not sen:
-        return params
+def with_trials(params, grn=True, edu=False, sen=True):
+    """Return params with each switch set explicitly (defaults: Greens persistence and Senate adjustment on,
+    education off); never mutates the input."""
     out = dict(params)
-    if sen:
-        out['on_senate_adjust'] = True
-    if grn:
-        out['grn_pvi_persistence'] = GRN_PERSISTENCE
-    if edu:
-        out['on_edu_trial'] = True
+    out['on_senate_adjust'] = bool(sen)
+    out['grn_pvi_persistence'] = GRN_PERSISTENCE if grn else 1.0
+    out['on_edu_trial'] = bool(edu)
     return out

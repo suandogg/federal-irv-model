@@ -21,3 +21,6 @@ PARTY_COLOURS = {
 STATE_ORDER = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]
 
 DEFAULT_ON_GEOGRAPHY_B = 0.9
+# Geography defaults approved 9 December 2026 (two-of-three-elections rule; see SRC/geography_trials.py).
+DEFAULT_ON_SENATE_ADJUST = True
+DEFAULT_GRN_PVI_PERSISTENCE = 0.88

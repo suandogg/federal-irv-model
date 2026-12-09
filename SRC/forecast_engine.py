@@ -191,7 +191,7 @@ def sample_preferences(settings, rng, classes, sparse_pool_width=None):
 
 def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primary,
                  evidence, targets, settings, calibration=True, progress=None, sync_status=None,
-                 *, concentration_trial=False, structured_width=None, workers=1, sparse_pool_width=None):
+                 *, concentration_trial=False, structured_width=None, workers=1, sparse_pool_width=None, observe_count=None):
     settings = validate(settings)
     if isinstance(workers,bool) or not isinstance(workers,int) or workers<1:
         raise ValueError("workers must be a positive integer")
@@ -269,6 +269,8 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         primary_draws.append(result[[f"{party}_primary" for party in PARTIES]].to_numpy() * 100)
         if result.division_key.tolist()!=keys or not result.winner.isin(PARTIES).all():
             raise ValueError('Incomplete House draw; no partial results published')
+        if observe_count is not None:
+            observe_count(result)
         winners.append(result.winner.tolist())
         runners_up.append(result.runner_up.tolist())
         margins.append((result.winner_pct.to_numpy()-.5)*100)

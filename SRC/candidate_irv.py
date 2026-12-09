@@ -49,6 +49,8 @@ def load_candidate_irv_evidence() -> dict:
     candidates = candidates[candidates["CandidateID"].notna()].copy()
     candidates["CandidateID"] = candidates["CandidateID"].astype(int)
 
+    room_path = ROOT / "data" / "raw" / "QLD_2025_COALITION_PARTY_ROOMS.csv"
+    rooms = pd.read_csv(room_path).set_index("CandidateID")["FlowParty"].to_dict() if room_path.is_file() else {}
     roster = {}
     candidate_lookup = {}
     for division_key, group in candidates.groupby("division_key"):
@@ -58,6 +60,7 @@ def load_candidate_irv_evidence() -> dict:
                 "candidate_id": int(row["CandidateID"]),
                 "candidate_name": str(row.get("CandidateName", "") or ""),
                 "party": row.get("OfficialPartyCode", ""),
+                "flow_party": rooms.get(int(row["CandidateID"]), row.get("OfficialPartyCode", "")),
                 "category": str(row.get("ModelCategory", "") or "").strip().upper(),
                 "subtype": str(row.get("CandidateSubtype", "") or ""),
                 "subgroup": row.get("CandidateSubgroup", "UNRESOLVED"),
@@ -229,9 +232,9 @@ def run_candidate_irv_for_seat(
             seat_row["LNP"] -= leakage
             for party in non_coalition:
                 seat_row[party] *= 1 + leakage / remainder
-    if coalition and coalition[0].get("party") in {"LP", "NP"}:
+    if coalition and coalition[0].get("flow_party", coalition[0]["party"]) in {"LP", "NP"}:
         seat_row = seat_row.copy()
-        seat_row["coalition_party"] = coalition[0]["party"]
+        seat_row["coalition_party"] = coalition[0].get("flow_party", coalition[0]["party"])
     base_result, base_trace = run_irv_for_seat(
         seat_row, matrix_info, params, apply_calibration=apply_calibration
     )
@@ -242,6 +245,7 @@ def run_candidate_irv_for_seat(
     coalition_split_source = ""
     subgroups = {}
     affiliations = {}
+    flow_affiliations = {}
     ids = {}
     for party in PARTIES:
         total = float(seat_row.get(party, 0.0) or 0.0)
@@ -285,6 +289,7 @@ def run_candidate_irv_for_seat(
             if len(records) == 1:
                 ids[party] = record["candidate_id"]
                 names[party] = record["candidate_name"]
+                flow_affiliations[party] = record.get("flow_party", record.get("party", "LNP"))
             continue
         roster_total = sum(record["primary_votes"] for record in records)
         for record in records:
@@ -297,6 +302,7 @@ def run_candidate_irv_for_seat(
             subgroups[entity] = record.get("subgroup", "")
             ids[entity] = record["candidate_id"]
             affiliations[entity] = record.get("party", "LNP")
+            flow_affiliations[entity] = record.get("flow_party", affiliations[entity])
 
     origin_tracking = params.get("origin_tracking", False)
     if not origin_tracking and not any(":" in entity for entity in votes):
@@ -369,7 +375,7 @@ def run_candidate_irv_for_seat(
                 seat_flow_evidence=seat_flow_evidence,
                 aec_row_party=eliminated_category,
                 seat_class=str(seat_row.get("classification", "") or ""),
-                coalition_party=affiliations.get(eliminated, seat_row.get("coalition_party", "LNP")),
+                coalition_party=flow_affiliations.get(eliminated, seat_row.get("coalition_party", "LNP")),
                 candidate_subgroup=subgroups.get(eliminated, ""),
             )
             weights = _split_category_weights(category_weights, category_recipients, votes)

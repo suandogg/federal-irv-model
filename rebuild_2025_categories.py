@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parent
 INPUT = ROOT / "data/phase2"
 OUTPUT = ROOT / "data/raw"
 KEY = ["Division", "State"]
+BLENDED = ["ALP", "LNP", "GRN"]
+LATEST_WEIGHT = 0.75
 
 
 def rebuild():
@@ -31,7 +33,20 @@ def rebuild():
     pvi = shares - national
     logit = lambda x: np.log(x / (1 - x))
     pvi["ON"] = logit(shares.ON.clip(1e-6, 1-1e-6)) - logit(national.ON)
-    pvi.rename(columns={"ON": "ON_LOGIT_PVI"}).to_csv(OUTPUT / "PARTISAN_VOTE_INDEX.csv")
+    pvi = pvi.rename(columns={"ON": "ON_LOGIT_PVI"})
+    # 2025-only leans: kept for the 2025 replay, which must reproduce the 2025 seat map.
+    pvi.to_csv(OUTPUT / "PARTISAN_VOTE_INDEX_2025_ONLY.csv")
+    # D-005: forecast leans weight 2025 at 0.75 and the 2022 notional (2025 boundaries) at 0.25
+    # for ALP, LNP and GRN. IND stays latest-only (12 Nov decision); ON and OTH geography come
+    # from the seat baselines in irv.py, so their columns stay as 2025.
+    notional = pd.read_csv(INPUT / "notional_2022_alp_lnp_grn.csv").set_index("Division")
+    national22 = notional.loc["_NATIONAL_2022", BLENDED]
+    lean22 = notional.drop("_NATIONAL_2022").set_index("State", append=True)[BLENDED] - national22
+    lean22 = lean22.reindex(pvi.index)
+    assert lean22.notna().all().all(), "every 2025 division needs a 2022 notional"
+    blended = pvi.copy()
+    blended[BLENDED] = LATEST_WEIGHT * pvi[BLENDED] + (1 - LATEST_WEIGHT) * lean22
+    blended.to_csv(OUTPUT / "PARTISAN_VOTE_INDEX.csv")
 
     baseline = pd.read_csv(INPUT / "legacy_baseline.csv").set_index(KEY).reindex(shares.index)
     counts = pd.read_csv(INPUT / "HouseDopByDivisionDownload-31496.csv.gz", skiprows=1)

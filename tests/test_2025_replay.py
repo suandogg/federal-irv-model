@@ -19,6 +19,7 @@ def test_replay_2025_seat_primaries_and_winners(origin_tracking):
     # Reconstructing the 2025 result needs the 2025 House geography itself.
     params["on_senate_adjust"] = False
     params["grn_pvi_persistence"] = 1.0
+    params["pvi_file"] = "PARTISAN_VOTE_INDEX_2025_ONLY.csv"  # replay uses 2025-only leans
     candidates = pd.read_csv(RAW_DIR / "CANDIDATE_CLASSIFICATION.csv")
     candidates["division_key"] = candidates.Electorate.map(division_key)
     votes = candidates.groupby(["division_key", "ModelCategory"]).PrimaryVotes.sum().unstack(fill_value=0)

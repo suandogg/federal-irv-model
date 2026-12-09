@@ -422,7 +422,8 @@ def _load_keyed_primary_pvi(path: Path) -> pd.DataFrame:
 
 
 def load_partisan_vote_index(params: dict | None = None) -> pd.DataFrame:
-    path = RAW_DIR / "PARTISAN_VOTE_INDEX.csv"
+    # D-005 75/25 leans by default; the 2025 replay passes PARTISAN_VOTE_INDEX_2025_ONLY.csv.
+    path = RAW_DIR / ((params or {}).get("pvi_file") or "PARTISAN_VOTE_INDEX.csv")
     if not path.exists():
         return pd.DataFrame()
 

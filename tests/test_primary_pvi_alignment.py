@@ -25,7 +25,8 @@ def test_partisan_vote_index_is_keyed_to_all_electorates():
 
 
 def test_wentworth_uses_its_named_calculation_row():
-    pvi = load_partisan_vote_index(load_params()).set_index("division_key")
+    params = dict(load_params(), pvi_file="PARTISAN_VOTE_INDEX_2025_ONLY.csv")
+    pvi = load_partisan_vote_index(params).set_index("division_key")
     wentworth = pvi.loc["WENTWORTH"]
 
     candidates = loaders.load_candidate_classification()
@@ -39,6 +40,22 @@ def test_wentworth_uses_its_named_calculation_row():
         else:
             expected = local_share - national_share
         assert wentworth[party] == pytest.approx(expected)
+
+
+def test_forecast_leans_blend_2025_and_2022_notional_75_25():
+    """D-005: ALP, LNP and GRN leans are 0.75 x 2025 + 0.25 x 2022 notional; IND, ON and OTH are 2025."""
+    latest = pd.read_csv(loaders.RAW_DIR / "PARTISAN_VOTE_INDEX_2025_ONLY.csv").set_index("Division")
+    blended = pd.read_csv(loaders.RAW_DIR / "PARTISAN_VOTE_INDEX.csv").set_index("Division")
+    notional = pd.read_csv(loaders.RAW_DIR.parent / "phase2/notional_2022_alp_lnp_grn.csv").set_index("Division")
+    national = notional.loc["_NATIONAL_2022"]
+    for party in ["ALP", "LNP", "GRN"]:
+        lean22 = notional[party].drop("_NATIONAL_2022") - national[party]
+        expected = 0.75 * latest[party] + 0.25 * lean22.reindex(latest.index)
+        assert blended[party].to_numpy() == pytest.approx(expected.to_numpy(), abs=1e-6)
+    for column in ["IND", "ON_LOGIT_PVI", "OTH"]:
+        assert blended[column].to_numpy() == pytest.approx(latest[column].to_numpy())
+    # Spot check against the pre-December release (75/25): Adelaide ALP lean 10.79 points.
+    assert blended.at["Adelaide", "ALP"] == pytest.approx(0.1079, abs=5e-4)
 
 
 def test_on_logit_pvi_comes_from_authoritative_partisan_tab(monkeypatch, tmp_path):

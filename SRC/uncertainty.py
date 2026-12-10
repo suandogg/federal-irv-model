@@ -32,7 +32,9 @@ def national_draw(centre, settings, noise):
     for i, party in enumerate(PARTIES):
         fitted = model["widths"][party]
         control = settings[f"NATIONAL_SD_{party}_PP"]
-        baseline = fitted["day_pp"]
+        # Election-day polling error added in quadrature (Vic 2026 audit, 10 Dec 2026): the fitted day width
+        # under-covers recent federal final-poll misses on the ALP-LNP gap (2019 +5.4, 2022 +2.7, 2025 -5.0).
+        baseline = np.hypot(fitted["day_pp"], model.get("election_day_extra_pp", {}).get(party, 0.0))
         if party == "ON":
             high_support_weight = float(np.clip((centre[i] - 10) / 10, 0, 1))
             baseline = max(baseline, high_support_weight*model["on_high_support_day_sd_floor_pp"])

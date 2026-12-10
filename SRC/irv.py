@@ -453,6 +453,13 @@ def apply_statewide_primary_adjustment(
             if supported:
                 target_shares = {party: share / supported for party, share in target_shares.items()}
 
+    if not legacy and (params or {}).get("seat_adjustments"):
+        # Candidate effects move votes between seats; the calibration below restores the targets.
+        from .seat_adjustments import apply_seat_adjustments
+        adjusted = apply_seat_adjustments(
+            adjusted, params["seat_adjustments"],
+            float(params.get("retirement_penalty_pp", 0.0)), float(params.get("sophomore_bonus_pp", 0.0)))
+
     if legacy:
         iterations = min(iterations, 8) if baseline_by_seat.empty else 0
     if target_total > 0 and iterations and len(adjusted):

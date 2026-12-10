@@ -30,6 +30,8 @@ SPECS = [
     ('Preferences','PREF_POOLED_LOG_SD',0.172173,'log-weight SD','Pooled, projected or shrunk federal evidence; provisional.',0,1),
     ('Preferences','PREF_GENERIC_LOG_SD',0.198563,'log-weight SD','Matrix, ideology, special assumptions and fallback flows; provisional.',0,1),
     ('Preferences','PREF_CLASS_ON_LOG_SD',0.000000,'log-weight SD','ON recipient shock shared within a seat classification.',0,1),
+    ('Candidate effects','RETIREMENT_EFFECT_SD_PP',.3,'primary pp SD','Shared uncertainty in the default retirement penalty (Victorian FORECAST PARAMS); seat overrides stay fixed.',0,5),
+    ('Candidate effects','SOPHOMORE_EFFECT_SD_PP',.3,'primary pp SD','Shared uncertainty in the default first re-election bonus (Victorian FORECAST PARAMS); seat overrides stay fixed.',0,5),
 ]
 FEDERAL_NATIONAL_DAY_SD = [1.7700599083233994, 1.4833226411986435, 0.901260945986592, 1.0170068387937632, 1.7643734997041445, 1.482878279498389]
 for party, sd in zip(PARTIES, FEDERAL_NATIONAL_DAY_SD):
@@ -83,7 +85,7 @@ def load_forecast_params(path=None):
     if raw.Parameter.duplicated().any():
         raise ValueError('Duplicate FORECAST PARAMS parameter')
     missing = set(defaults())-set(raw.Parameter)
-    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD', 'ON_GEOGRAPHY_SD', 'GREENS_ON_FINAL_SD', 'COALITION_JUNIOR_SD','NATIONAL_TAIL_DF','IND_WAVE_SD_PP','EMPIRICAL_SEAT_SPREAD_FACTOR','EMPIRICAL_CORRELATED_SPREAD_FACTOR'}
+    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD', 'ON_GEOGRAPHY_SD', 'GREENS_ON_FINAL_SD', 'COALITION_JUNIOR_SD','NATIONAL_TAIL_DF','IND_WAVE_SD_PP','EMPIRICAL_SEAT_SPREAD_FACTOR','EMPIRICAL_CORRELATED_SPREAD_FACTOR','RETIREMENT_EFFECT_SD_PP','SOPHOMORE_EFFECT_SD_PP'}
     if required_missing:
         raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(required_missing)))
     source = 'Loaded FORECAST PARAMS (provisional uncertainty settings)'

@@ -57,7 +57,8 @@ def test_live_sync_scope_excludes_aborted_and_diagnostic_outputs():
     assert "PARAMS.csv" in live_sync.PRODUCTION_SYNC_CSV_FILES
     assert "LOGIT_PVI.csv" not in live_sync.PRODUCTION_SYNC_CSV_FILES
     assert {"FORECAST PARAMS.csv", "DISPLAY PARAMS.csv", "ROSTER_2028.csv"}.issubset(live_sync.PRODUCTION_SYNC_CSV_FILES)
-    assert len(live_sync.PRODUCTION_SYNC_CSV_FILES) == 9
+    assert "SEAT_ADJUSTMENTS.csv" in live_sync.PRODUCTION_SYNC_CSV_FILES  # owner-edited (10 Dec 2026)
+    assert len(live_sync.PRODUCTION_SYNC_CSV_FILES) == 10
 
 
 def test_generated_inputs_are_repository_only():

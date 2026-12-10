@@ -7,8 +7,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from .constants import DEFAULT_GRN_PVI_PERSISTENCE, DEFAULT_ON_SENATE_ADJUST, PARTIES, STATE_ORDER
+from .constants import (
+    DEFAULT_GRN_PVI_PERSISTENCE, DEFAULT_ON_SENATE_ADJUST, DEFAULT_RETIREMENT_PENALTY_PP,
+    DEFAULT_SOPHOMORE_BONUS_PP, PARTIES, STATE_ORDER,
+)
 from .roster import load_roster
+from .seat_adjustments import load_seat_adjustments
 from .model_params import LEGACY_SCALARS, SCALAR_DEFAULTS
 
 
@@ -547,6 +551,10 @@ def load_params(*, legacy: bool = False) -> dict:
         # Approved geography defaults (9 Dec 2026); the legacy builder keeps the earlier method.
         "on_senate_adjust": False if legacy else DEFAULT_ON_SENATE_ADJUST,
         "grn_pvi_persistence": 1.0 if legacy else DEFAULT_GRN_PVI_PERSISTENCE,
+        # Retirement and first re-election effects (10 Dec 2026); the legacy builder has none.
+        "seat_adjustments": [] if legacy else load_seat_adjustments(RAW_DIR / "SEAT_ADJUSTMENTS.csv", division_key),
+        "retirement_penalty_pp": DEFAULT_RETIREMENT_PENALTY_PP,
+        "sophomore_bonus_pp": DEFAULT_SOPHOMORE_BONUS_PP,
         "primary_model": load_primary_model_params(param_df),
         "coalition_on_flows": {} if legacy else load_coalition_on_flows(),
         "POSTERIOR_SCENARIOS": load_posterior_scenarios(),

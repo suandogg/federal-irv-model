@@ -74,3 +74,18 @@ The runtime requires all active scalar keys and complete primary strength and Us
 The House national primary adjustment balances equal-seat averages to the entered national targets after constructing seat primaries. The separately labelled supported-AEC calibration switch concerns preferences. The local forecast perturbations preserve the adjusted equal-seat averages.
 
 `One Nation contests` in SEAT_HELPER accepts Yes or No. Blank inherits the 2025 candidate roster. An explicitly enabled new seat starts from the national ON share before national calibration. `ON_GEOGRAPHY_B` in FORECAST PARAMS controls the logit slope of 2025 ON seat geography and defaults to 0.9. If a refreshed Sheet tab omits the row, the app uses 0.9 and reports that fallback in the forecast settings caption. The 2025 replay sets the slope to 1.0 explicitly. The ON entries in the legacy A and UseLogit columns are retained for scenarios without historical anchor inputs.
+
+## Retirement and first re-election effects — 10 December 2026
+
+Ported from the Victorian model's `LOWER_SEAT_ADJUSTMENTS` (owner request, 10 Dec). Before this, the federal model had no retirement or sophomore effect: a retiring member's personal vote stayed in the 75/25 lean, first-term members got no bonus, and the roster's `retiring` flag only widened the seat's error (uncertainty stratum).
+
+- **Inputs:** `data/raw/SEAT_ADJUSTMENTS.csv`, seeded by `tools/build_seat_adjustments.py` and editable in the workbook's SEAT_ADJUSTMENTS tab, which the app syncs like ROSTER_2028. Rules:
+  - *First re-election:* every 2025 winner who was not the sitting member (AEC `HistoricElected = N`) and had never been elected to the House (31 rows), plus Farrer's 2026 by-election winner (ON). Same-party successors count, as in Victoria. Excluded: Goldstein (Tim Wilson, member 2016–2022) and Bradfield (independent).
+  - *Retirement:* the holder's party where `ROSTER_2028.retiring = yes` (Capricornia); and the party that held the seat in 2025 when its member has since left it: Farrer (Ley resigned) and New England (Joyce joined One Nation). Joyce's personal vote moving to One Nation is not modelled.
+  - *Independents:* excluded; `ind_candidate_status` already carries their personal vote.
+- **Mechanism (`SRC/seat_adjustments.py`):** additive percentage points in the party's seat primary (−retirement, +bonus, +manual; row values override the defaults). All effects in a division apply at once; the opposite movement is shared proportionally across the other contesting parties; a party with no vote is never introduced. The national calibration that follows restores the poll targets, so the effect is redistribution between seats. The legacy builder and the 2025 replay have no adjustments.
+- **Sizes:** Victorian defaults, 1 pp each (`DEFAULT_RETIREMENT_PENALTY_PP`, `DEFAULT_SOPHOMORE_BONUS_PP` in `SRC/constants.py`). They were not refitted on federal results (owner decision: not chosen by comparing outcomes).
+- **Uncertainty:** each draw shifts both defaults by a shared normal shock, SD `RETIREMENT_EFFECT_SD_PP` and `SOPHOMORE_EFFECT_SD_PP` (0.3 pp, the Victorian values; clipped to 0–10). They use their own random stream (seed sequence [SEED, 11]), so every other draw is unchanged. If the FORECAST PARAMS tab omits them, the defaults apply.
+- **Effect at the 3 December targets (central count):** ALP 63→65, LNP 33→32, GRN 3→2; Griffith (GRN→ALP) and Bonner (LNP→ALP) change. The national calibration moves other seats by at most 0.21 pp.
+- **Tests:** `tests/test_seat_adjustments.py`.
+

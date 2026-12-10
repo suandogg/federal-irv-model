@@ -34,6 +34,7 @@ PRODUCTION_SYNC_CSV_FILES = frozenset(
         "DISPLAY PARAMS.csv",
         "SEAT_SHRINKAGE_OVERRIDES.csv",
         "CATEGORY_FLOW_OVERRIDES.csv",
+        "SEAT_ADJUSTMENTS.csv",
     }
 )
 # Generated model inputs: repository only, never synced by default.

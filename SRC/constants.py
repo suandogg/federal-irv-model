@@ -24,3 +24,7 @@ DEFAULT_ON_GEOGRAPHY_B = 0.9
 # Geography defaults approved 9 December 2026 (two-of-three-elections rule; see SRC/geography_trials.py).
 DEFAULT_ON_SENATE_ADJUST = True
 DEFAULT_GRN_PVI_PERSISTENCE = 0.90
+# Seat candidate effects (10 December 2026), ported from the Victorian model's
+# LOWER_SEAT_ADJUSTMENTS defaults; not refitted for federal elections.
+DEFAULT_RETIREMENT_PENALTY_PP = 1.0
+DEFAULT_SOPHOMORE_BONUS_PP = 1.0

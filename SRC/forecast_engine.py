@@ -223,6 +223,8 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
     geography_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 6]))
     roster_rng = np.random.default_rng(np.random.SeedSequence([settings['SEED'], 3]))
     coalition_on_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 4]))
+    # A separate stream, so adding candidate effects leaves every other draw unchanged.
+    candidate_rng = np.random.default_rng(np.random.SeedSequence([settings["SEED"], 11]))
     draw_roster = any(value for key, value in settings.items() if "_SD" in key)
     roster = [
         (row.division_key, row.second_coalition_probability)
@@ -246,6 +248,11 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
                     key: roster_rng.random() < probability for key, probability in roster
                 }
             draw_params["on_geography_b"] = settings["ON_GEOGRAPHY_B"]
+            for key, setting in (("retirement_penalty_pp", "RETIREMENT_EFFECT_SD_PP"),
+                                 ("sophomore_bonus_pp", "SOPHOMORE_EFFECT_SD_PP")):
+                shock = candidate_rng.normal()
+                if settings[setting] > 0 and key in params:
+                    draw_params[key] = float(np.clip(params[key] + shock * settings[setting], 0, 10))
             sample_structure(draw_params, settings, structural_rng, evidence)
             draw_params["origin_tracking"] = settings["ORIGIN_TRACKING"]
             draw_params["_origin_trace"] = False

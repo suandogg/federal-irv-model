@@ -28,3 +28,5 @@ National votes,NATIONAL_TAIL_DF,6,degrees of freedom,Variance-matched Student-t 
 Local votes,IND_WAVE_SD_PP,7.083862,primary pp SD,Shared national displacement in strong Independent seats.
 Local votes,EMPIRICAL_SEAT_SPREAD_FACTOR,1.5,multiplier,Empirical calibration adjustment for independent seat residuals.
 Local votes,EMPIRICAL_CORRELATED_SPREAD_FACTOR,1.0,multiplier,Scale for common state and seat-class shocks.
+Candidate effects,RETIREMENT_EFFECT_SD_PP,0.3,primary pp SD,"Shared uncertainty in the default retirement penalty (1 pp, Victorian value); seat overrides in SEAT_ADJUSTMENTS stay fixed."
+Candidate effects,SOPHOMORE_EFFECT_SD_PP,0.3,primary pp SD,"Shared uncertainty in the default first re-election bonus (1 pp, Victorian value); seat overrides in SEAT_ADJUSTMENTS stay fixed."

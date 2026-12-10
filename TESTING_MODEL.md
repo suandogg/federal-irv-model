@@ -71,9 +71,15 @@ The runtime requires all active scalar keys and complete primary strength and Us
 
 ## National House targets and One Nation geography
 
-The House national primary adjustment balances equal-seat averages to the entered national targets after constructing seat primaries. The separately labelled supported-AEC calibration switch concerns preferences. The local forecast perturbations preserve the adjusted equal-seat averages.
+The House national primary adjustment balances averages weighted by 2025 formal votes to the entered national targets after constructing seat primaries. The separately labelled supported-AEC calibration switch concerns preferences. The local forecast perturbations preserve the adjusted equal-seat averages.
 
 `One Nation contests` in SEAT_HELPER accepts Yes or No. Blank inherits the 2025 candidate roster. An explicitly enabled new seat starts from the national ON share before national calibration. `ON_GEOGRAPHY_B` in FORECAST PARAMS controls the logit slope of 2025 ON seat geography and defaults to 0.9. If a refreshed Sheet tab omits the row, the app uses 0.9 and reports that fallback in the forecast settings caption. The 2025 replay sets the slope to 1.0 explicitly. The ON entries in the legacy A and UseLogit columns are retained for scenarios without historical anchor inputs.
+
+## Metro error widths and reported two-party figures — 11 December 2026
+
+- **Metro widths (bug fix):** seat classes are written "Inner metro" and the fitted tables "InnerMetro", so 88 metro seats used the party-wide width and an independent-wave weight of 0.75. They now use their fitted values. Cells that were never fitted still use the party-wide width. Central counts and random streams are unchanged.
+- **Reported pairs:** `ALP_2PP`, `ALP_ON_2CP` and the three-party shares now come from the candidate count, not a separate six-category count. Each follows the real count until that count would exclude the last candidate of a reported party, then protects that candidate. Where the real final two are the reported pair, the figures are equal. Winners, finalists, traces and seat counts are unchanged.
+- **Tests:** `tests/test_metro_error_widths.py`, `tests/test_reported_pairs.py`.
 
 ## Retirement and first re-election effects — 10 December 2026
 

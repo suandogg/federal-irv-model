@@ -10,11 +10,36 @@ from .preference_engine import get_preference_weights
 from .reliability import assess_reliability
 
 
+# Reported two- and three-party figures, in the order name_forced() expects.
+FORCED_SETS = (("ALP", "LNP"), ("ALP", "ON"), ("ALP", "LNP", "ON"))
+
+
+def forced_columns(seat_row, matrix_info, params, apply_calibration=True) -> dict[str, float]:
+    """Reported two- and three-party figures from the category count."""
+    alp_lnp, alp_on, three = (
+        run_forced_set(seat_row, matrix_info, params, keep, apply_calibration=apply_calibration)
+        for keep in FORCED_SETS)
+    return name_forced(alp_lnp, alp_on, three)
+
+
+def name_forced(alp_lnp, alp_on, three) -> dict[str, float]:
+    return {
+        "ALP_2PP": alp_lnp["ALP"],
+        "LNP_2PP": alp_lnp["LNP"],
+        "ALP_ON_2CP": alp_on["ALP"],
+        "ON_ALP_2CP": alp_on["ON"],
+        "ALP_LNP_ON_3CP_ALP": three["ALP"],
+        "ALP_LNP_ON_3CP_LNP": three["LNP"],
+        "ALP_LNP_ON_3CP_ON": three["ON"],
+    }
+
+
 def run_irv_for_seat(
     seat_row: pd.Series,
     matrix_info: dict | None,
     params: dict,
     apply_calibration: bool = True,
+    forced: bool = True,
 ) -> tuple[dict, list[dict]]:
     division = seat_row["division"]
     div_key = seat_row.get("division_key", division)
@@ -126,35 +151,8 @@ def run_irv_for_seat(
     for party in PARTIES:
         result[f"{party}_final"] = votes.get(party, 0.0) / final_total if final_total > 0 else 0.0
 
-    alp_lnp = run_forced_pair(
-        seat_row,
-        matrix_info,
-        params,
-        pair=("ALP", "LNP"),
-        apply_calibration=apply_calibration,
-    )
-    alp_on = run_forced_pair(
-        seat_row,
-        matrix_info,
-        params,
-        pair=("ALP", "ON"),
-        apply_calibration=apply_calibration,
-    )
-    alp_lnp_on = run_forced_set(
-        seat_row,
-        matrix_info,
-        params,
-        keep_parties=("ALP", "LNP", "ON"),
-        apply_calibration=apply_calibration,
-    )
-
-    result["ALP_2PP"] = alp_lnp["ALP"]
-    result["LNP_2PP"] = alp_lnp["LNP"]
-    result["ALP_ON_2CP"] = alp_on["ALP"]
-    result["ON_ALP_2CP"] = alp_on["ON"]
-    result["ALP_LNP_ON_3CP_ALP"] = alp_lnp_on["ALP"]
-    result["ALP_LNP_ON_3CP_LNP"] = alp_lnp_on["LNP"]
-    result["ALP_LNP_ON_3CP_ON"] = alp_lnp_on["ON"]
+    if forced:
+        result.update(forced_columns(seat_row, matrix_info, params, apply_calibration))
 
     return result, trace
 

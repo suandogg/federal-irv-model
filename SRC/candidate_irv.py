@@ -7,7 +7,7 @@ from statistics import median
 import pandas as pd
 
 from .constants import PARTIES
-from .irv import run_irv_for_seat
+from .irv import FORCED_SETS, forced_columns, name_forced, run_irv_for_seat
 from .origin_tracking import load_routes, move_parcels
 from .preference_engine import get_preference_weights
 from .reliability import assess_reliability
@@ -203,6 +203,31 @@ def _split_category_weights(
     return _normalise(result, alive)
 
 
+def _forced_share(keep, start, exclude) -> dict[str, float]:
+    """Finish a count in which the `keep` parties are never excluded; exclude() moves one pile."""
+    votes, alive, parcels = start
+    while True:
+        eligible = [entity for entity in alive if not _last_of(entity, alive, keep)]
+        if not eligible:
+            break
+        eliminated = min(eligible, key=lambda entity: (votes.get(entity, 0.0), entity))
+        alive_after = alive - {eliminated}
+        weights = exclude(eliminated, votes, alive_after, parcels, False)[0]
+        transfer = votes.pop(eliminated)
+        for entity in alive_after:
+            votes[entity] += transfer * weights.get(entity, 0.0)
+        alive = alive_after
+    totals = {party: sum(votes[e] for e in alive if _entity_category(e) == party) for party in keep}
+    total = sum(totals.values())
+    return {party: value / total if total > 0 else 0.0 for party, value in totals.items()}
+
+
+def _last_of(entity, alive, keep) -> bool:
+    """True when excluding this candidate would leave a protected party with nobody in the count."""
+    party = _entity_category(entity)
+    return party in keep and not any(_entity_category(other) == party for other in alive if other != entity)
+
+
 def run_candidate_irv_for_seat(
     seat_row: pd.Series,
     matrix_info: dict | None,
@@ -236,7 +261,7 @@ def run_candidate_irv_for_seat(
         seat_row = seat_row.copy()
         seat_row["coalition_party"] = coalition[0].get("flow_party", coalition[0]["party"])
     base_result, base_trace = run_irv_for_seat(
-        seat_row, matrix_info, params, apply_calibration=apply_calibration
+        seat_row, matrix_info, params, apply_calibration=apply_calibration, forced=False
     )
     base_result["coalition_primary_leakage"] = leakage
     votes = {}
@@ -307,6 +332,7 @@ def run_candidate_irv_for_seat(
     origin_tracking = params.get("origin_tracking", False)
     if not origin_tracking and not any(":" in entity for entity in votes):
         base_result["candidate_mode"] = False
+        base_result.update(forced_columns(seat_row, matrix_info, params, apply_calibration))
         base_result["winner_candidate"] = names.get(base_result["winner"], "")
         return base_result, base_trace
 
@@ -315,6 +341,7 @@ def run_candidate_irv_for_seat(
     alive = {entity for entity, value in votes.items() if value > 0}
     trace = []
     round_no = 1
+    parcels = {}
     if origin_tracking:
         routes = evidence.get("origin_routes")
         if routes is None:
@@ -333,9 +360,8 @@ def run_candidate_irv_for_seat(
     seat_flows = (matrix_info or {}).get("seat_flows", {})
     seat_flow_evidence = (matrix_info or {}).get("seat_flow_evidence", {})
 
-    while len(alive) > 2:
-        eliminated = min(alive, key=lambda entity: (votes.get(entity, 0.0), entity))
-        alive_after = alive - {eliminated}
+    def exclude(eliminated, votes, alive_after, parcels, origin_trace):
+        """Shares of the excluded pile by recipient. Every reported count uses this one rule."""
         basis = "category_preference"
         weights = None
         diagnostic = {}
@@ -402,9 +428,32 @@ def run_candidate_irv_for_seat(
             parcel_transfers, details = move_parcels(
                 parcels, eliminated, tuple(sorted(alive_after)), weights, routes,
                 anchor=anchor and basis == "exact_candidate_transfer", shocks=shocks,
-                trace=params.get("_origin_trace", True), widths=widths,
+                trace=origin_trace, widths=widths,
             )
             weights = {entity: mass / transfer for entity, mass in parcel_transfers.items()}
+        return weights, basis, diagnostic, transfer, details
+
+    def snapshot():
+        return dict(votes), set(alive), {entity: dict(pile) for entity, pile in parcels.items()}
+
+    # Each reported pairing follows the real count until that count would exclude one of its parties.
+    forced_starts = {}
+    for keep in FORCED_SETS:
+        absent = [party for party in keep if not any(_entity_category(entity) == party for entity in alive)]
+        if absent:
+            start_votes, start_alive, start_parcels = snapshot()
+            start_votes.update(dict.fromkeys(absent, 0.0))
+            start_parcels.update({party: {} for party in absent})
+            forced_starts[keep] = start_votes, start_alive | set(absent), start_parcels
+
+    while len(alive) > 2:
+        eliminated = min(alive, key=lambda entity: (votes.get(entity, 0.0), entity))
+        alive_after = alive - {eliminated}
+        for keep in FORCED_SETS:
+            if keep not in forced_starts and _last_of(eliminated, alive, keep):
+                forced_starts[keep] = snapshot()
+        weights, basis, diagnostic, transfer, details = exclude(
+            eliminated, votes, alive_after, parcels, params.get("_origin_trace", True))
         category_votes = defaultdict(float)
         category_flows = defaultdict(float)
         for entity in sorted(alive):
@@ -457,6 +506,8 @@ def run_candidate_irv_for_seat(
             "candidate_elimination_order": ">".join(row["eliminated_entity"] for row in trace),
             **{f"{party}_final": sum(votes[entity] for entity in final if _entity_category(entity) == party)
                / final_total for party in PARTIES},
+            **name_forced(*(_forced_share(keep, forced_starts.get(keep) or snapshot(), exclude)
+                            for keep in FORCED_SETS)),
         }
     )
     return base_result, trace

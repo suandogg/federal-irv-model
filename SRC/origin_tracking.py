@@ -31,6 +31,11 @@ def load_routes():
 
 
 def choose_route(holder, origin, field, models, own):
+    # Coalition votes leaving the Coalition for a field with One Nation and no Coalition candidate follow
+    # COALITION_ON_FLOWS only. The F9 route "SELF, LNP, ALP+ON" is the 2025 Hunter Nationals endpoint, which
+    # already informs the Nationals centre there; as a route it was also blended into Liberal votes (10 Dec 2026).
+    if own and category(origin) == "LNP" and "ON" in field.split("+") and "LNP" not in field.split("+"):
+        return None
     if own:
         direct = models.get(("SELF", origin, field))
         if direct is not None:

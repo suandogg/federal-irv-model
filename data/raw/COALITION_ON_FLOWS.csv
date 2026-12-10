@@ -1,13 +1,13 @@
 Party,Field,Central,Spread,Support,Selection
-LP,ALP+ON,0.6498942521027147,0.1,12,same field and party
-LP,ALP+GRN+ON,0.5245006216408036,0.1,13,same field and party
+LP,ALP+ON,0.6498942521027147,0.15,12,same field and party
+LP,ALP+GRN+ON,0.5245006216408036,0.15,13,same field and party
 LP,IND+ON,0.6162497105364497,0.1,2,same field and party
 LP,wider,0.32347069158726316,0.12329960536239293,3,same field and party
-NP,ALP+ON,0.7416,0.1,1,"Adopted shrunk Nationals centre (Hunter, WA and Liberal prior)"
+NP,ALP+ON,0.7416,0.15,1,"Adopted shrunk Nationals centre (Hunter, WA and Liberal prior)"
 NP,ALP+GRN+ON,0.5985122344909491,0.15,0,Derived analogue: NP ALP+ON scaled by LP field ratio
 NP,IND+ON,0.6162497105364497,0.15,2,"same field, pooled parties"
 NP,wider,0.20591727987027045,0.1,13,same field and party
-LNP,ALP+ON,0.6664949474716131,0.1,13,"2025 first-preference blend (LP 81.8979%, NP 18.1021%)"
+LNP,ALP+ON,0.6664949474716131,0.15,13,"2025 first-preference blend (LP 81.8979%, NP 18.1021%)"
 LNP,ALP+GRN+ON,0.5378983013594429,0.15,13,"2025 first-preference blend (LP 81.8979%, NP 18.1021%)"
 LNP,IND+ON,0.6162497105364498,0.15,4,"2025 first-preference blend (LP 81.8979%, NP 18.1021%)"
 LNP,wider,0.30219101804189047,0.12329960536239293,16,"2025 first-preference blend (LP 81.8979%, NP 18.1021%)"

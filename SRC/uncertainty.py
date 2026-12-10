@@ -49,6 +49,22 @@ def national_draw(centre, settings, noise):
     return output
 
 
+def class_key(label):
+    """Seats are labelled "Inner metro" and the fitted tables "InnerMetro"; match on this form."""
+    return "".join(str(label).split()).casefold()
+
+
+def seat_widths(classes, statuses, model):
+    """Fitted seat SD by party, class and continuity, with the party-wide SD for cells that were never fitted."""
+    strata = {}
+    for name, cell in model["seat_strata"].items():
+        party, cls, status = name.split("|")
+        strata[party, class_key(cls), status] = cell["sd_pp"]
+    return np.array([
+        [strata.get((p, class_key(cls), status), model["seat_pp"][p]) for p, status in zip(PARTIES, row)]
+        for cls, row in zip(classes, statuses)])
+
+
 def geography_shock(seats, settings, regional, local, rng, model=None):
     """Preserve local support via the caller's balancing while using fitted primary shocks."""
     model = model or profile("GEOGRAPHY_ERROR_MODEL.json")
@@ -73,9 +89,7 @@ def geography_shock(seats, settings, regional, local, rng, model=None):
         retiring = seats["retiring"].tolist() if "retiring" in seats else [""]*len(seats)
         statuses = [tuple("incumbent" if p == holder and str(flag).lower() != "yes" else "change"
                           for p in PARTIES) for holder,flag in zip(holders,retiring)]
-    width = np.array([
-        [model["seat_strata"].get(f"{p}|{cls}|{status}",{}).get("sd_pp",model["seat_pp"][p])
-         for p,status in zip(PARTIES,strata)] for cls,strata in zip(classes,statuses)])
+    width = seat_widths(classes, statuses, model)
     state *= settings.get("EMPIRICAL_CORRELATED_SPREAD_FACTOR",1)
     width = np.sqrt(np.maximum(width**2-group_width**2,.01))
     return (state+local*width*seat_factor*settings.get("EMPIRICAL_SEAT_SPREAD_FACTOR",1))/100
@@ -84,7 +98,8 @@ def independent_wave(base, classes, ranks, shock, class_weights):
     """Tilt established IND seats together while preserving candidate support."""
     ind = PARTIES.index("IND")
     gate = np.clip(base[:,ind]/.15,0,1)
-    load = gate * np.asarray(ranks) * np.asarray([class_weights.get(c,.75) for c in classes])
+    by_class = {class_key(c): weight for c, weight in class_weights.items()}
+    load = gate * np.asarray(ranks) * np.asarray([by_class.get(class_key(c),.75) for c in classes])
     result = np.zeros_like(base)
     result[:,ind] = shock * load / 100
     return result

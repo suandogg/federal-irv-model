@@ -148,10 +148,10 @@ def prospective_coalition_party(records, configured, state):
 
 
 def _normalise(values: dict[str, float], alive: set[str]) -> dict[str, float]:
-    filtered = {entity: max(float(values.get(entity, 0.0) or 0.0), 0.0) for entity in alive}
+    filtered = {entity: max(float(values.get(entity, 0.0) or 0.0), 0.0) for entity in sorted(alive)}
     total = sum(filtered.values())
     if total <= 0:
-        return {entity: 1.0 / len(alive) for entity in alive}
+        return {entity: 1.0 / len(alive) for entity in sorted(alive)}
     return {entity: value / total for entity, value in filtered.items()}
 
 
@@ -319,7 +319,7 @@ def run_candidate_irv_for_seat(
         routes = evidence.get("origin_routes")
         if routes is None:
             routes = load_routes()
-        parcels = {entity: {entity: votes[entity]} for entity in alive}
+        parcels = {entity: {entity: votes[entity]} for entity in sorted(alive)}
         historical = {_historical_entity(record, len(coalition)): record["primary_votes"]
                       for record in roster}
         historical_total = sum(historical.values())
@@ -334,7 +334,17 @@ def run_candidate_irv_for_seat(
     seat_flow_evidence = (matrix_info or {}).get("seat_flow_evidence", {})
 
     while len(alive) > 2:
+        if len(alive) == 3 and params.get("_capture_three"):
+            ordered = sorted(alive, key=lambda e: (-votes[e], e))
+            denom = sum(votes[e] for e in ordered)
+            base_result["three"] = {"candidates": [
+                {"entity": e, "category": _entity_category(e), "name": names.get(e, ""),
+                 "party": affiliations.get(e) or _entity_category(e), "share": votes[e] / denom * 100}
+                for e in ordered
+            ], "round": round_no}
         eliminated = min(alive, key=lambda entity: (votes.get(entity, 0.0), entity))
+        if len(alive) == 3 and params.get("_capture_three"):
+            base_result["three"]["excluded"] = eliminated
         alive_after = alive - {eliminated}
         basis = "category_preference"
         weights = None

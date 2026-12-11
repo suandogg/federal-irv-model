@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from . import portable_math
 
 import pandas as pd
 
@@ -306,20 +307,20 @@ def apply_statewide_primary_adjustment(
     if not legacy and "OTH_primary" in baseline_by_seat and len(seats):
         shares = seats["division_key"].map(baseline_by_seat["OTH_primary"])
         if shares.notna().all():
-            historical_oth = float(calibration_weights(seats) @ shares.to_numpy()) / 100
+            historical_oth = math.fsum(float(w) * float(x) for w, x in zip(calibration_weights(seats), shares.to_numpy())) / 100
 
     def clamp_share(value: float) -> float:
         return min(max(value, 1e-9), 1.0 - 1e-9)
 
     def logit(value: float) -> float:
         value = clamp_share(value)
-        return math.log(value / (1.0 - value))
+        return portable_math.log(value / (1.0 - value))
 
     def inv_logit(value: float) -> float:
         if value >= 0:
-            z = math.exp(-value)
+            z = portable_math.exp(-value)
             return 1.0 / (1.0 + z)
-        z = math.exp(value)
+        z = portable_math.exp(value)
         return z / (1.0 + z)
 
     if partisan_vote_index is not None and not partisan_vote_index.empty:
@@ -413,11 +414,11 @@ def apply_statewide_primary_adjustment(
                 else:
                     raw_values[party] = max(target_shares[party] + strength * pvi_value, 0.0)
 
-            anchored_total = sum(raw_values[p] for p in anchored_parties)
+            anchored_total = sum(raw_values[p] for p in sorted(anchored_parties))
             other_parties = [party for party in PARTIES if party not in anchored_parties]
             other_total = sum(raw_values[party] for party in other_parties)
             if anchored_parties and other_total > 0:
-                for party in anchored_parties:
+                for party in sorted(anchored_parties):
                     adjusted.at[idx, party] = raw_values[party] / max(1.0, anchored_total)
                 for party in other_parties:
                     adjusted.at[idx, party] = (
@@ -445,7 +446,9 @@ def apply_statewide_primary_adjustment(
         target = pd.Series(target_shares).reindex(PARTIES).to_numpy()
         weights = calibration_weights(adjusted)
         for _ in range(iterations):
-            current = weights @ shares
+            current = target.copy()
+            for j, column in enumerate(shares.T):
+                current[j] = math.fsum(float(w) * float(v) for w, v in zip(weights, column))
             if max(abs(current - target)) < 1e-10:
                 break
             scale = target / pd.Series(current).where(current > 0, 1).to_numpy()

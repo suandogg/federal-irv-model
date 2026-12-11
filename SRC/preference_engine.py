@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from . import portable_math
 
 from .constants import PARTIES
 from .evidence import nearest_scenario_distribution, shrink_distribution
@@ -225,7 +226,7 @@ def _calibrate_supported_only(
     for i in supported:
         a = max(target_aec[i] / a_sum, eps)
         q = max(vector[i] / v_sum, eps)
-        cal[i] *= math.exp(math.log(a) - math.log(q))
+        cal[i] *= portable_math.exp(portable_math.log(a) - portable_math.log(q))
 
     sup_sum = sum(cal[i] for i in supported)
     out = cal[:]

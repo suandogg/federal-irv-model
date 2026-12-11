@@ -1,6 +1,7 @@
-"""Opt-in taper for Labor's low-baseline divisions. All shares here are fractions.
+"""Taper for Labor's low-baseline divisions. All shares here are fractions.
 
-Off by default: without a config every caller keeps the additive method exactly.
+On by default since 11 December 2026 (owner approval; load_params() adds the config, see
+DEFAULT_ALP_LOW_BASE_TAPER). Without a config every caller keeps the additive method exactly.
 The swing taper replaces target + a × PVI, which falls to zero in Indi once the
 national ALP target is below about 25.7%. The error taper scales simulated local
 error, which is otherwise the same number of points in a 2% seat as in a 45% seat.
@@ -18,10 +19,10 @@ import numpy as np
 FALLBACK_BASE_SHARE = .3456
 DEFAULT_K = .30
 SESSION_KEY = 'alp_low_base_taper'
-LABEL = 'Labor low-baseline taper (review)'
+LABEL = 'Labor low-baseline taper'
 HELP = ('Tapers Labor swing and simulated local error in divisions where Labor’s '
         'baseline is below 30%. Applies to House, Forecast and Dashboard. '
-        'A review setting, not an approved central method. No floor.')
+        'On by default (approved 11 Dec 2026). No floor.')
 
 
 def load_taper_config(baseline_primary_by_state=None, k=DEFAULT_K):
@@ -56,7 +57,9 @@ def error_scale(shares, config):
 
 
 def with_taper(params, enabled, baseline_primary_by_state=None):
-    """Return params carrying the taper when enabled; never mutates the input."""
+    """Return params with the taper on or off; never mutates the input."""
     if not enabled:
-        return params
+        if "low_base_taper" not in params:
+            return params
+        return {key: value for key, value in params.items() if key != "low_base_taper"}
     return dict(params, low_base_taper=load_taper_config(baseline_primary_by_state))

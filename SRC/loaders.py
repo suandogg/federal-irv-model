@@ -9,7 +9,7 @@ import pandas as pd
 
 from .constants import (
     DEFAULT_GRN_PVI_PERSISTENCE, DEFAULT_ON_SENATE_ADJUST, DEFAULT_RETIREMENT_PENALTY_PP,
-    DEFAULT_SOPHOMORE_BONUS_PP, PARTIES, STATE_ORDER,
+    DEFAULT_SOPHOMORE_BONUS_PP, DEFAULT_ALP_LOW_BASE_TAPER, PARTIES, STATE_ORDER,
 )
 from .roster import load_roster
 from .seat_adjustments import load_seat_adjustments
@@ -543,6 +543,9 @@ def load_params(*, legacy: bool = False) -> dict:
     from .forecast_params import load_forecast_params
 
     forecast_settings, _ = load_forecast_params(RAW_DIR / "FORECAST PARAMS.csv")
+    from .low_base_taper import load_taper_config
+
+    taper = None if legacy or not DEFAULT_ALP_LOW_BASE_TAPER else load_taper_config(load_baseline_primary_by_state())
     return {
         "scalars": scalars,
         "on_geography_b": forecast_settings["ON_GEOGRAPHY_B"],
@@ -555,6 +558,8 @@ def load_params(*, legacy: bool = False) -> dict:
         "seat_adjustments": [] if legacy else load_seat_adjustments(RAW_DIR / "SEAT_ADJUSTMENTS.csv", division_key),
         "retirement_penalty_pp": DEFAULT_RETIREMENT_PENALTY_PP,
         "sophomore_bonus_pp": DEFAULT_SOPHOMORE_BONUS_PP,
+        # Labor low-baseline taper, on by default (11 Dec 2026); the legacy builder has none.
+        **({"low_base_taper": taper} if taper else {}),
         "primary_model": load_primary_model_params(param_df),
         "coalition_on_flows": {} if legacy else load_coalition_on_flows(),
         "POSTERIOR_SCENARIOS": load_posterior_scenarios(),

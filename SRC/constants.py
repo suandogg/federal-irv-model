@@ -28,3 +28,6 @@ DEFAULT_GRN_PVI_PERSISTENCE = 0.90
 # LOWER_SEAT_ADJUSTMENTS defaults; not refitted for federal elections.
 DEFAULT_RETIREMENT_PENALTY_PP = 1.0
 DEFAULT_SOPHOMORE_BONUS_PP = 1.0
+# Labor low-baseline taper on by default (owner approval, 11 December 2026): Victoria 2026 and the
+# federal AEC 2007-2025 backtest support it, SA 2026 does not (two of three).
+DEFAULT_ALP_LOW_BASE_TAPER = True

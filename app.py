@@ -28,7 +28,9 @@ for warning in display_warnings: st.sidebar.warning(warning)
 
 labels = {'House':display['NAV_HOUSE'],'Forecast':display['NAV_FORECAST'],
           'Senate':display['NAV_SENATE'],'Dashboard':display['NAV_DASHBOARD']}
+from SRC.constants import DEFAULT_ALP_LOW_BASE_TAPER
 from SRC.low_base_taper import SESSION_KEY as TAPER_KEY, LABEL as TAPER_LABEL, HELP as TAPER_HELP
+st.session_state.setdefault(TAPER_KEY, DEFAULT_ALP_LOW_BASE_TAPER)
 st.sidebar.checkbox(TAPER_LABEL, key=TAPER_KEY, help=TAPER_HELP)
 from SRC.geography_trials import (GRN_SESSION_KEY, GRN_LABEL, GRN_HELP,
                                   EDU_SESSION_KEY, EDU_LABEL, EDU_HELP, SEN_SESSION_KEY, SEN_LABEL, SEN_HELP)

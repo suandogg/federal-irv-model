@@ -52,7 +52,9 @@ Validation: 94 tests passed; House, Forecast, Senate and Dashboard smoke tests p
 
 ## Labor low-baseline taper (review switch) — 8 November 2026
 
-The sidebar checkbox **Labor low-baseline taper (review)** is off by default. With it off, House, Forecast and Dashboard results and forecast draws are identical to `db7ab5f`. It is a review setting, not an approved central method.
+**Update 11 December 2026: on by default** (owner approval). `load_params()` adds the taper config (`DEFAULT_ALP_LOW_BASE_TAPER` in `SRC/constants.py`), so the app, forecast exports, the website release script and the browser calculator all use it. The sidebar checkbox **Labor low-baseline taper** starts on and can switch it off; the legacy builder has none. Evidence: Victoria 2026 and the federal AEC backtest below support it; SA 2026 does not (two of three). At the 3 Dec targets the central count moves ALP 67→64, ON 42→45, LNP 32→29, IND 5→7, GRN 2→3 (Mackellar and Curtin LNP→IND, Dunkley ALP→ON, Griffith ALP→GRN, Bonner ALP→LNP, Fisher and Forrest LNP→ON): Labor rises in low-Labor seats and, with national totals held, falls slightly elsewhere.
+
+Original note (8 November): the sidebar checkbox was off by default, and with it off results matched `db7ab5f`.
 
 When on, it changes only Labor in divisions whose baseline Labor share, `B = national 2025 ALP + ALP PVI`, is below K = 0.30:
 

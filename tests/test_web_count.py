@@ -34,3 +34,11 @@ print(json.dumps([calculate(x) for x in json.load(sys.stdin)],allow_nan=False,so
         self.assertTrue(results[0] == results[1] == results[2])
         for run in json.loads(results[0]):
             self.assertEqual(len(run['central']),150)
+
+class BrowserGate(unittest.TestCase):
+    def test_order_and_units(self):
+        from tools.federal_parity import compare
+        self.assertLess(compare({'ALP':.5+1e-12},{'ALP':.5}),1e-9)
+        for a,b in [(.5+2e-11,.5), (float('nan'),.5), (['a','b'],['b','a'])]:
+            with self.assertRaises(ValueError):
+                compare(a,b)

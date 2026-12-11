@@ -40,6 +40,7 @@ def calculate(payload):
         rows.append(dict(division=seat['division'], division_key=key, state=seat['state'],
                          held_by=seat['held_by'], winner=r['winner'], runner_up=r['runner_up'],
                          winner_candidate=r['winner_candidate'], runner_up_candidate=r['runner_up_candidate'],
+                         exclusion_order=r['candidate_elimination_order'].split('>'),
                          winner_pct=float(r['winner_pct']), three=r.get('three'),
                          alp_lnp=float(r['ALP_2PP']), alp_on=float(r['ALP_ON_2CP']),
                          **{p: float(r[p+'_primary']) for p in PARTIES}))

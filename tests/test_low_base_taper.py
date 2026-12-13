@@ -57,6 +57,19 @@ class LowBaseTaperTests(unittest.TestCase):
         self.assertAlmostEqual(tapered_primary(-.25667, target, self.config), base+(target-.3456)*base/.30)
         np.testing.assert_allclose(error_scale(np.array([0., .15, .30, .6]), self.config), [0, .5, 1, 1])
 
+    def test_swing_taper_only_in_a_labor_fall(self):
+        # A Labor gain (target above the .3456 baseline) keeps the additive swing in every division.
+        for pvi in (-.25667, -.2, 0, .1):
+            self.assertAlmostEqual(tapered_primary(pvi, .38, self.config), .38+pvi)
+            self.assertAlmostEqual(tapered_primary(pvi, .3456, self.config), .3456+pvi)
+        # A fall still tapers below K, elementwise for arrays too.
+        np.testing.assert_allclose(tapered_primary(np.array([-.2, -.2]), np.array([.30, .38]), self.config),
+                                   [.1456+(.30-.3456)*.1456/.30, .18])
+        gain = dict(NEWSPOLL_LOW, ALP=37, ON=18)
+        off = self.build(gain, self.params, iterations=0)
+        on = self.build(gain, with_taper(self.params, True, self.national), iterations=0)
+        np.testing.assert_allclose(on['ALP'], off['ALP'], atol=1e-12)
+
     def test_with_taper_does_not_mutate(self):
         original = copy.deepcopy(self.params)
         self.assertIs(with_taper(self.params, False), self.params)

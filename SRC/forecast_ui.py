@@ -72,7 +72,7 @@ def render_forecast():
              "opinion that can still change before polling day.",
     )
     if params.get('low_base_taper'):
-        st.caption('Labor low-baseline taper is on. This is a review setting, not an approved central method.')
+        st.caption('Labor low-baseline taper is on (the default since 11 Dec 2026). Its swing taper applies only when Labor’s national vote is falling.')
     geography = st.selectbox(
         'Geographic uncertainty',
         ['Current state and seat shocks', 'Additive concentration trial',

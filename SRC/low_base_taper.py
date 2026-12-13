@@ -12,6 +12,12 @@ a judgement carried over from that review, not fitted. The 8 November federal AE
 2007–2025 comparison found it reduced the low-seat bias of additive swing in the
 2010 and 2013 Labor falls; see analysis/alp_low_base_taper_2026_11_08.
 Divisions whose baseline share is at or above K keep the full additive swing.
+
+Since 13 December 2026 the swing taper applies only when Labor's national target is
+below its baseline (a Labor fall). The AEC backtest supports it in the 2010, 2013,
+2019 and 2022 falls and finds it slightly worse in the 2016 and 2025 gains, so a
+gain keeps the full additive swing. The error taper is unchanged: it limits
+absolute noise in low-Labor divisions whichever way the swing goes.
 """
 import numpy as np
 
@@ -20,9 +26,10 @@ FALLBACK_BASE_SHARE = .3456
 DEFAULT_K = .30
 SESSION_KEY = 'alp_low_base_taper'
 LABEL = 'Labor low-baseline taper'
-HELP = ('Tapers Labor swing and simulated local error in divisions where Labor’s '
-        'baseline is below 30%. Applies to House, Forecast and Dashboard. '
-        'On by default (approved 11 Dec 2026). No floor.')
+HELP = ('Tapers Labor swing (only when Labor’s national vote is falling) and simulated '
+        'local error in divisions where Labor’s baseline is below 30%. Applies to House, '
+        'Forecast and Dashboard. On by default (approved 11 Dec 2026; falls only since '
+        '13 Dec 2026). No floor.')
 
 
 def load_taper_config(baseline_primary_by_state=None, k=DEFAULT_K):
@@ -44,11 +51,15 @@ def validate_config(config):
 def tapered_primary(pvi, target, config, strength=1.0):
     """Provisional share before the zero clip: the swing shrinks as the baseline falls.
 
-    With the taper factor at 1 this equals target + strength × PVI exactly.
+    With the taper factor at 1 this equals target + strength × PVI exactly. When the
+    target is at or above the baseline (a Labor gain) the factor is 1 everywhere.
     """
     base = config['base_share']+strength*pvi
     swing = target-config['base_share']
-    return base+swing*np.minimum(1, np.maximum(base, 0)/config['k'])
+    # Taper the swing only in a Labor fall; a gain keeps the additive swing (13 Dec 2026).
+    factor = np.where(np.asarray(swing) < 0, np.minimum(1, np.maximum(base, 0)/config['k']), 1.0)
+    result = base+swing*factor
+    return float(result) if np.ndim(result) == 0 else result
 
 
 def error_scale(shares, config):

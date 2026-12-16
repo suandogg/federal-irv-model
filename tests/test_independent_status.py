@@ -25,12 +25,31 @@ class IndependentResolutionTests(unittest.TestCase):
                                       ind_candidate_status="Incumbent"), .4).senate_exempt)
         self.assertTrue(resolve(dict(held_by="OTH"), None).senate_exempt)
 
-    def test_combined_votes_and_helper_do_not_identify_a_returning_person(self):
+    def test_explicit_established_takes_precedence_over_combined_votes(self):
         self.assertEqual(resolve({}, .10), ("ESTABLISHED", "primary", False))
         self.assertEqual(resolve({}, .099999), ("", "unknown", False))
         self.assertEqual(resolve({}, 0), ("NONE", "primary", False))
         self.assertEqual(resolve(dict(ind_candidate_status="Established"), .32),
-                         ("ESTABLISHED", "helper", False))
+                         ("ESTABLISHED", "helper", True))
+        for override in ("NONE", "NEW"):
+            row = dict(ind_candidate_status="Established", ind_candidate_status_override=override)
+            self.assertEqual(resolve(row, .32), (override, "roster", False))
+
+    def test_legacy_and_inferred_are_distinct(self):
+        seats = load_seat_metadata(use_roster=False)
+        base = load_baseline_results_by_seat().set_index("division_key")
+        explicit, inferred = set(), set()
+        for _, row in seats.iterrows():
+            result = resolve(row, base.at[row.division_key, "IND_primary"] / 100)
+            if result.status == "ESTABLISHED":
+                if result.source == "helper":
+                    self.assertTrue(result.senate_exempt)
+                    explicit.add(row.division)
+                else:
+                    self.assertFalse(result.senate_exempt)
+                    inferred.add(row.division)
+        self.assertEqual(explicit, {"Bean", "Franklin", "Fremantle", "Groom", "Monash", "Wannon"})
+        self.assertEqual(len(inferred), 21)
 
     def test_adjustment_uses_both_outputs(self):
         meta = load_seat_metadata()

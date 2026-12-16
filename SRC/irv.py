@@ -280,8 +280,8 @@ class IndependentStatus(NamedTuple):
 def resolve_independent_status(row, primary: float | None) -> IndependentStatus:
     """Resolve swing status and evidence for retaining House geography separately.
 
-    primary is a fraction. An explicit roster ESTABLISHED certifies a repeat
-    candidacy. The historical helper and combined IND vote cannot certify one.
+    primary is a fraction. Explicit Established entries, including the legacy
+    helper, keep House geography pending review. Vote-only inferences do not.
     """
     def value(column):
         raw = row.get(column)
@@ -302,7 +302,7 @@ def resolve_independent_status(row, primary: float | None) -> IndependentStatus:
             status, source = "NONE", "primary"
         else:
             source = "unknown"
-    exempt = held == "OTH" or status == "INCUMBENT" or roster == "ESTABLISHED"
+    exempt = held == "OTH" or status == "INCUMBENT" or (status == "ESTABLISHED" and source in {"roster", "helper"})
     return IndependentStatus(status, source, exempt)
 
 

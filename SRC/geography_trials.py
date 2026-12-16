@@ -12,7 +12,7 @@ All three pass Callum's rule that a model change needs support from at least two
   tools/build_on_senate_adjustment.py). Removes House candidate-field effects: short fields inflated ON, strong
   independents suppressed it (Wannon 1.72, Page 1.54, Farrer 1.50; Kingsford Smith 0.57, Sydney 0.58). No fitted
   parameters. Seat ON RMSE improved in Vic 2026 (4.50 -> 2.78) and federal 2022->25 (1.92 -> 1.74); worse in SA 2026.
-  Divisions whose roster marks the independent as Incumbent or Established, and divisions held by a minor-party
+  Independent incumbents, roster-confirmed repeat candidates (OTM-019), and divisions held by a minor-party
   (OTH) member such as Kennedy, keep the House geography, because that candidate's suppression of the One Nation
   vote is expected to recur in 2028.
 - One Nation education term: seats with more degree-holders had lower ON vote than prior ON geography implied.

@@ -57,9 +57,17 @@ class GeographyTrialTests(unittest.TestCase):
         self.assertGreater(trial.at[page, "ON"], base.at[page, "ON"])
 
     def test_senate_trial_keeps_house_geography_where_independent_recontests(self):
-        base, trial = self.run_with(), self.run_with(sen=True)
-        seats = self.args[0]
+        seats = self.args[0].copy()
         recontest = seats["ind_candidate_status"].astype(str).str.upper().isin(["INCUMBENT", "ESTABLISHED"])
+        # Make the original repeat-candidacy premise explicit, including non-holders.
+        seats.loc[recontest, "ind_candidate_status_override"] = (
+            seats.loc[recontest, "ind_candidate_status"].str.upper()
+        )
+        base, trial = (
+            apply_statewide_primary_adjustment(
+                seats, *self.args[1:], params=with_trials(self.params, False, False, sen), **self.kw
+            ) for sen in (False, True)
+        )
         self.assertTrue(recontest.any())
         # Only calibration rescaling moves these seats: their ON relative to target barely changes.
         rel_change = (trial.loc[recontest, "ON"] / base.loc[recontest, "ON"])

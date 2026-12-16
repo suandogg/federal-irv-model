@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from typing import NamedTuple
 
 import pandas as pd
 
@@ -270,6 +271,41 @@ def calibration_weights(seats: pd.DataFrame):
     return (votes / votes.sum()).to_numpy()
 
 
+class IndependentStatus(NamedTuple):
+    status: str
+    source: str
+    senate_exempt: bool
+
+
+def resolve_independent_status(row, primary: float | None) -> IndependentStatus:
+    """Resolve swing status and evidence for retaining House geography separately.
+
+    primary is a fraction. An explicit roster ESTABLISHED certifies a repeat
+    candidacy. The historical helper and combined IND vote cannot certify one.
+    """
+    def value(column):
+        raw = row.get(column)
+        return "" if pd.isna(raw) else str(raw).strip().upper()
+
+    held = value("held_by")
+    roster = value("ind_candidate_status_override")
+    status = roster or value("ind_candidate_status")
+    source = "roster" if roster else "helper"
+    if not roster and held == "IND" and value("retiring") == "YES" and status == "INCUMBENT":
+        status = ""
+    if not status:
+        if held == "IND" and value("retiring") != "YES":
+            status, source = "INCUMBENT", "holder"
+        elif primary is not None and primary >= .10:
+            status, source = "ESTABLISHED", "primary"
+        elif primary is not None and primary <= 0:
+            status, source = "NONE", "primary"
+        else:
+            source = "unknown"
+    exempt = held == "OTH" or status == "INCUMBENT" or roster == "ESTABLISHED"
+    return IndependentStatus(status, source, exempt)
+
+
 def apply_statewide_primary_adjustment(
     seats: pd.DataFrame,
     targets: dict[str, float],
@@ -327,6 +363,12 @@ def apply_statewide_primary_adjustment(
             if div_key not in pvi.index:
                 continue
 
+            ind_primary = None
+            if div_key in baseline_by_seat.index and "IND_primary" in baseline_by_seat:
+                raw_ind = baseline_by_seat.at[div_key, "IND_primary"]
+                if pd.notna(raw_ind):
+                    ind_primary = float(raw_ind) / 100.0
+            independent = resolve_independent_status(row, ind_primary)
             raw_values = {}
             anchored_parties = set()
             for party in PARTIES:
@@ -346,23 +388,8 @@ def apply_statewide_primary_adjustment(
                     pvi_value *= float((params or {}).get("grn_pvi_persistence", 1.0))
                 if has_pvi_anchor:
                     national_baseline = float(baseline_national[party]) / 100.0
-                    seat_baseline = None
-                    if (
-                        not baseline_by_seat.empty
-                        and div_key in baseline_by_seat.index
-                        and baseline_col in baseline_by_seat.columns
-                        and pd.notna(baseline_by_seat.at[div_key, baseline_col])
-                    ):
-                        seat_baseline = float(baseline_by_seat.at[div_key, baseline_col]) / 100.0
                     if party == "IND":
-                        status = str(row.get("ind_candidate_status", "") or "").strip().upper()
-                        if not status:
-                            if str(row.get("held_by", "") or "").strip().upper() == "IND":
-                                status = "INCUMBENT"
-                            elif seat_baseline is not None and seat_baseline >= 0.10:
-                                status = "ESTABLISHED"
-                            elif seat_baseline is not None and seat_baseline <= 0:
-                                status = "NONE"
+                        status = independent.status
                         configured = row.get("ind_swing_responsiveness")
                         if pd.notna(configured):
                             strength = float(configured)
@@ -398,12 +425,7 @@ def apply_statewide_primary_adjustment(
                         b = (params or {}).get("on_geography_b", DEFAULT_ON_GEOGRAPHY_B)
                         national_on = float(baseline_national["ON"]) / 100.0
                         senate = bool((params or {}).get("on_senate_adjust"))
-                        # Keep the House geography where the 2025 independent runs again: the suppression of
-                        # One Nation's House vote by that candidate is expected to recur.
-                        recontest = (str(row.get("ind_candidate_status", "") or "").strip().upper() in {
-                            "INCUMBENT", "ESTABLISHED"}
-                            or str(row.get("held_by", "") or "").strip().upper() == "OTH")
-                        if senate and not recontest:
+                        if senate and not independent.senate_exempt:
                             from .geography_trials import senate_factor_by_key
                             seat_on = seat_on * senate_factor_by_key().get(div_key, 1.0)
                         geography = b * (logit(seat_on / 100.0) - logit(national_on))

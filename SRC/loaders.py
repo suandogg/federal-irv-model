@@ -572,9 +572,9 @@ def load_params(*, legacy: bool = False) -> dict:
         "ideology_endpoint_pairs": {} if legacy else load_ideology_endpoint_pairs(),
         "ideology_subgroup": {} if legacy else load_subgroup_ideology(),
         "greens_on_final": None if legacy else float(_read_csv("GREENS_ON_FINAL.csv").iloc[0].ShareToON),
-        # OTM-018, pending the cross-election study. ALP uses the rounded
-        # Vic/SA midpoint, GRN the only matching whole piles (Vic).
-        "interim_lnp_on_flows": {} if legacy else {"ALP": 0.21, "GRN": 0.117},
+        # OTM-018 as amended by OTM-021. Discretionary Victorian whole-pile
+        # centres pending the cross-election preference study.
+        "interim_lnp_on_flows": {} if legacy else {"ALP": 0.136, "GRN": 0.117},
     }
 
 

@@ -14,7 +14,7 @@ class InterimFinalFlows(TestCase):
         cls.params = load_params()
 
     def test_whole_pile_including_inherited_votes(self):
-        for holder, share in (("ALP", .21), ("GRN", .117)):
+        for holder, share in (("ALP", .136), ("GRN", .117)):
             with self.subTest(holder=holder):
                 seat = pd.Series({"division": "Test", "division_key": "TEST",
                                   "LNP": .39, "ON": .38, holder: .18, "OTH": .05})
@@ -34,6 +34,17 @@ class InterimFinalFlows(TestCase):
                 self.assertEqual({r["origin"] for r in parcels}, {holder, "OTH"})
                 self.assertFalse(any(r["observed_aggregate"] for r in parcels))
                 self.assertAlmostEqual(sum(r["mass"] for r in parcels), last["transfer"])
+
+    def test_amended_centre_is_independent_of_prior_and_input_order(self):
+        for field in (["LNP", "ON"], ["ON", "LNP"]):
+            for holder, share in (("ALP", .136), ("GRN", .117)):
+                with self.subTest(holder=holder, field=field):
+                    weights, diag = get_preference_weights(
+                        holder, field, {}, self.params, continuing_candidates=2)
+                    self.assertEqual(diag["basis"], "interim_lnp_on")
+                    self.assertAlmostEqual(weights["ON"], share)
+                    self.assertAlmostEqual(weights["LNP"], 1 - share)
+                    self.assertAlmostEqual(sum(weights.values()), 1)
 
     def test_scope_and_exact_evidence(self):
         for holder in ("ALP", "GRN"):

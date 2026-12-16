@@ -252,6 +252,7 @@ def _central_preference_weights(
     seat_class: str = "",
     coalition_party: str = "LNP",
     candidate_subgroup: str = "",
+    continuing_candidates: int | None = None,
 ) -> tuple[dict[str, float], dict]:
     elim = str(elim_party or "").strip().upper()
     alive_arr = [p for p in [str(p).strip().upper() for p in alive_parties] if p in PARTIES]
@@ -382,6 +383,18 @@ def _central_preference_weights(
             "coverage": coverage,
             "missing": [PARTIES[i] for i in missing],
             "anchor_weight": 1.0,
+        }
+
+    # OTM-018 applies only to the final pair, after exact local evidence.
+    # A Liberal and a National still standing are two separate candidates.
+    interim = params.get("interim_lnp_on_flows", {}).get(elim)
+    if (interim is not None and alive_key == "LNP+ON"
+            and continuing_candidates in (None, 2)):
+        weights = dict.fromkeys(PARTIES, 0.0)
+        weights.update(ON=interim, LNP=1.0 - interim)
+        return weights, {
+            "basis": "interim_lnp_on", "coverage": coverage,
+            "missing": [PARTIES[i] for i in missing], "anchor_weight": 0.0,
         }
 
     if _evidence_shrinkage_enabled(params):

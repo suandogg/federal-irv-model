@@ -8,6 +8,9 @@ def perturb(weights, origin, basis, seat_class, params, seat_evidence_weight=Non
     full_weight_seat = basis == 'seat_pref_flow_shrunk' and seat_evidence_weight == 1
     if full_weight_seat or basis in {'seat_pref_flow', 'aec_perfect', 'exact_candidate_transfer'}:
         source = 'EXACT'
+    elif basis == 'interim_lnp_on':
+        # Keep the previous shock classes for the two interim centres.
+        source = 'POOLED' if origin == 'ALP' else 'GENERIC'
     elif 'shrunk' in basis or 'posterior' in basis or basis == 'projected_candidate_transfer':
         source = 'POOLED'
     else:

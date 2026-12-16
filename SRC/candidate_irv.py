@@ -403,6 +403,7 @@ def run_candidate_irv_for_seat(
                 seat_class=str(seat_row.get("classification", "") or ""),
                 coalition_party=flow_affiliations.get(eliminated, seat_row.get("coalition_party", "LNP")),
                 candidate_subgroup=subgroups.get(eliminated, ""),
+                continuing_candidates=len(alive_after),
             )
             weights = _split_category_weights(category_weights, category_recipients, votes)
             basis = diagnostic.get("basis", basis)
@@ -428,6 +429,7 @@ def run_candidate_irv_for_seat(
             parcel_transfers, details = move_parcels(
                 parcels, eliminated, tuple(sorted(alive_after)), weights, routes,
                 anchor=anchor and basis == "exact_candidate_transfer", shocks=shocks,
+                constrain_total=basis == "interim_lnp_on",
                 trace=origin_trace, widths=widths,
             )
             weights = {entity: mass / transfer for entity, mass in parcel_transfers.items()}

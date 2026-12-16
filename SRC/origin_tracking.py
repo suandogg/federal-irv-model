@@ -85,7 +85,7 @@ def balance(proposals, row_totals, column_totals):
     return np.outer(rows, cols) / rows.sum()
 
 
-def move_parcels(parcels, holder, recipients, holder_weights, models, *, anchor=False,
+def move_parcels(parcels, holder, recipients, holder_weights, models, *, anchor=False, constrain_total=False,
                  shocks=None, trace=False, widths=None):
     origins, masses = zip(*parcels.pop(holder).items())
     categories = tuple(map(category, recipients))
@@ -95,11 +95,13 @@ def move_parcels(parcels, holder, recipients, holder_weights, models, *, anchor=
         distribution(base, categories, category(holder), category(origin), field, models, origin == holder, shocks, widths)
         for origin in origins
     ]
-    amounts = [([mass * p for p in weights] if not anchor else weights)
-               for mass, (weights, _, _) in zip(masses, proposed)]
-    if anchor:
+    # A forecast whole-pile target also constrains parcel totals, but only
+    # historical anchors should be labelled as observed in the trace.
+    if anchor or constrain_total:
         total = sum(masses)
-        amounts = balance(amounts, masses, [p * total for p in base])
+        amounts = balance([weights for weights, _, _ in proposed], masses, [p * total for p in base])
+    else:
+        amounts = [[mass * p for p in weights] for mass, (weights, _, _) in zip(masses, proposed)]
     details = []
     transferred = defaultdict(float)
     for origin, allocation, (_, status, observations) in zip(origins, amounts, proposed):

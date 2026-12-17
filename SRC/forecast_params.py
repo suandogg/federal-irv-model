@@ -7,6 +7,9 @@ from SRC.constants import DEFAULT_ON_GEOGRAPHY_B, PARTIES
 
 # Section, parameter, default, units, explanation, lower bound, upper bound.
 SPECS = [
+    ('Primary model','MRP_WEIGHT',0.,'fraction','Interim three-party geography weight. Zero disables MRP.',0,1),
+    ('Primary model','MRP_SOURCE_FILE','MRP_SEAT_PRIMARIES.csv','CSV','Validated release in data/raw.',None,None),
+    ('Primary model','MRP_PARTIES','ALP,LNP,GRN','list','Parties to rebalance within their combined primary.',None,None),
     ('Primary model','ORIGIN_TRACKING',1,'0 or 1','Use experimental first-preference parcel tracking.',0,1),
     ('National votes','UNCERTAINTY_MODEL',1,'0 or 1','Use fitted federal uncertainty; 0 reproduces the old spread method.',0,1),
     ('National votes','POLL_HORIZON_MONTHS',0,'months','Months from polling date to election day.',0,36),
@@ -56,6 +59,15 @@ def validate(values):
     result = defaults()
     result.update(values)
     for _, key, _, _, _, low, high in SPECS:
+        if key == "MRP_SOURCE_FILE":
+            name = result[key]
+            if not isinstance(name, str) or Path(name).name != name or not name.endswith(".csv"):
+                raise ValueError("MRP_SOURCE_FILE must be a CSV filename in data/raw")
+            continue
+        if key == "MRP_PARTIES":
+            from .mrp import selected
+            result[key] = ",".join(selected(str(result[key])))
+            continue
         try:
             value = float(result[key])
         except (TypeError, ValueError) as exc:
@@ -85,7 +97,7 @@ def load_forecast_params(path=None):
     if raw.Parameter.duplicated().any():
         raise ValueError('Duplicate FORECAST PARAMS parameter')
     missing = set(defaults())-set(raw.Parameter)
-    required_missing = missing - {'ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD', 'ON_GEOGRAPHY_SD', 'GREENS_ON_FINAL_SD', 'COALITION_JUNIOR_SD','NATIONAL_TAIL_DF','IND_WAVE_SD_PP','EMPIRICAL_SEAT_SPREAD_FACTOR','EMPIRICAL_CORRELATED_SPREAD_FACTOR','RETIREMENT_EFFECT_SD_PP','SOPHOMORE_EFFECT_SD_PP'}
+    required_missing = missing - {'MRP_WEIGHT','MRP_SOURCE_FILE','MRP_PARTIES','ON_GEOGRAPHY_B', 'ORIGIN_TRACKING', 'UNCERTAINTY_MODEL', 'POLL_HORIZON_MONTHS', 'PARCEL_LATENT_LOG_SD', 'PARCEL_ENDPOINT_LOG_SD', 'ON_GEOGRAPHY_SD', 'GREENS_ON_FINAL_SD', 'COALITION_JUNIOR_SD','NATIONAL_TAIL_DF','IND_WAVE_SD_PP','EMPIRICAL_SEAT_SPREAD_FACTOR','EMPIRICAL_CORRELATED_SPREAD_FACTOR','RETIREMENT_EFFECT_SD_PP','SOPHOMORE_EFFECT_SD_PP'}
     if required_missing:
         raise ValueError('Missing FORECAST PARAMS: '+', '.join(sorted(required_missing)))
     source = 'Loaded FORECAST PARAMS (provisional uncertainty settings)'

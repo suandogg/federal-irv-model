@@ -228,6 +228,49 @@ def _last_of(entity, alive, keep) -> bool:
     return party in keep and not any(_entity_category(other) == party for other in alive if other != entity)
 
 
+def _selected(seat_row, params, key, coalition):
+    status = seat_row.get("second_coalition_status")
+    selected = params.get("_second_coalition_draw", {}).get(
+        key, status in {"confirmed", "likely"} or (pd.isna(status) and len(coalition) > 1)
+    )
+    return selected
+
+
+def _leakage(seat_row, coalition, selected):
+    leakage = 0.0
+    if len(coalition) == 2 and not selected:
+        senior, junior = coalition
+        flow = junior.get("tpp_to_alp", float("nan"))
+        non_coalition = [party for party in PARTIES if party != "LNP"]
+        remainder = sum(float(seat_row.get(party, 0)) for party in non_coalition)
+        if pd.notna(flow) and remainder > 0:
+            seat_row = seat_row.copy()
+            leakage = seat_row["LNP"] * junior["primary_votes"] / (senior["primary_votes"] + junior["primary_votes"]) * flow
+            seat_row["LNP"] -= leakage
+            for party in non_coalition:
+                seat_row[party] *= 1 + leakage / remainder
+    return seat_row, leakage
+
+
+def prepare_roster_primaries(seats, params, evidence, weights):
+    """Apply existing missing-junior effects once, ahead of final calibration."""
+    from .mrp import rake
+    out = seats.copy()
+    out["_applied_leakage"] = 0.
+    roster = evidence["roster"]
+    for idx, key in seats.division_key.items():
+        records = [r for r in roster.get(key, []) if r["category"] == "LNP"]
+        if len(records) != 2:
+            continue
+        records.sort(key=lambda r: (-r["primary_votes"], r["candidate_id"]))
+        seat = seats.loc[idx]
+        row, leakage = _leakage(seat, records, _selected(seat, params, key, records))
+        out.loc[idx, PARTIES] = row[PARTIES].to_numpy(float)
+        out.at[idx, "_applied_leakage"] = leakage
+    out[PARTIES] = rake(seats[PARTIES].to_numpy(), out[PARTIES].to_numpy(), weights)
+    return out
+
+
 def run_candidate_irv_for_seat(
     seat_row: pd.Series,
     matrix_info: dict | None,
@@ -241,22 +284,11 @@ def run_candidate_irv_for_seat(
     for record in roster:
         by_category[record["category"]].append(record)
     coalition = sorted(by_category["LNP"], key=lambda rec: (-rec["primary_votes"], rec["candidate_id"]))
-    status = seat_row.get("second_coalition_status")
-    selected = params.get("_second_coalition_draw", {}).get(
-        key, status in {"confirmed", "likely"} or (pd.isna(status) and len(coalition) > 1)
-    )
-    leakage = 0.0
-    if len(coalition) == 2 and not selected:
-        senior, junior = coalition
-        flow = junior.get("tpp_to_alp", float("nan"))
-        non_coalition = [party for party in PARTIES if party != "LNP"]
-        remainder = sum(float(seat_row.get(party, 0)) for party in non_coalition)
-        if pd.notna(flow) and remainder > 0:
-            seat_row = seat_row.copy()
-            leakage = seat_row["LNP"] * junior["primary_votes"] / (senior["primary_votes"] + junior["primary_votes"]) * flow
-            seat_row["LNP"] -= leakage
-            for party in non_coalition:
-                seat_row[party] *= 1 + leakage / remainder
+    selected = _selected(seat_row, params, key, coalition)
+    if "_applied_leakage" in seat_row:
+        leakage = seat_row["_applied_leakage"]
+    else:
+        seat_row, leakage = _leakage(seat_row, coalition, selected)
     if coalition and coalition[0].get("flow_party", coalition[0]["party"]) in {"LP", "NP"}:
         seat_row = seat_row.copy()
         seat_row["coalition_party"] = coalition[0].get("flow_party", coalition[0]["party"])

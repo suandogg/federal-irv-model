@@ -496,4 +496,11 @@ def apply_statewide_primary_adjustment(
             shares /= pd.Series(totals).where(totals > 0, 1).to_numpy()[:, None]
         adjusted[PARTIES] = shares
 
+    if (params or {}).get("mrp_settings"):
+        from .mrp import prepare, apply_pattern
+        config, _ = prepare(params["mrp_settings"], adjusted)
+        from .candidate_irv import prepare_roster_primaries, load_candidate_irv_evidence
+        weights = calibration_weights(adjusted)
+        observed = prepare_roster_primaries(adjusted, params, load_candidate_irv_evidence(), weights)
+        adjusted = apply_pattern(adjusted, config, weights, shocked=observed)
     return adjusted

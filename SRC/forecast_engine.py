@@ -191,8 +191,16 @@ def sample_preferences(settings, rng, classes, sparse_pool_width=None):
 
 def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primary,
                  evidence, targets, settings, calibration=True, progress=None, sync_status=None,
-                 *, concentration_trial=False, structured_width=None, workers=1, sparse_pool_width=None, observe_count=None):
+                 *, concentration_trial=False, structured_width=None, workers=1, sparse_pool_width=None, observe_count=None, restore_turnout=False):
     settings = validate(settings)
+    from .mrp import prepare, rake, apply_pattern
+    from .irv import calibration_weights
+    config, release = prepare(settings, seats) if settings["MRP_WEIGHT"] else (None, None)
+    weighted = bool(config) or restore_turnout
+    weights = calibration_weights(seats)
+    # The draw settings override any deterministic calculator setting.
+    params = dict(params)
+    params.pop("mrp_settings", None)
     if isinstance(workers,bool) or not isinstance(workers,int) or workers<1:
         raise ValueError("workers must be a positive integer")
     for name, width in [('Concentration', structured_width), ('Sparse pool', sparse_pool_width)]:
@@ -259,12 +267,22 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
             draw_params["_forecast_shocks"] = sample_preferences(settings,rng,seat_classes,sparse_pool_width)
             adjusted = apply_statewide_primary_adjustment(seats,national,pvi,params=draw_params,
                         baseline_results_by_seat=baseline_results,baseline_primary_by_state=baseline_primary)
+            centre = adjusted
             adjusted = perturb_local_primaries(
                 adjusted, settings, rng, concentration_rng=concentration_rng,
                 structured_rng=structured_rng, concentration_width=structured_width or 0,
                 low_base_taper=low_base_taper, geography_rng=geography_rng,
                 ind_wave=wave_rng.normal()*settings["IND_WAVE_SD_PP"] if settings["UNCERTAINTY_MODEL"] else 0,
             )
+            if weighted:
+                adjusted[PARTIES] = rake(centre[PARTIES].to_numpy(), adjusted[PARTIES].to_numpy(), weights)
+                from .candidate_irv import prepare_roster_primaries
+                adjusted = prepare_roster_primaries(adjusted, draw_params, evidence, weights)
+                if config:
+                    adjusted = apply_pattern(centre, config, weights, shocked=adjusted)
+                target = np.array([national[p] for p in PARTIES])/100
+                if np.max(abs(weights @ adjusted[PARTIES].to_numpy() - target)) > 1e-7:
+                    raise ValueError("MRP national target mismatch")
             values = adjusted[PARTIES].to_numpy()
             if not np.isfinite(values).all() or (values<0).any() or not np.allclose(values.sum(axis=1),1):
                 raise ValueError('Invalid simulated primaries')
@@ -329,7 +347,8 @@ def run_forecast(seats, matrices, params, pvi, baseline_results, baseline_primar
         finalist_pairs=pd.DataFrame(finalist_records),
         primaries=pd.DataFrame(primaries,columns=PARTIES),winners=pd.DataFrame(winners,columns=keys),
         manifest={'timestamp_utc':datetime.now(timezone.utc).isoformat(),'source_hash':engine_source_hash(),
-                  'fingerprint':fingerprint(seats,matrices,params,pvi,baseline_results,baseline_primary,evidence,targets,settings,calibration,concentration_trial,structured_width,sparse_pool_width),
+                  'mrp_release':release,'restore_turnout':weighted,
+                  'fingerprint':fingerprint(release,weighted,seats,matrices,params,pvi,baseline_results,baseline_primary,evidence,targets,settings,calibration,concentration_trial,structured_width,sparse_pool_width),
                   'targets':targets,'settings':settings,'model_params':params,'house_size':len(keys),
                   'majority':len(keys)//2+1,'calibration':calibration,'sync_status':sync_status,
                   'geography_mode': ('bounded concentration and state/class blend' if structured_rng is not None

@@ -548,6 +548,8 @@ def load_params(*, legacy: bool = False) -> dict:
     taper = None if legacy or not DEFAULT_ALP_LOW_BASE_TAPER else load_taper_config(load_baseline_primary_by_state())
     return {
         "scalars": scalars,
+        **({"mrp_settings": {k:v for k,v in forecast_settings.items() if k.startswith("MRP_")}}
+           if not legacy and forecast_settings["MRP_WEIGHT"] else {}),
         "on_geography_b": forecast_settings["ON_GEOGRAPHY_B"],
         "origin_tracking": forecast_settings["ORIGIN_TRACKING"],
         **({"legacy_primary_builder": True} if legacy else {}),

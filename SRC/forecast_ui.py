@@ -50,9 +50,12 @@ def render_forecast():
     st.warning('Conditional federal House scenario probabilities. See the calibration report for historical coverage and model limits.')
     st.caption(status['message'] if status.get('ok') and status.get('synced') else 'Using committed CSV inputs: '+status['message'])
     if status.get('errors') or status.get('skipped'): st.warning('Some live tabs unavailable; see input status below. Available local inputs retained.')
+    from .poll_defaults import default_primaries, months_to_election
+    opening, as_of = default_primaries(DEFAULT_TARGETS)
+    st.caption(f'Opening primaries: POLL AGGREGATE as of {as_of}.' if as_of else 'Opening primaries: 2025 results (POLL AGGREGATE unavailable).')
     targets={}
     for col,party in zip(st.columns(len(PARTIES)),PARTIES):
-        targets[party]=col.number_input(party,0.,100.,DEFAULT_TARGETS[party],.1,key='primary_'+party)
+        targets[party]=col.number_input(party,0.,100.,float(st.session_state.get('primary_'+party,opening[party])),.1,key='primary_'+party)
     if sum(targets.values())<=0: st.error('Enter a positive primary total.'); return
     st.caption(f'Primary total {sum(targets.values()):.2f}% (normalised to 100). {len(seats)} seats; majority {len(seats)//2+1}. LNP includes Liberals and Nationals.')
     calibration=st.checkbox('Apply supported-AEC calibration',True,key='forecast_calibration')
@@ -71,9 +74,9 @@ def render_forecast():
              "Roughly 2 minutes per 200 draws on the hosted app; published probabilities use 10,000 offline.",
     ))
     settings["POLL_HORIZON_MONTHS"] = horizon_col.number_input(
-        "Months from polling to election",0.0,36.0,float(settings["POLL_HORIZON_MONTHS"]),1.0,
-        help="0 = polling taken on election day. Larger values widen national uncertainty for "
-             "opinion that can still change before polling day.",
+        "Months from polling to election",0.0,36.0,months_to_election(),1.0,
+        help="Defaults to the months remaining until mid-May 2028. 0 = polling taken on election day. "
+             "Larger values widen national uncertainty for opinion that can still change before polling day.",
     )
     if params.get('low_base_taper'):
         st.caption('Labor low-baseline taper is on (the default since 11 Dec 2026). Its swing taper applies only when Labor’s national vote is falling.')

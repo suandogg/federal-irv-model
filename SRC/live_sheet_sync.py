@@ -35,6 +35,7 @@ PRODUCTION_SYNC_CSV_FILES = frozenset(
         "SEAT_SHRINKAGE_OVERRIDES.csv",
         "CATEGORY_FLOW_OVERRIDES.csv",
         "SEAT_ADJUSTMENTS.csv",
+        "POLL_AGGREGATE.csv",  # opening primaries only (17 Dec 2026)
     }
 )
 # Generated model inputs: repository only, never synced by default.
@@ -56,9 +57,9 @@ REPO_ONLY_CSV_FILES = frozenset(
         },
     }
 )
-# Synced files whose values change model results (display settings excluded).
+# Synced files whose values change model results (display settings and opening poll defaults excluded).
 # A difference from the committed release is reported to the app.
-MODEL_AFFECTING_SYNC_FILES = PRODUCTION_SYNC_CSV_FILES - {"DISPLAY PARAMS.csv"}
+MODEL_AFFECTING_SYNC_FILES = PRODUCTION_SYNC_CSV_FILES - {"DISPLAY PARAMS.csv", "POLL_AGGREGATE.csv"}
 
 
 def _read_rows(path: Path) -> list[list[str]] | None:

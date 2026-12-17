@@ -293,7 +293,8 @@ elif sync_status.get("message"):
 if sync_status.get("errors"):
     st.sidebar.warning("Some Google Sheet tabs could not be synced; using available CSV inputs.")
 raw_primary = aggregate_primary(seats)
-default_primary = DEFAULT_SCENARIO_PRIMARY
+from SRC.poll_defaults import default_primaries as _poll_defaults
+default_primary, _poll_as_of = _poll_defaults(DEFAULT_SCENARIO_PRIMARY)
 
 st.subheader("Scenario Inputs")
 
@@ -310,7 +311,7 @@ for col, party in zip(cols, PARTIES):
             party,
             min_value=0.0,
             max_value=100.0,
-            value=round(default_primary[party], 2),
+            value=float(st.session_state.get(f"primary_{party}", round(default_primary[party], 2))),
             step=1.0,
             format="%.2f",
             key=f"primary_{party}",

@@ -62,13 +62,15 @@ def run_dashboard(target_items, low_base_taper=DEFAULT_ALP_LOW_BASE_TAPER, grn_t
 
 st.title(DISPLAY["DASHBOARD_TITLE"])
 st.subheader("Scenario Inputs")
+from SRC.poll_defaults import default_primaries as _poll_defaults
+_opening, _ = _poll_defaults(DEFAULT_HOUSE_PRIMARY)
 cols = st.columns(len(PARTIES))
 targets = {}
 for col, party in zip(cols, PARTIES):
     with col:
         targets[party] = st.number_input(
             party, min_value=0.0, max_value=100.0,
-            value=float(st.session_state.get(f"primary_{party}", DEFAULT_HOUSE_PRIMARY[party])),
+            value=float(st.session_state.get(f"primary_{party}", _opening[party])),
             step=1.0, format="%.2f", key=f"primary_{party}",
         )
 

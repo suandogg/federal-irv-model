@@ -39,6 +39,19 @@ st.session_state.setdefault(SEN_SESSION_KEY, True)
 st.sidebar.checkbox(GRN_LABEL, key=GRN_SESSION_KEY, help=GRN_HELP)
 st.sidebar.checkbox(EDU_LABEL, key=EDU_SESSION_KEY, help=EDU_HELP)
 st.sidebar.checkbox(SEN_LABEL, key=SEN_SESSION_KEY, help=SEN_HELP)
+from SRC.forecast_params import load_forecast_params
+from SRC.mrp_toggle import (SESSION_KEY as MRP_KEY, WEIGHT_KEY as MRP_WEIGHT_KEY, LABEL as MRP_LABEL,
+                            HELP as MRP_HELP, sheet_defaults as mrp_sheet_defaults)
+try:
+    _mrp_on, _mrp_weight = mrp_sheet_defaults(load_forecast_params()[0])
+except ValueError:
+    _mrp_on, _mrp_weight = False, 0.25
+st.session_state.setdefault(MRP_KEY, _mrp_on)
+st.session_state.setdefault(MRP_WEIGHT_KEY, _mrp_weight)
+st.sidebar.checkbox(MRP_LABEL, key=MRP_KEY, help=MRP_HELP)
+if st.session_state[MRP_KEY]:
+    st.sidebar.number_input('MRP weight', 0.05, 1.0, step=0.05, key=MRP_WEIGHT_KEY,
+                            help='Share of the MRP seat pattern blended in. OTM-027 interim: 0.25.')
 
 view = st.segmented_control('Model view',options=list(labels),format_func=labels.get,
                             default='House',key='model_view') or 'House'

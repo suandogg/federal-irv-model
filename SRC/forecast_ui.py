@@ -59,6 +59,10 @@ def render_forecast():
     try: settings,source=load_forecast_params()
     except ValueError as exc: st.error(str(exc)); return
     st.caption(source)
+    from .mrp_toggle import session_weight, with_mrp_settings
+    settings = with_mrp_settings(settings, session_weight(st.session_state, settings))
+    if not settings["MRP_WEIGHT"]:
+        st.caption("MRP geography blend is off.")
     draws_col, horizon_col = st.columns(2)
     settings["SIMULATIONS"] = int(draws_col.number_input(
         "Number of draws", min_value=50, max_value=5000, step=50,

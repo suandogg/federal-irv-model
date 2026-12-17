@@ -282,6 +282,10 @@ params = with_taper(params, bool(st.session_state.get(TAPER_KEY, DEFAULT_ALP_LOW
 if "low_base_taper" not in params:
     st.caption("Labor low-baseline taper is off. The release default is on.")
 params = with_trials(params, bool(st.session_state.get(GRN_SESSION_KEY, True)), bool(st.session_state.get(EDU_SESSION_KEY)), bool(st.session_state.get(SEN_SESSION_KEY, True)))
+from SRC.forecast_params import load_forecast_params as _load_fp
+from SRC.mrp_toggle import session_weight as _mrp_weight, with_mrp_params as _with_mrp
+_fp = _load_fp()[0]
+params = _with_mrp(params, _mrp_weight(st.session_state, _fp), _fp)
 if sync_status.get("synced", 0) > 0:
     st.sidebar.caption(sync_status.get("message", "Google Sheet inputs synced"))
 elif sync_status.get("message"):

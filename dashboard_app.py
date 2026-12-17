@@ -34,7 +34,7 @@ def party_style(value):
 
 
 @st.cache_data(show_spinner="Running House and Senate models...")
-def run_dashboard(target_items, low_base_taper=DEFAULT_ALP_LOW_BASE_TAPER, grn_trial=True, edu_trial=False, sen_trial=True):
+def run_dashboard(target_items, low_base_taper=DEFAULT_ALP_LOW_BASE_TAPER, grn_trial=True, edu_trial=False, sen_trial=True, mrp_weight=None):
     targets = dict(target_items)
     seats = load_seat_metadata()
     matrices = load_preference_matrices()
@@ -44,6 +44,10 @@ def run_dashboard(target_items, low_base_taper=DEFAULT_ALP_LOW_BASE_TAPER, grn_t
     pvi = load_partisan_vote_index(params)
     params = with_taper(params, low_base_taper, baseline_primary)
     params = with_trials(params, grn_trial, edu_trial, sen_trial)
+    if mrp_weight is not None:
+        from SRC.forecast_params import load_forecast_params
+        from SRC.mrp_toggle import with_mrp_params
+        params = with_mrp_params(params, mrp_weight, load_forecast_params()[0])
     adjusted = apply_statewide_primary_adjustment(
         seats, targets, pvi, params=params,
         baseline_results_by_seat=baseline_results,
@@ -68,9 +72,16 @@ for col, party in zip(cols, PARTIES):
             step=1.0, format="%.2f", key=f"primary_{party}",
         )
 
+def _session_mrp_weight():
+    from SRC.forecast_params import load_forecast_params
+    from SRC.mrp_toggle import session_weight
+    return session_weight(st.session_state, load_forecast_params()[0])
+
+
 taper_on = bool(st.session_state.get(TAPER_KEY, DEFAULT_ALP_LOW_BASE_TAPER))
 house_seats, senate = run_dashboard(tuple(sorted(targets.items())), taper_on,
-                                    bool(st.session_state.get(GRN_SESSION_KEY, True)), bool(st.session_state.get(EDU_SESSION_KEY)), bool(st.session_state.get(SEN_SESSION_KEY, True)))
+                                    bool(st.session_state.get(GRN_SESSION_KEY, True)), bool(st.session_state.get(EDU_SESSION_KEY)), bool(st.session_state.get(SEN_SESSION_KEY, True)),
+                                    _session_mrp_weight())
 if not taper_on:
     st.caption("Labor low-baseline taper is off for the House. The release default is on.")
 left, right = st.columns(2) if DISPLAY['DASHBOARD_CHAMBERS_SIDE_BY_SIDE'] else (st.container(),st.container())

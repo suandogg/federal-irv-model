@@ -7,7 +7,7 @@ from statistics import median
 import pandas as pd
 
 from .constants import PARTIES
-from .irv import FORCED_SETS, forced_columns, name_forced, run_irv_for_seat
+from .irv import FORCED_4CP, forced_columns, name_forced, reported_sets, run_irv_for_seat
 from .origin_tracking import load_routes, move_parcels
 from .preference_engine import get_preference_weights
 from .reliability import assess_reliability
@@ -470,20 +470,41 @@ def run_candidate_irv_for_seat(
     def snapshot():
         return dict(votes), set(alive), {entity: dict(pile) for entity, pile in parcels.items()}
 
+    record_stages = params.get("_record_stages", False)
+    stages = {}
+
+    def recorded_field():
+        ordered = sorted(alive, key=lambda entity: (-votes[entity], entity))
+        total = sum(votes[entity] for entity in ordered)
+        return tuple(
+            (flow_affiliations[entity]
+             if _entity_category(entity) == "LNP" and flow_affiliations.get(entity) in ("LP", "NP")
+             else _entity_category(entity), votes[entity] / total)
+            for entity in ordered
+        )
+
+    if record_stages:
+        for n in (2, 3, 4):
+            if len(alive) <= n:
+                stages[n] = recorded_field()
+
+    sets = reported_sets(params)
     # Each reported pairing follows the real count until that count would exclude one of its parties.
     forced_starts = {}
-    for keep in FORCED_SETS:
+    for keep in sets:
         absent = [party for party in keep if not any(_entity_category(entity) == party for entity in alive)]
-        if absent:
+        if absent and keep != FORCED_4CP:
             start_votes, start_alive, start_parcels = snapshot()
             start_votes.update(dict.fromkeys(absent, 0.0))
             start_parcels.update({party: {} for party in absent})
             forced_starts[keep] = start_votes, start_alive | set(absent), start_parcels
 
     while len(alive) > 2:
+        if record_stages and len(alive) in (3, 4) and len(alive) not in stages:
+            stages[len(alive)] = recorded_field()
         eliminated = min(alive, key=lambda entity: (votes.get(entity, 0.0), entity))
         alive_after = alive - {eliminated}
-        for keep in FORCED_SETS:
+        for keep in sets:
             if keep not in forced_starts and _last_of(eliminated, alive, keep):
                 forced_starts[keep] = snapshot()
         weights, basis, diagnostic, transfer, details = exclude(
@@ -521,6 +542,8 @@ def run_candidate_irv_for_seat(
         alive = alive_after
         round_no += 1
 
+    if record_stages and 2 not in stages:
+        stages[2] = recorded_field()
     final = sorted(alive, key=lambda entity: (-votes[entity], entity))
     final_total = sum(votes[entity] for entity in final)
     winner_entity = final[0]
@@ -541,9 +564,10 @@ def run_candidate_irv_for_seat(
             **{f"{party}_final": sum(votes[entity] for entity in final if _entity_category(entity) == party)
                / final_total for party in PARTIES},
             **name_forced(*(_forced_share(keep, forced_starts.get(keep) or snapshot(), exclude)
-                            for keep in FORCED_SETS)),
+                            for keep in sets)),
         }
     )
+    base_result.update({f"recorded_stage{n}": field for n, field in stages.items()})
     return base_result, trace
 
 

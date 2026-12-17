@@ -69,7 +69,7 @@ def inputs_at(d, snapshot):
             'mrp_weight': weight, 'mrp_source_file': release}
 
 
-def chunk(snapshot, outdir, d, k, draws=1000, workers=4):
+def chunk(snapshot, outdir, d, k, draws=1000, workers=4, capture=True):
     import hashlib
     import os
     import numpy as np
@@ -90,20 +90,35 @@ def chunk(snapshot, outdir, d, k, draws=1000, workers=4):
         meta['mrp_sha256'] = hashlib.sha256((RAW_DIR / meta['mrp_source_file']).read_bytes()).hexdigest()
     seats, matrices, params = load_seat_metadata(), load_preference_matrices(), load_params()
     pvi, baseline, national = load_partisan_vote_index(params), load_baseline_results_by_seat(), load_baseline_primary_by_state()
+    from SRC.irv import calibration_weights
+    from federal_stage_output import Recorder
+    recorder = Recorder(draws, len(seats), calibration_weights(seats), capture=capture)
+    if capture:
+        params['_record_stages'] = True
     start = time.perf_counter()
     r = run_forecast(seats, matrices, params, pvi, baseline, national, irv.load_candidate_irv_evidence(),
-                     meta['targets'], settings, workers=workers)
+                     meta['targets'], settings, workers=workers, observe_count=recorder.observe)
     out = Path(outdir) / d.isoformat()
     out.mkdir(parents=True, exist_ok=True)
     w = r['winners']
-    np.savez_compressed(out / f'chunk{k}.npz', winners=w.to_numpy().astype('U3'), divisions=np.array(w.columns),
+    import subprocess
+    payload = recorder.fields()
+    temporary = out / f'chunk{k}.tmp.npz'
+    np.savez_compressed(temporary, winners=w.to_numpy().astype('U3'), divisions=np.array(w.columns),
                         counts=r['counts'].to_numpy(), parties=np.array(r['counts'].columns),
-                        primaries=r['primaries'].to_numpy())
+                        primaries=r['primaries'].to_numpy(), **payload)
+    temporary.replace(out / f'chunk{k}.npz')
+    elapsed = time.perf_counter() - start
+    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     meta.update(chunk_draws=draws, seed_base=SEED_BASE, params_source=source,
+                engine_commit=commit, capture=capture,
+                national_forced_weighting='2025 formal votes',
+                stage_codes=list(recorder.codes),
                 snapshot_sha256=hashlib.sha256(Path(snapshot).read_bytes()).hexdigest(),
                 fingerprint=r['manifest'].get('fingerprint'))
     (out / 'meta.json').write_text(json.dumps(meta, indent=1, default=str))
-    print(d, 'chunk', k, draws, 'draws', round(time.perf_counter() - start, 1), 's', flush=True)
+    (out / f'chunk{k}.json').write_text(json.dumps(dict(meta, seed=SEED_BASE + k, elapsed_seconds=elapsed), indent=1))
+    print(d, 'chunk', k, draws, 'draws', round(elapsed, 1), 's', flush=True)
 
 
 if __name__ == '__main__':
@@ -116,4 +131,5 @@ if __name__ == '__main__':
                   ' '.join(f'{p} {v:5.2f}' for p, v in m['targets'].items()))
     elif cmd == 'chunk':
         chunk(sys.argv[2], sys.argv[3], date.fromisoformat(sys.argv[4]), int(sys.argv[5]),
-              int(sys.argv[6]) if len(sys.argv) > 6 else 1000)
+              int(sys.argv[6]) if len(sys.argv) > 6 else 1000,
+              capture='--without-stages' not in sys.argv[7:])

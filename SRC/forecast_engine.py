@@ -33,7 +33,10 @@ def uncertainty_profile(settings, multiplier):
 
 def count(seats, matrices, params, evidence, calibration=True):
     if params.get('origin_tracking') or float(params.get('scalars',{}).get('USE_CANDIDATE_LEVEL_IND_IRV',1)) >= .5:
-        return run_candidate_irv_all(seats,matrices,params,evidence,calibration)[0]
+        result = run_candidate_irv_all(seats,matrices,params,evidence,calibration)[0]
+        if params.get('_record_stages'):
+            result[[f'input_{party}' for party in PARTIES]] = seats[PARTIES].to_numpy()
+        return result
     return run_irv_all(seats,matrices,params,calibration)[0]
 
 

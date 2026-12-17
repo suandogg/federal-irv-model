@@ -11,19 +11,24 @@ from .preference_engine import get_preference_weights
 from .reliability import assess_reliability
 
 
-# Reported two- and three-party figures, in the order name_forced() expects.
-FORCED_SETS = (("ALP", "LNP"), ("ALP", "ON"), ("ALP", "LNP", "ON"))
+# Reported figures, in the order name_forced() expects.
+FORCED_4CP = ("ALP", "LNP", "ON", "GRN")
+FORCED_SETS = (("ALP", "LNP"), ("ALP", "ON"), ("ALP", "LNP", "ON"), FORCED_4CP)
+
+
+def reported_sets(params):
+    return FORCED_SETS if params.get("_record_stages") else FORCED_SETS[:-1]
 
 
 def forced_columns(seat_row, matrix_info, params, apply_calibration=True) -> dict[str, float]:
     """Reported two- and three-party figures from the category count."""
-    alp_lnp, alp_on, three = (
+    values = (
         run_forced_set(seat_row, matrix_info, params, keep, apply_calibration=apply_calibration)
-        for keep in FORCED_SETS)
-    return name_forced(alp_lnp, alp_on, three)
+        for keep in reported_sets(params))
+    return name_forced(*values)
 
 
-def name_forced(alp_lnp, alp_on, three) -> dict[str, float]:
+def name_forced(alp_lnp, alp_on, three, four=None) -> dict[str, float]:
     return {
         "ALP_2PP": alp_lnp["ALP"],
         "LNP_2PP": alp_lnp["LNP"],
@@ -32,6 +37,7 @@ def name_forced(alp_lnp, alp_on, three) -> dict[str, float]:
         "ALP_LNP_ON_3CP_ALP": three["ALP"],
         "ALP_LNP_ON_3CP_LNP": three["LNP"],
         "ALP_LNP_ON_3CP_ON": three["ON"],
+        **({f"ALP_LNP_ON_GRN_4CP_{p}": four[p] for p in FORCED_4CP} if four is not None else {}),
     }
 
 

@@ -1,5 +1,5 @@
 division,current_holder_party,current_member,holder_change_since_2025,holder_change_note,retiring,second_coalition_status,second_coalition_party,national_fraction,ind_candidate_status_override,one_nation_contests,source,date,review,second_coalition_probability
-Bean,ALP,David Smith,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0108628181253879
+Bean,ALP,David Smith,unknown,,unknown,possible,,,ESTABLISHED,,Task G election-history roster | IND only: Jessie Price recontesting (owner review 2456370),2026-12-17,IND checked | owner review other fields,0.0108628181253879
 Canberra,ALP,Alicia Payne,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0108628181253879
 Fenner,ALP,Andrew Leigh,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0108628181253879
 Banks,ALP,Zhi Soon,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0171525837988826
@@ -93,7 +93,7 @@ Sturt,ALP,Claire Clutterham,unknown,,unknown,possible,,,,,Task G election-histor
 Bass,ALP,Jess Teesdale,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.1452513966480446
 Braddon,ALP,Anne Urquhart,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.1452513966480446
 Clark,IND,Andrew Wilkie,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0766283524904214
-Franklin,ALP,Julie Collins,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.1452513966480446
+Franklin,ALP,Julie Collins,unknown,,unknown,possible,,,ESTABLISHED,,Task G election-history roster | IND only: Peter George recontesting (owner review 2456370),2026-12-17,IND checked | owner review other fields,0.1452513966480446
 Lyons,ALP,Rebecca White,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.1452513966480446
 Aston,ALP,Mary Doyle,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0422400872053413
 Ballarat,ALP,Catherine King,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0422400872053413
@@ -141,7 +141,7 @@ Cowan,ALP,Anne Aly,unknown,,unknown,possible,,,,,Task G election-history roster,
 Curtin,IND,Kate Chaney,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.1149425287356322
 Durack,LNP,Melissa Price,unknown,,unknown,confirmed,NP,,,,Task G election-history roster,2026-12-01,owner review,1.0
 Forrest,LNP,Ben Small,unknown,,unknown,confirmed,NP,,,,Task G election-history roster,2026-12-01,owner review,1.0
-Fremantle,ALP,Josh Wilson,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0057509037134406
+Fremantle,ALP,Josh Wilson,unknown,,unknown,possible,,,ESTABLISHED,,Task G election-history roster | IND only: Kate Hulett recontesting (owner review 2456370),2026-12-17,IND checked | owner review other fields,0.0057509037134406
 Hasluck,ALP,Tania Lawrence,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0057509037134406
 Moore,ALP,Tom French,unknown,,unknown,possible,,,,,Task G election-history roster,2026-12-01,owner review,0.0057509037134406
 O'Connor,LNP,Rick Wilson,unknown,,unknown,confirmed,NP,,,,Task G election-history roster,2026-12-01,owner review,1.0

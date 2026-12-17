@@ -21,7 +21,12 @@ def main(report):
             np.load(original_root / RELEASE_DATE.isoformat() / 'chunk0.npz', allow_pickle=True) as original:
         for field in ('winners', 'counts', 'primaries', 'runners_up', 'divisions', 'parties'):
             np.testing.assert_array_equal(baseline[field], recorded[field], err_msg=field)
-            if field in original:
+            if field == 'primaries':
+                # The prior candidate ran on a different machine. Keep byte-exact
+                # equality for the two same-machine gate runs above.
+                archived_primary_delta = float(np.max(abs(original[field] - recorded[field])))
+                np.testing.assert_allclose(original[field], recorded[field], rtol=0, atol=1e-12)
+            elif field in original:
                 np.testing.assert_array_equal(original[field], recorded[field], err_msg=f'archived {field}')
         assert recorded['counts'].shape == (1000, 6)
         for stage in (2, 3, 4):
@@ -30,7 +35,7 @@ def main(report):
     times = {key: json.loads((path / 'chunk0.json').read_text())['elapsed_seconds']
              for key, path in parity.items()}
     (report / 'stage-parity.json').write_text(json.dumps(dict(
-        matched_draws=1000, **times,
+        matched_draws=1000, archived_max_primary_delta_pp=archived_primary_delta, **times,
         overhead_pct=(times['recorded'] / times['baseline'] - 1) * 100), indent=2) + '\n')
     previous, output = report / 'out_v1', report / 'out'
     if not previous.exists():

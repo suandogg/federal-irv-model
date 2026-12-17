@@ -7,11 +7,11 @@ SETTINGS = {'MRP_WEIGHT': 0., 'MRP_SOURCE_FILE': 'MRP_SEAT_PRIMARIES.csv', 'MRP_
 
 class MrpToggleTests(unittest.TestCase):
     def test_defaults_follow_sheet(self):
-        self.assertEqual(sheet_defaults(SETTINGS), (False, .25))
+        self.assertEqual(sheet_defaults(SETTINGS), (True, .25))
         self.assertEqual(sheet_defaults(dict(SETTINGS, MRP_WEIGHT=.4)), (True, .4))
 
     def test_session_weight(self):
-        self.assertEqual(session_weight({}, SETTINGS), 0.)
+        self.assertEqual(session_weight({}, SETTINGS), .25)
         self.assertEqual(session_weight({SESSION_KEY: True}, SETTINGS), .25)
         self.assertEqual(session_weight({SESSION_KEY: True, WEIGHT_KEY: .5}, SETTINGS), .5)
         self.assertEqual(session_weight({SESSION_KEY: False}, dict(SETTINGS, MRP_WEIGHT=.25)), 0.)

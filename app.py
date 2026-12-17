@@ -45,12 +45,11 @@ from SRC.mrp_toggle import (SESSION_KEY as MRP_KEY, WEIGHT_KEY as MRP_WEIGHT_KEY
 try:
     _mrp_on, _mrp_weight = mrp_sheet_defaults(load_forecast_params()[0])
 except ValueError:
-    _mrp_on, _mrp_weight = False, 0.25
-st.session_state.setdefault(MRP_KEY, _mrp_on)
-st.session_state.setdefault(MRP_WEIGHT_KEY, _mrp_weight)
-st.sidebar.checkbox(MRP_LABEL, key=MRP_KEY, help=MRP_HELP)
-if st.session_state[MRP_KEY]:
-    st.sidebar.number_input('MRP weight', 0.05, 1.0, step=0.05, key=MRP_WEIGHT_KEY,
+    _mrp_on, _mrp_weight = True, 0.25
+# Explicit widget defaults (no session_state seeding), so the box always opens at the interim weight.
+if st.sidebar.checkbox(MRP_LABEL, value=_mrp_on, key=MRP_KEY, help=MRP_HELP):
+    st.sidebar.number_input('MRP weight', min_value=0.05, max_value=1.0, value=float(_mrp_weight),
+                            step=0.05, format='%.2f', key=MRP_WEIGHT_KEY,
                             help='Share of the MRP seat pattern blended in. OTM-027 interim: 0.25.')
 
 view = st.segmented_control('Model view',options=list(labels),format_func=labels.get,

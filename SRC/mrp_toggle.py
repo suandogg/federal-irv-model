@@ -1,8 +1,8 @@
 """Session switch for the MRP geography blend (OTM-027).
 
 The FORECAST PARAMS Sheet value of MRP_WEIGHT stays the release setting. This switch only changes the
-current app session, so it never writes to the Sheet. Default: on if the Sheet weight is above zero,
-otherwise off. When switched on with a zero Sheet weight, the interim weight 0.25 (OTM-027) is offered.
+current app session, so it never writes to the Sheet. Default: on, at the Sheet weight if it is above
+zero, otherwise at the OTM-027 interim weight 0.25. Offline scripts still follow the Sheet value.
 Applies to the House calculator, Forecast and Dashboard pages.
 """
 SESSION_KEY = 'mrp_blend_on'
@@ -16,7 +16,7 @@ HELP = ('Blends the latest validated MRP release into Labor, Coalition and Green
 
 def sheet_defaults(settings):
     weight = float(settings.get('MRP_WEIGHT') or 0)
-    return weight > 0, (weight if weight > 0 else INTERIM_WEIGHT)
+    return True, (weight if weight > 0 else INTERIM_WEIGHT)
 
 
 def session_weight(state, settings):

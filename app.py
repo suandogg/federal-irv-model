@@ -48,9 +48,12 @@ except ValueError:
     _mrp_on, _mrp_weight = True, 0.25
 # Explicit widget defaults (no session_state seeding), so the box always opens at the interim weight.
 if st.sidebar.checkbox(MRP_LABEL, value=_mrp_on, key=MRP_KEY, help=MRP_HELP):
-    st.sidebar.number_input('MRP weight', min_value=0.05, max_value=1.0, value=float(_mrp_weight),
-                            step=0.05, format='%.2f', key=MRP_WEIGHT_KEY,
-                            help='Share of the MRP seat pattern blended in. OTM-027 interim: 0.25.')
+    # Remember a custom weight across switching off and on (the widget's own state is dropped while hidden).
+    st.session_state['_mrp_weight_last'] = st.sidebar.number_input(
+        'MRP weight', min_value=0.05, max_value=1.0,
+        value=float(st.session_state.get('_mrp_weight_last', _mrp_weight)),
+        step=0.05, format='%.2f', key=MRP_WEIGHT_KEY,
+        help='Share of the MRP seat pattern blended in. OTM-027 interim: 0.25.')
 
 view = st.segmented_control('Model view',options=list(labels),format_func=labels.get,
                             default='House',key='model_view') or 'House'

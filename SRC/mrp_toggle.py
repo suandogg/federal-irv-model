@@ -40,3 +40,14 @@ def with_mrp_params(params, weight, settings):
                                'MRP_SOURCE_FILE': settings['MRP_SOURCE_FILE'],
                                'MRP_PARTIES': settings['MRP_PARTIES']}
     return out
+
+
+def source_signature(settings):
+    """Cache key for the MRP release: file name, parties and content hash."""
+    import hashlib
+    from .loaders import RAW_DIR
+    try:
+        digest = hashlib.sha256((RAW_DIR / settings['MRP_SOURCE_FILE']).read_bytes()).hexdigest()
+    except OSError:
+        digest = 'missing'
+    return (settings['MRP_SOURCE_FILE'], settings['MRP_PARTIES'], digest)

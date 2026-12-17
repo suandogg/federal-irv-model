@@ -34,7 +34,7 @@ def party_style(value):
 
 
 @st.cache_data(show_spinner="Running House and Senate models...")
-def run_dashboard(target_items, low_base_taper=DEFAULT_ALP_LOW_BASE_TAPER, grn_trial=True, edu_trial=False, sen_trial=True, mrp_weight=None):
+def run_dashboard(target_items, low_base_taper=DEFAULT_ALP_LOW_BASE_TAPER, grn_trial=True, edu_trial=False, sen_trial=True, mrp_weight=None, mrp_source=None):
     targets = dict(target_items)
     seats = load_seat_metadata()
     matrices = load_preference_matrices()
@@ -74,16 +74,19 @@ for col, party in zip(cols, PARTIES):
             step=1.0, format="%.2f", key=f"primary_{party}",
         )
 
-def _session_mrp_weight():
+def _session_mrp():
+    """Weight and release signature; the signature is part of the cache key."""
     from SRC.forecast_params import load_forecast_params
-    from SRC.mrp_toggle import session_weight
-    return session_weight(st.session_state, load_forecast_params()[0])
+    from SRC.mrp_toggle import session_weight, source_signature
+    settings = load_forecast_params()[0]
+    weight = session_weight(st.session_state, settings)
+    return weight, (source_signature(settings) if weight else None)
 
 
 taper_on = bool(st.session_state.get(TAPER_KEY, DEFAULT_ALP_LOW_BASE_TAPER))
 house_seats, senate = run_dashboard(tuple(sorted(targets.items())), taper_on,
                                     bool(st.session_state.get(GRN_SESSION_KEY, True)), bool(st.session_state.get(EDU_SESSION_KEY)), bool(st.session_state.get(SEN_SESSION_KEY, True)),
-                                    _session_mrp_weight())
+                                    *_session_mrp())
 if not taper_on:
     st.caption("Labor low-baseline taper is off for the House. The release default is on.")
 left, right = st.columns(2) if DISPLAY['DASHBOARD_CHAMBERS_SIDE_BY_SIDE'] else (st.container(),st.container())

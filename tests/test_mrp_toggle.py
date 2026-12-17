@@ -28,5 +28,12 @@ class MrpToggleTests(unittest.TestCase):
         self.assertEqual(SETTINGS['MRP_WEIGHT'], 0.)
 
 
+    def test_source_signature_tracks_content(self):
+        from SRC.mrp_toggle import source_signature
+        sig = source_signature(SETTINGS)
+        self.assertEqual(sig[:2], ('MRP_SEAT_PRIMARIES.csv', 'ALP,LNP,GRN'))
+        self.assertEqual(len(sig[2]), 64)
+
+
 if __name__ == '__main__':
     unittest.main()

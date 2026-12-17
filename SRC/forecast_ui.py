@@ -85,14 +85,23 @@ def render_forecast():
     if st.checkbox('Trial wider preference uncertainty for pools with 1–3 donors'):
         options['sparse_pool_width'] = st.number_input('Sparse-pool log-weight SD', 0., 1., .25, .025)
     with st.expander('Settings, methodology and input status'):
-        render_table(parameter_table(settings),hide_index=True)
+        render_table(parameter_table(settings).astype({"Value":str}),hide_index=True)
         st.write('Edit column C in FORECAST PARAMS. PARAMS remains the central deterministic model. DISPLAY PARAMS changes presentation only. Refresh inputs after Sheet edits.')
-        st.write('The federal uncertainty model uses correlated national primary shocks, state and seat-class variation, and heavy-tailed seat residuals. Raking preserves each draw’s equal-seat totals and structural zeros. Parcel routes and nationally shared structural quantities vary by draw.')
+        st.write('The federal uncertainty model uses correlated national primary shocks, state and seat-class variation, and heavy-tailed seat residuals. Raking preserves structural zeros. With MRP enabled, the final balance restores turnout-weighted national targets. Parcel routes and nationally shared structural quantities vary by draw.')
         st.write('Preference scales: exact-seat/candidate and perfect AEC evidence; pooled/projected/shrunk evidence; other matrix/ideology/assumed flows. Widths are not calibrated from sample sizes.')
         st.write('Government events overlap and are seat arithmetic. ALP support routes are OR-counted once; independents are not assumed to agree to support. Tied LNP–ON leadership is reported separately.')
         st.json(status); st.json(params)
     inputs=(seats,matrices,params,pvi,baseline_results,baseline_primary,evidence,targets,settings,calibration,status)
-    signature=fingerprint(*inputs, options)
+    release = None
+    if settings["MRP_WEIGHT"]:
+        from .mrp import prepare
+        try:
+            _, release = prepare(settings, seats)
+        except (ValueError, OSError) as exc:
+            st.error(f"Invalid MRP release: {exc}")
+            return
+        st.caption(f"MRP geography {settings['MRP_WEIGHT']:.0%} · {release['vendor']} · {release['release_date']} · {settings['MRP_PARTIES']}")
+    signature=fingerprint(*inputs, options, release)
     if st.session_state.get('forecast_signature')!=signature:
         st.session_state.pop('forecast_result',None); st.session_state.pop('forecast_comparison',None)
     if st.button('Run House forecast',type='primary'):

@@ -97,3 +97,32 @@ Ported from the Victorian model's `LOWER_SEAT_ADJUSTMENTS` (owner request, 10 De
 - **Effect at the 3 December targets (central count):** ALP 63→65, LNP 33→32, GRN 3→2; Griffith (GRN→ALP) and Bonner (LNP→ALP) change. The national calibration moves other seats by at most 0.21 pp.
 - **Tests:** `tests/test_seat_adjustments.py`.
 
+
+## New MRP release
+
+**OTM-027.** Latest publication only. No expiry, averaging, vendor discount or automatic ramp. Review the interim 25% in the final three months. Only primary patterns for ALP, Coalition and Greens enter. PRISM retains ON, roster independents, Other, preference transfers and uncertainty settings.
+
+1. Save the original and check the vendor, dates, sample, boundaries and a few divisions. Use primary percentages with headers division, ALP, LNP, GRN, ON, IND, OTH. Labor, Coalition, Greens, One Nation, Independents and Other are also recognised. Aggregate Coalition affiliates exactly once first. Omit ON if unpublished. Omit IND if pooled in Other. Never paste projected winners or 2CP as primaries. For a previous map supply an audited old,new,weight CSV via `--crosswalk` with each new division's origin weights summing to one. Use the true old vintage in `--boundaries`. The current model uses FED_2025 with Grey renamed O'Donoghue.
+2. From the model root, stage a new file and validate. This replay uses December's Table 5 extract. Substitute your source and metadata. To retain multiple releases add `--append-to data/raw/MRP_SEAT_PRIMARIES.csv` to convert. It will refuse older dates. A single replacement file should also be newer than the last log entry.
+
+```sh
+python3 tools/mrp_release.py convert \
+  ../otm-docs/reference/redbridge_compare_2026-12-16/prism_vs_redbridge_seats.csv \
+  data/raw/MRP_NEXT.csv --vendor Accent/RedBridge --release 2026-12-16 \
+  --start 2026-11-16 --end 2026-12-03 --sample 4461 --boundaries FED_2025
+python3 tools/mrp_release.py validate data/raw/MRP_NEXT.csv
+```
+
+3. Use the intended national targets in ALP LNP GRN ON IND OTH order. The example holds the 3 Dec vector fixed. Use a fresh output folder. Start with 50 draws for a quick check and use 1,000 for the recorded comparison. For a previous-release comparison rerun the same command with the old filename and a different output folder.
+
+```sh
+python3 tools/mrp_compare.py /tmp/mrp-review-20261216 --source MRP_NEXT.csv \
+  --weight .25 --draws 1000 --targets 25.77 23.05 13.65 25.95 5.50 6.08
+```
+
+4. Review expected.csv, changes.csv, probabilities.csv, the two manifests and maximum national errors. Inspect close favourite switches and independent contests. Replace the tracked CSV only after checks pass, run `python3 tools/mrp_release.py validate` and record source, dates, n, boundary map, category caveats, hash and comparison path in [MRP_RELEASES.md](MRP_RELEASES.md). Commit input and log together.
+5. In FORECAST PARAMS set MRP_SOURCE_FILE to MRP_SEAT_PRIMARIES.csv, MRP_PARTIES to the single cell `ALP,LNP,GRN` and MRP_WEIGHT to `0.25` when authorised. Zero disables it. Missing rows default to those file and party settings with weight zero. Check the active settings after any input refresh, which can replace local parameters. A historical run must use an input frozen at that cutoff.
+
+The standard file has vendor, release_date, fieldwork_start, fieldwork_end, sample_size, boundaries, categories, division and the six shares. Dates use YYYY-MM-DD. Validate all current divisions exactly once per release, a unique publication per date and seat sums within 2 points of 100. Categories are six, pooled, no_on or no_on_pooled. Pooled IND stays blank in the file. The loader splits that residual using the division's 2025 IND share of IND plus OTH, assigning it to OTH when both were zero. Missing ON stays unknown. In pooled releases the residual can include ON, so these minor estimates are for input reconciliation only.
+
+The model divides each selected pattern by its turnout-weighted mean and alternates column and seat scaling to match PRISM margins and the seat's available three-party mass. Each draw carries the calibrated mean change into the shocked PRISM matrix. Both comparison arms account for any missing junior Coalition candidate once and restore turnout-weighted targets before that change. The disabled ordinary engine keeps its original equal-seat shock balance and subsequent candidate adjustment. The matched control therefore isolates geography. Source hash and settings enter the forecast fingerprint.

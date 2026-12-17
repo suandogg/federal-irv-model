@@ -72,8 +72,10 @@ def inputs_at(d, snapshot):
 def chunk(snapshot, outdir, d, k, draws=1000, workers=4, capture=True):
     import hashlib
     import os
+    import subprocess
     import numpy as np
     os.chdir(ROOT)
+    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     from SRC import candidate_irv as irv
     from SRC.forecast_engine import run_forecast
     from SRC.forecast_params import load_forecast_params
@@ -101,7 +103,6 @@ def chunk(snapshot, outdir, d, k, draws=1000, workers=4, capture=True):
     out = Path(outdir) / d.isoformat()
     out.mkdir(parents=True, exist_ok=True)
     w = r['winners']
-    import subprocess
     payload = recorder.fields()
     temporary = out / f'chunk{k}.tmp.npz'
     np.savez_compressed(temporary, winners=w.to_numpy().astype('U3'), divisions=np.array(w.columns),
@@ -109,7 +110,6 @@ def chunk(snapshot, outdir, d, k, draws=1000, workers=4, capture=True):
                         primaries=r['primaries'].to_numpy(), **payload)
     temporary.replace(out / f'chunk{k}.npz')
     elapsed = time.perf_counter() - start
-    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     meta.update(chunk_draws=draws, seed_base=SEED_BASE, params_source=source,
                 engine_commit=commit, capture=capture,
                 national_forced_weighting='2025 formal votes',

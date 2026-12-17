@@ -6,6 +6,7 @@ from SRC.constants import PARTIES
 CODES = ('', *PARTIES, 'LP', 'NP')
 CODE = {name: index for index, name in enumerate(CODES)}
 FORCED = {
+    'forced_alp_on': ('ALP_ON_2CP', 'ON_ALP_2CP'),
     'forced_2pp': ('ALP_2PP', 'LNP_2PP'),
     'forced_3cp': tuple(f'ALP_LNP_ON_3CP_{p}' for p in ('ALP', 'LNP', 'ON')),
     'forced_4cp': tuple(f'ALP_LNP_ON_GRN_4CP_{p}' for p in ('ALP', 'LNP', 'ON', 'GRN')),

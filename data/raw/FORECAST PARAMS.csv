@@ -30,6 +30,6 @@ Local votes,EMPIRICAL_SEAT_SPREAD_FACTOR,1.5,multiplier,Empirical calibration ad
 Local votes,EMPIRICAL_CORRELATED_SPREAD_FACTOR,1.0,multiplier,Scale for common state and seat-class shocks.
 Candidate effects,RETIREMENT_EFFECT_SD_PP,0.3,primary pp SD,"Shared uncertainty in the default retirement penalty (1 pp, Victorian value); seat overrides in SEAT_ADJUSTMENTS stay fixed."
 Candidate effects,SOPHOMORE_EFFECT_SD_PP,0.3,primary pp SD,"Shared uncertainty in the default first re-election bonus (1 pp, Victorian value); seat overrides in SEAT_ADJUSTMENTS stay fixed."
-Primary model,MRP_WEIGHT,0.0,fraction,Interim three-party geography weight. Zero disables MRP.
+Primary model,MRP_WEIGHT,0.25,fraction,Interim three-party geography weight (OTM-027). Zero disables MRP.
 Primary model,MRP_SOURCE_FILE,MRP_SEAT_PRIMARIES.csv,CSV,Validated release in data/raw.
 Primary model,MRP_PARTIES,"ALP,LNP,GRN",list,Parties to rebalance within their combined primary.

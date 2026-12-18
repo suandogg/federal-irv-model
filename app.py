@@ -27,7 +27,7 @@ apply_theme(display)
 for warning in display_warnings: st.sidebar.warning(warning)
 
 labels = {'House':display['NAV_HOUSE'],'Forecast':display['NAV_FORECAST'],
-          'Senate':display['NAV_SENATE'],'Dashboard':display['NAV_DASHBOARD']}
+          'Senate':display['NAV_SENATE'],'Dashboard':display['NAV_DASHBOARD'],'Preferences':'Preferences'}
 from SRC.constants import DEFAULT_ALP_LOW_BASE_TAPER
 from SRC.low_base_taper import SESSION_KEY as TAPER_KEY, LABEL as TAPER_LABEL, HELP as TAPER_HELP
 st.session_state.setdefault(TAPER_KEY, DEFAULT_ALP_LOW_BASE_TAPER)
@@ -68,5 +68,6 @@ scripts = {
     "Forecast": "forecast_app.py",
     "Senate": "senate_app.py",
     "Dashboard": "dashboard_app.py",
+    "Preferences": "preferences_app.py",
 }
 runpy.run_path(str(ROOT / scripts[view]), run_name=f"__{view.lower()}_view__")

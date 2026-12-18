@@ -16,7 +16,7 @@ TARGETS = {"ALP": 26.76, "LNP": 22.27, "GRN": 13.45, "ON": 26.32, "IND": 5.6, "O
 class SeatAdjustmentTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.params = load_params()
+        cls.params = {k: v for k, v in load_params().items() if k != "mrp_settings"}  # MRP off: tests check seat adjustments alone
         cls.seats = load_seat_metadata()
         cls.args = (cls.seats, TARGETS, load_partisan_vote_index(cls.params))
         cls.kw = dict(baseline_results_by_seat=load_baseline_results_by_seat(),

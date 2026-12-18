@@ -47,7 +47,8 @@ def choose_route(holder, origin, field, models, own):
 
 
 def distribution(base, categories, holder, origin, field, models, own, shocks=None, widths=None):
-    route = choose_route(holder, origin, field, models, own)
+    from .pair_splits import apply_route, current
+    route = apply_route(choose_route(holder, origin, field, models, own), origin, field, current())
     if not route:
         return base, "holder_prior", 0
     shares, status, observations = route

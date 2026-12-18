@@ -21,8 +21,9 @@ class LowBaseTaperTests(unittest.TestCase):
     def setUpClass(cls):
         cls.seats = load_seat_metadata(); cls.matrices = load_preference_matrices()
         # The taper thresholds below were set on the pre-9-Dec geography; pin it so these tests check the taper only.
-        cls.params = with_taper(dict(load_params(), on_senate_adjust=False, grn_pvi_persistence=1.0,
-                                     pvi_file="PARTISAN_VOTE_INDEX_2025_ONLY.csv"), False)
+        # MRP geography (17 Dec) is also off here: these tests check the taper on PRISM's own primaries.
+        cls.params = with_taper({k: v for k, v in dict(load_params(), on_senate_adjust=False, grn_pvi_persistence=1.0,
+                                     pvi_file="PARTISAN_VOTE_INDEX_2025_ONLY.csv").items() if k != "mrp_settings"}, False)
         cls.pvi = load_partisan_vote_index(cls.params); cls.baseline = load_baseline_results_by_seat()
         cls.national = load_baseline_primary_by_state(); cls.evidence = load_candidate_irv_evidence()
         cls.config = load_taper_config(cls.national)

@@ -654,6 +654,8 @@ def get_preference_weights(*args, **kwargs):
         import inspect
         bound = inspect.signature(_central_preference_weights).bind(*args, **kwargs)
         kwargs = bound.arguments
+    from .pair_splits import active, apply_step
+    weights = apply_step(weights, kwargs['elim_party'], kwargs['alive_parties'], active(kwargs.get('params')))
     if diagnostic.get('basis') == 'coalition_on_directional_evidence':
         return weights, diagnostic
     from .forecast_preferences import perturb

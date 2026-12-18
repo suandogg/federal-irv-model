@@ -279,6 +279,8 @@ def run_candidate_irv_for_seat(
     apply_calibration: bool = True,
 ) -> tuple[dict, list[dict]]:
     key = str(seat_row.get("division_key", ""))
+    from .pair_splits import active, set_active
+    set_active(active(params))  # origin-tracking routes read the run's pair splits
     roster = evidence["roster"].get(key, [])
     by_category = defaultdict(list)
     for record in roster:

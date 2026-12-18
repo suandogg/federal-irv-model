@@ -8,6 +8,10 @@ from pathlib import Path
 import numpy as np
 
 
+# OTM-034 modifies forecast whole-pile centres geographically, after balancing.
+# Exact historical anchors retain their observed aggregate totals.
+POST_BALANCE_PAIRS = frozenset({('LNP','ALP','ON'), ('ALP','LNP','ON'), ('GRN','LNP','ON')})
+
 PRIOR_COUNTS = {"direct": 4, "endpoint": 8, "latent": 12}
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -93,9 +97,11 @@ def move_parcels(parcels, holder, recipients, holder_weights, models, *, anchor=
     categories = tuple(map(category, recipients))
     field = "+".join(sorted(set(categories)))
     base = [holder_weights.get(entity, 0.0) for entity in recipients]
+    post_shifts = tuple(row for row in pair_shifts if row[:3] in POST_BALANCE_PAIRS)
+    normal_shifts = tuple(row for row in pair_shifts if row[:3] not in POST_BALANCE_PAIRS) if post_shifts else pair_shifts
     proposed = [
         distribution(base, categories, category(holder), category(origin), field, models, origin == holder, shocks, widths,
-                     pair_shifts=pair_shifts, legacy_splits=legacy_splits)
+                     pair_shifts=normal_shifts, legacy_splits=legacy_splits)
         for origin in origins
     ]
     # A forecast whole-pile target also constrains parcel totals, but only
@@ -105,6 +111,10 @@ def move_parcels(parcels, holder, recipients, holder_weights, models, *, anchor=
         amounts = balance([weights for weights, _, _ in proposed], masses, [p * total for p in base])
     else:
         amounts = [[mass * p for p in weights] for mass, (weights, _, _) in zip(masses, proposed)]
+    if post_shifts and not anchor:
+        from .seat_pair_shifts import shift
+        amounts = [shift(allocation, categories, category(origin), post_shifts)
+                   for origin, allocation in zip(origins, amounts)]
     details = []
     transferred = defaultdict(float)
     for origin, allocation, (_, status, observations) in zip(origins, amounts, proposed):

@@ -53,6 +53,25 @@ def test_anchor_order_and_weighted_national_targets():
     x=load_seat_metadata()
     weights=dict(zip(x.division_key,calibration_weights(x)))
     t['weight']=t.origin_mass*t.division_key.map(weights)
-    for key,target in [(('GRN','ALP','ON'),.895),(('ON','LNP','ALP'),.7735)]:
+    for key,target in [(('GRN','ALP','ON'),.895),(('ON','LNP','ALP'),.7735),(('LNP','ALP','ON'),.352),(('ALP','LNP','ON'),.834),(('GRN','LNP','ON'),.812)]:
         g=t[(t.origin==key[0])&(t.a==key[1])&(t.b==key[2])]
         assert abs((g.after*g.weight).sum()/g.weight.sum()-target)<.0025
+
+
+def test_otm034_after_forecast_whole_pile_balance_not_observed_anchor():
+    from SRC.origin_tracking import move_parcels
+    def run(anchor=False, constraint=True, delta=0., alternative=.83):
+        parcels={'ALP':{'ALP':.2,'GRN':.1}, 'LNP':{}, 'ON':{}}
+        weights={'LNP':alternative,'ON':1-alternative}
+        allocation,_=move_parcels(parcels,'ALP',('LNP','ON'),weights,{},anchor=anchor,
+                                  constrain_total=constraint,pair_shifts=[('ALP','LNP','ON',delta)])
+        return parcels,allocation
+    _,before=run()
+    p,after=run(delta=-.8)
+    assert after['LNP']<before['LNP']
+    assert abs(sum(after.values())-.3)<1e-10
+    assert abs(p['LNP']['GRN']-0.083)<1e-9
+    _,historical=run(anchor=True,delta=-.8)
+    assert abs(historical['LNP']-before['LNP'])<1e-9
+    _,shock=run(delta=-.8,alternative=.9)
+    assert shock['LNP']>after['LNP']

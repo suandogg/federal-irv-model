@@ -9,9 +9,9 @@ SESSION_KEY = 'mrp_blend_on'
 WEIGHT_KEY = 'mrp_blend_weight'
 INTERIM_WEIGHT = 0.25
 LABEL = 'MRP geography blend'
-HELP = ('Blends the latest validated MRP release into Labor, Coalition and Greens seat primaries '
+HELP = ('Blends the latest eligible MRP geography (equally averaging contemporaneous releases) into Labor, Coalition and Greens seat primaries '
         '(One Nation and independents unchanged), then restores the national targets. '
-        'Session only: the release setting is MRP_WEIGHT in FORECAST PARAMS (OTM-027 interim 0.25).')
+        'Session only: the release setting is MRP_WEIGHT in FORECAST PARAMS (OTM-033, 0.25).')
 
 
 def sheet_defaults(settings):

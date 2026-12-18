@@ -5,7 +5,7 @@ One engine and one rule set for both:
   snapshot, using only polls available at each date. Independent/Other split from eligible donors; before any
   donor exists, the 2025 election split (IND 7.27 : OTH 7.75).
 - Horizon: months to 15 May 2028 at each date (SRC/poll_defaults.months_to_election).
-- MRP geography (OTM-027): weight 0.25 on ALP/LNP/GRN using the latest release published on or before the date.
+- MRP geography (OTM-027): weight 0.25 on ALP/LNP/GRN using releases published on or before the date; OTM-033 averages individually fitted contemporaneous patterns.
   No release yet -> weight 0. Releases never apply before their publication date.
 - Common random numbers: chunk k uses seed 20261014 + k at every date, so dates differ only in inputs.
 
@@ -27,22 +27,37 @@ sys.path.insert(0, str(SITE_SCRIPTS))
 SEED_BASE = 20261014
 MRP_WEIGHT = 0.25
 ELECTION_IND_SHARE = 7.27 / (7.27 + 7.75)
-# (publication date, file in data/raw). Add new releases here when validated (MRP_RELEASES.md).
+# (publication date, file in data/raw, fieldwork start, end).
 MRP_SCHEDULE = [
-    (date(2025, 12, 1), 'MRP_DEMOSAU_2025-12-01.csv'),   # DemosAU, fieldwork 5 Oct-11 Nov 2025
-    (date(2026, 3, 20), 'MRP_DEMOSAU_2026-03-20.csv'),   # DemosAU, 13 Jan-3 Mar 2026
-    (date(2026, 5, 22), 'MRP_REDBRIDGE_2026-05-22.csv'), # Accent/RedBridge (AFR), 29 Apr-14 May 2026
-    (date(2026, 7, 27), 'MRP_DEMOSAU_2026-07-27.csv'),   # DemosAU, 27 May-11 Jul 2026
-    (date(2026, 10, 12), 'MRP_DEMOSAU_2026-10-12.csv'),  # DemosAU, 4 Aug-19 Sep 2026
-    (date(2026, 12, 16), 'MRP_SEAT_PRIMARIES.csv'),      # Accent/RedBridge (AFR), 16 Nov-3 Dec 2026
+    (date(2025, 12, 1), 'MRP_DEMOSAU_2025-12-01.csv', '2025-10-05', '2025-11-11'),
+    (date(2026, 3, 20), 'MRP_DEMOSAU_2026-03-20.csv', '2026-01-13', '2026-03-03'),
+    (date(2026, 5, 22), 'MRP_REDBRIDGE_2026-05-22.csv', '2026-04-29', '2026-05-14'),
+    (date(2026, 7, 27), 'MRP_DEMOSAU_2026-07-27.csv', '2026-05-27', '2026-07-11'),
+    (date(2026, 10, 12), 'MRP_DEMOSAU_2026-10-12.csv', '2026-08-04', '2026-09-19'),
+    (date(2026, 12, 16), 'MRP_REDBRIDGE_2026-12-16.csv', '2026-11-16', '2026-12-03'),
+    (date(2026, 12, 18), 'MRP_DEMOSAU_2026-12-18.csv', '2026-10-13', '2026-12-02'),
 ]
 BACKCAST_DATES = [date(2025 + (m - 1) // 12, (m - 1) % 12 + 1, 1) for m in range(7, 7 + 18)]  # 1 Jul 2025 .. 1 Dec 2026
-RELEASE_DATE = date(2026, 12, 17)
+RELEASE_DATE = date(2026, 12, 19)
 
 
 def mrp_for(d):
-    eligible = [f for published, f in MRP_SCHEDULE if published <= d]
-    return (MRP_WEIGHT, eligible[-1]) if eligible else (0.0, None)
+    from SRC.mrp import contemporaneous
+    eligible = [entry for entry in MRP_SCHEDULE if entry[0] <= d]
+    chosen = contemporaneous(eligible, lambda x: x[2:])
+    if not chosen:
+        return 0., None
+    if len(chosen)==1:
+        return MRP_WEIGHT, chosen[0][1]
+    # The standard live file stores all eligible constituent releases, not pre-averaged raw shares.
+    import csv
+    path=ROOT/'data/raw/MRP_SEAT_PRIMARIES.csv'
+    with path.open() as f:
+        actual={row['release_date'] for row in csv.DictReader(f)}
+    expected={entry[0].isoformat() for entry in chosen}
+    if actual!=expected:
+        raise ValueError(f'Live MRP blend does not match as-of schedule: {actual} vs {expected}')
+    return MRP_WEIGHT, path.name
 
 
 def targets_at(d, snapshot):

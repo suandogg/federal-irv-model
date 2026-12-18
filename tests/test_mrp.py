@@ -10,7 +10,7 @@ from SRC.candidate_irv import load_candidate_irv_evidence
 from SRC.mrp import load_release, endpoint
 from tools.mrp_release import remap
 
-PATH = loaders.RAW_DIR/"MRP_SEAT_PRIMARIES.csv"
+PATH = loaders.RAW_DIR/"MRP_REDBRIDGE_2026-12-16.csv"
 
 
 @pytest.fixture(scope="module")
@@ -116,3 +116,33 @@ def test_full_draw_and_central_targets(seats):
     blend = collect(.25)
     np.testing.assert_array_equal(zero[:,:,3:],blend[:,:,3:])
     assert not np.allclose(zero[:,:,:3],blend[:,:,:3])
+
+
+def test_otm033_midpoint_and_asof():
+    from tools.federal_runs import BACKCAST_DATES, mrp_for, MRP_SCHEDULE, RELEASE_DATE
+    from SRC.mrp import contemporaneous
+    from datetime import date
+    # OTM-027 historical as-of selection remains unchanged through Dec 1.
+    for d in BACKCAST_DATES:
+        eligible=[r for r in MRP_SCHEDULE if r[0]<=d]
+        assert mrp_for(d)==((.25,eligible[-1][1]) if eligible else (0.,None))
+    assert mrp_for(date(2026,12,17))==(.25,'MRP_REDBRIDGE_2026-12-16.csv')
+    assert mrp_for(RELEASE_DATE)==(.25,'MRP_SEAT_PRIMARIES.csv')
+    rows=[('2026-01-01','2026-01-01'),('2026-01-02','2026-01-02'),('2026-02-01','2026-02-01')]
+    assert contemporaneous(rows,lambda x:x)==rows[1:]
+
+
+def test_otm033_fits_each_individually(seats):
+    from SRC.mrp import prepare, apply_pattern
+    settings=validate({'MRP_WEIGHT':.25})
+    both,info=prepare(settings,seats)
+    rb,_=prepare(dict(settings,MRP_SOURCE_FILE='MRP_REDBRIDGE_2026-12-16.csv'),seats)
+    dm,_=prepare(dict(settings,MRP_SOURCE_FILE='MRP_DEMOSAU_2026-12-18.csv'),seats)
+    assert len(info['components'])==2
+    w=calibration_weights(seats)
+    rng=np.random.default_rng(123)
+    centre=pd.DataFrame(rng.dirichlet([5,5,3,5,1,2],size=len(seats)),columns=PARTIES)
+    a,b,c=[apply_pattern(centre,x,w) for x in (rb,dm,both)]
+    np.testing.assert_allclose(c,(a+b)/2,atol=1e-10)
+    np.testing.assert_allclose(w@c,w@centre,atol=1e-9)
+    np.testing.assert_array_equal(c[PARTIES[3:]],centre[PARTIES[3:]])

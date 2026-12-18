@@ -34,8 +34,8 @@ def selected(value):
     return parties
 
 
-def load_release(path, seats):
-    """Validate every vintage, then select the unique most recent publication."""
+def load_releases(path, seats):
+    """Validate all vintages; retain independent vendor patterns."""
     import hashlib
     import io
     import pandas as pd
@@ -59,6 +59,7 @@ def load_release(path, seats):
             (frame.fieldwork_end <= frame.release_date) &
             frame.sample_size.str.fullmatch("[1-9][0-9]*")).all():
         raise ValueError("Invalid MRP fieldwork dates or sample size")
+    releases = []
     for date, group in frame.groupby("release_date", sort=True):
         if len(group[metadata].drop_duplicates()) != 1:
             raise ValueError(f"Ambiguous MRP publication or inconsistent metadata on {date}")
@@ -94,22 +95,44 @@ def load_release(path, seats):
             h["OTH"] = h.OTH - h.IND
         if absent:
             h["ON"] = np.nan  # Unknown, never a prediction of zero.
-    info["sha256"] = hashlib.sha256(data).hexdigest()
-    return h, info
+        info["sha256"] = hashlib.sha256(data).hexdigest()
+        releases.append((h, info))
+    return releases
+
+def load_release(path, seats):
+    """Compatibility reader for the newest individual vintage."""
+    return load_releases(path, seats)[-1]
+
+def midpoint(start, end):
+    from datetime import datetime
+    a,b=(datetime.fromisoformat(x) for x in (start,end))
+    return a+(b-a)/2
+
+def contemporaneous(items, dates):
+    """Latest eligible publication and every release within 30 days of its midpoint."""
+    if not items:
+        return []
+    newest=midpoint(*dates(items[-1]))
+    return [item for item in items if abs((midpoint(*dates(item))-newest).total_seconds()) <= 30*86400]
 
 
 def prepare(settings, seats):
     from .loaders import RAW_DIR
-    frame, info = load_release(RAW_DIR / settings["MRP_SOURCE_FILE"], seats)
+    releases = load_releases(RAW_DIR / settings["MRP_SOURCE_FILE"], seats)
+    releases = contemporaneous(releases, lambda x:(x[1]["fieldwork_start"],x[1]["fieldwork_end"]))
     parties = selected(settings["MRP_PARTIES"])
-    return (parties, frame[parties].to_numpy(float), settings["MRP_WEIGHT"]), info
+    info = dict(releases[-1][1], components=[r[1] for r in releases])
+    arrays = [r[0][parties].to_numpy(float) for r in releases]
+    raw = arrays[0] if len(arrays)==1 else np.stack(arrays)
+    return (parties, raw, settings["MRP_WEIGHT"]), info
 
 
 def apply_pattern(centre, config, weights, shocked=None):
     """Fit the mean change first, preserving local draw noise and locked parties."""
     parties, raw, weight = config
     base = centre[parties].to_numpy(float)
-    change = weight * (endpoint(base, raw, weights) - base)
+    fitted = endpoint(base, raw, weights) if raw.ndim==2 else np.mean([endpoint(base, pattern, weights) for pattern in raw], axis=0)
+    change = weight * (fitted - base)
     out = (centre if shocked is None else shocked).copy()
     if shocked is None:
         out[parties] = base + change

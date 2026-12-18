@@ -147,6 +147,17 @@ if __name__ == '__main__':
             raise ValueError(f'{day}: expected {expected} complete draws')
         rows.append(e)
         summary = recorded_summary(d, baseline)
+        if day == release:
+            central_path = out_dir.parent / 'central-release.json'
+            central = json.loads(central_path.read_text())
+            comparison = {p: {'mean':e['parties'][p], 'median':e['intervals'][p][1],
+                              'central':int(central[p]), 'mean_minus_central':round(e['parties'][p]-central[p],3),
+                              'median_minus_central':e['intervals'][p][1]-int(central[p])} for p in P}
+            e['central_count'] = {p:int(central[p]) for p in P}
+            e['seat_comparison'] = comparison
+            summary['seat_comparison'] = comparison
+            (out_dir.parent/'release-headline.json').write_text(json.dumps(comparison,indent=2)+'\n')
+
         (summary_dir / f'{day}.json').write_text(json.dumps(summary, ensure_ascii=False, indent=1, allow_nan=False) + '\n')
         hung = 100 - sum(e['gov'].get(k, 0) for k in ('labor_majority', 'coalition_majority', 'on_majority', 'other_majority'))
         print(day, e['draws'], ' '.join(f"{p} {e['parties'][p]:5.1f}" for p in P),

@@ -1,71 +1,40 @@
-"""Where each party's ballots end up in the forced national counts (diagnostic; 18 Dec 2026).
-
-`central_with_decomposition` runs the candidate-level central count while recording, for the forced Labor v Coalition
-and Labor v One Nation counts in every seat, the final holder of each first-preference origin's ballots (origin-tracked
-parcels). National figures use the same seat weights as the release's forced 2PPs (`calibration_weights`, 2025 formal
-votes). The engine's own results are unchanged: the recorder wraps two functions for the duration of the call and
-restores them. Not thread-safe; for the single-user testing app and offline diagnostics.
-"""
+"""Forced end-to-end origin decomposition, with audit-only pairs and no global hooks."""
 from collections import defaultdict
-from contextlib import contextmanager
+from itertools import combinations
+PAIRS = (("ALP","LNP"),("ALP","ON"))
+ALL_PAIRS = tuple(combinations(("ALP","LNP","ON","GRN"),2))
 
-PAIRS = (("ALP", "LNP"), ("ALP", "ON"))
+def seat_flows(piles, pair):
+    from .candidate_irv import _entity_category as cat
+    total, first = defaultdict(float), defaultdict(float)
+    for holder,pile in piles.items():
+        for origin,votes in pile.items():
+            total[cat(origin)] += votes
+            if cat(holder)==pair[0]:
+                first[cat(origin)] += votes
+    return {o:(first[o]/v,v) for o,v in total.items() if v>0}
 
-
-@contextmanager
-def _recording(store):
-    from . import candidate_irv as ci
-    forced, seat = ci._forced_share, ci.run_candidate_irv_for_seat
-    current = {}
-
-    def forced_wrap(keep, start, exclude):
-        out = forced(keep, start, exclude)
-        if tuple(keep) in PAIRS:
-            store[(current["key"], tuple(keep))] = {e: dict(p) for e, p in start[2].items()}
-        return out
-
-    def seat_wrap(row, *args, **kwargs):
-        current["key"] = row.get("division_key", row["division"])
-        return seat(row, *args, **kwargs)
-
-    ci._forced_share, ci.run_candidate_irv_for_seat = forced_wrap, seat_wrap
-    try:
-        yield
-    finally:
-        ci._forced_share, ci.run_candidate_irv_for_seat = forced, seat
-
-
-def central_with_decomposition(adjusted, matrices, params, evidence, apply_calibration=True):
-    """Return (seat results, trace, summary). summary[pair] = {'ALP': national %, 'flows': {origin: % to ALP},
-    'origin_share': {origin: % of national vote}}; summary['ALP_to'] = Labor exclusions into Coalition+One Nation."""
-    from .candidate_irv import _entity_category as cat, run_candidate_irv_all
+def central_with_decomposition(adjusted, matrices, params, evidence, apply_calibration=True, *, pairs=PAIRS, local=False):
+    from .candidate_irv import run_candidate_irv_all
     from .irv import calibration_weights
-    store = {}
-    with _recording(store):
-        results, trace = run_candidate_irv_all(adjusted, matrices, params, evidence, apply_calibration)
-    weights = calibration_weights(adjusted)
-    keys = adjusted.division_key.tolist()
-    wt = dict(zip(keys, weights / weights.sum()))
-    summary = {}
-    for pair in PAIRS:
-        total, to_alp = defaultdict(float), defaultdict(float)
-        for key in keys:
-            piles = store.get((key, pair))
-            if not piles:
-                continue
-            mass = sum(sum(p.values()) for p in piles.values())
-            for holder, pile in piles.items():
-                for origin, votes in pile.items():
-                    share = wt[key] * votes / mass
-                    total[cat(origin)] += share
-                    if cat(holder) == "ALP":
-                        to_alp[cat(origin)] += share
-        summary[pair] = {"ALP": 100 * sum(to_alp.values()),
-                         "flows": {o: 100 * to_alp[o] / total[o] for o in total if total[o] > 0},
-                         "origin_share": {o: 100 * total[o] for o in total}}
-    # Labor excluded with only the Coalition and One Nation continuing (real counts; step level).
-    rows = trace[(trace.eliminated == "ALP") & (trace.alive_after == "LNP+ON")] if len(trace) else trace
+    results,trace=run_candidate_irv_all(adjusted,matrices,dict(params,_audit_pairs=tuple(pairs)),evidence,apply_calibration)
+    weights=calibration_weights(adjusted)
+    summary={}
+    records={}
+    for pair in pairs:
+        total,first=defaultdict(float),defaultdict(float)
+        for key,piles,w in zip(adjusted.division_key,results['_origin_pairs'],weights/weights.sum()):
+            flows=seat_flows(piles[pair],pair)
+            records[(key,pair)]=flows
+            for o,(s,m) in flows.items():
+                total[o]+=w*m
+                first[o]+=w*m*s
+        summary[pair]={pair[0]:100*sum(first.values()),'flows':{o:100*first[o]/v for o,v in total.items() if v},
+                       'origin_share':{o:100*v for o,v in total.items()}}
+    results=results.drop(columns=['_origin_pairs'])
+    rows=trace[(trace.eliminated=="ALP") & (trace.alive_after=="LNP+ON")] if len(trace) else trace
     if len(rows):
-        mass = (rows.transfer * (rows.LNP_flow + rows.ON_flow)).sum()
-        summary["ALP_to"] = {"LNP": 100 * (rows.transfer * rows.LNP_flow).sum() / mass, "seats": rows.division.nunique()}
-    return results, trace, summary
+        mass=(rows.transfer*(rows.LNP_flow+rows.ON_flow)).sum()
+        summary['ALP_to']={'LNP':100*(rows.transfer*rows.LNP_flow).sum()/mass,'seats':rows.division.nunique()}
+    if local:summary['_local']=records
+    return results,trace,summary

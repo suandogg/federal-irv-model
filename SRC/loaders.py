@@ -545,9 +545,11 @@ def load_params(*, legacy: bool = False) -> dict:
     forecast_settings, _ = load_forecast_params(RAW_DIR / "FORECAST PARAMS.csv")
     from .low_base_taper import load_taper_config
 
+    from .seat_pair_shifts import load_shifts, load_detours
     taper = None if legacy or not DEFAULT_ALP_LOW_BASE_TAPER else load_taper_config(load_baseline_primary_by_state())
     return {
         "scalars": scalars,
+        **({"origin_pair_shifts": load_shifts(), "origin_detours": load_detours()} if not legacy else {}),
         **({"mrp_settings": {k:v for k,v in forecast_settings.items() if k.startswith("MRP_")}}
            if not legacy and forecast_settings["MRP_WEIGHT"] else {}),
         "on_geography_b": forecast_settings["ON_GEOGRAPHY_B"],

@@ -1,20 +1,13 @@
-"""Origin pair splits (OTM-030, OTM-031; 18 Dec 2026).
-
-A row says: when ballots whose first preference was `origin` divide between `party_a` and `party_b` while both
-continue, `party_a` receives `share_a` of the pair. Applied to the origin's own exclusion step and to origin-tracked
-parcels with any holder, in the real count and every forced count. The pair's combined mass and all other recipients
-are unchanged. Uniform across seats: it overrides seat-specific rows for that choice, including 2025 seat-exact AEC
-rows (pre-surge).
-
-`params["origin_pair_splits"]` (list of (origin, a, b, share) tuples) replaces the file's rows for a run; this is the
-hook for session-only preference sliders. An empty list disables all splits.
+"""Legacy uniform split diagnostic (18 Dec 2026).
+Production testing counts use seat_pair_shifts; this module is only active
+when explicit origin_pair_splits are passed. An empty list is the replay gate.
+The raw CSV retains the two historical national decisions, not runtime overrides.
 """
 import csv
 from functools import lru_cache
 from pathlib import Path
 
 PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "ORIGIN_PAIR_SPLITS.csv"
-_ACTIVE = None  # set per seat count by candidate_irv; None means the file's rows
 
 
 @lru_cache(maxsize=1)
@@ -34,16 +27,7 @@ def load_splits(path=PATH):
 def active(params=None):
     if params is not None and "origin_pair_splits" in params:
         return tuple(tuple(r) for r in params["origin_pair_splits"])
-    return load_splits()
-
-
-def set_active(splits):
-    global _ACTIVE
-    _ACTIVE = tuple(splits) if splits is not None else None
-
-
-def current():
-    return load_splits() if _ACTIVE is None else _ACTIVE
+    return ()
 
 
 def rescale(weights, a, b, share):

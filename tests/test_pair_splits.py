@@ -32,4 +32,4 @@ def test_route_exact_pair_is_direct_and_wider_fields_rescale():
 def test_params_override_and_disable():
     assert active({"origin_pair_splits": []}) == ()
     assert active({"origin_pair_splits": [("ON", "LNP", "ALP", .9)]}) == (("ON", "LNP", "ALP", .9),)
-    assert active({}) == load_splits()
+    assert active({}) == ()

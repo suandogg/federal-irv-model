@@ -279,8 +279,10 @@ def run_candidate_irv_for_seat(
     apply_calibration: bool = True,
 ) -> tuple[dict, list[dict]]:
     key = str(seat_row.get("division_key", ""))
-    from .pair_splits import active, set_active
-    set_active(active(params))  # origin-tracking routes read the run's pair splits
+    from .pair_splits import active
+    from .seat_pair_shifts import enabled
+    shifts = params.get("origin_pair_shifts", {}).get(key, ()) if enabled(params) else ()
+    legacy_splits = active(params)
     roster = evidence["roster"].get(key, [])
     by_category = defaultdict(list)
     for record in roster:
@@ -380,6 +382,12 @@ def run_candidate_irv_for_seat(
         routes = evidence.get("origin_routes")
         if routes is None:
             routes = load_routes()
+        detours = params.get("origin_detours", {}) if enabled(params) else {}
+        detour = detours.get((matrix_info or {}).get("state"), detours.get("NAT"))
+        if detour:
+            share, n = detour
+            routes = dict(routes)
+            routes[("ON", "GRN", "ALP+LNP")] = ({"ALP":share,"LNP":1-share}, "direct", n)
         parcels = {entity: {entity: votes[entity]} for entity in alive}
         historical = {_historical_entity(record, len(coalition)): record["primary_votes"]
                       for record in roster}
@@ -464,7 +472,7 @@ def run_candidate_irv_for_seat(
                 parcels, eliminated, tuple(sorted(alive_after)), weights, routes,
                 anchor=anchor and basis == "exact_candidate_transfer", shocks=shocks,
                 constrain_total=basis == "interim_lnp_on",
-                trace=origin_trace, widths=widths,
+                trace=origin_trace, widths=widths, pair_shifts=shifts, legacy_splits=legacy_splits,
             )
             weights = {entity: mass / transfer for entity, mass in parcel_transfers.items()}
         return weights, basis, diagnostic, transfer, details
@@ -490,7 +498,9 @@ def run_candidate_irv_for_seat(
             if len(alive) <= n:
                 stages[n] = recorded_field()
 
-    sets = reported_sets(params)
+    reported = reported_sets(params)
+    audit_pairs = tuple(params.get("_audit_pairs", ()))
+    sets = tuple(dict.fromkeys((*reported, *audit_pairs)))
     # Each reported pairing follows the real count until that count would exclude one of its parties.
     forced_starts = {}
     for keep in sets:
@@ -550,6 +560,15 @@ def run_candidate_irv_for_seat(
     final_total = sum(votes[entity] for entity in final)
     winner_entity = final[0]
     runner_entity = final[1] if len(final) > 1 else ""
+    forced = {}
+    origin_pairs = {}
+    for keep in sets:
+        start = forced_starts.get(keep) or snapshot()
+        forced[keep] = _forced_share(keep, start, exclude)
+        if keep in audit_pairs:
+            origin_pairs[keep] = start[2]
+    if audit_pairs:
+        base_result["_origin_pairs"] = origin_pairs
     base_result.update(
         {
             "candidate_mode": True,
@@ -565,8 +584,7 @@ def run_candidate_irv_for_seat(
             "candidate_elimination_order": ">".join(row["eliminated_entity"] for row in trace),
             **{f"{party}_final": sum(votes[entity] for entity in final if _entity_category(entity) == party)
                / final_total for party in PARTIES},
-            **name_forced(*(_forced_share(keep, forced_starts.get(keep) or snapshot(), exclude)
-                            for keep in sets)),
+            **name_forced(*(forced[keep] for keep in reported)),
         }
     )
     base_result.update({f"recorded_stage{n}": field for n, field in stages.items()})

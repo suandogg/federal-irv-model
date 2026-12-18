@@ -1,7 +1,6 @@
 """Preferences page: session-only preference sliders on the central count (18 Dec 2026).
 
-Each slider sets one origin pair split: when ballots whose first preference was party X divide between A and B while
-both continue, A receives this share (SRC/pair_splits.py). Sliders start at the model's current national value.
+Each slider calibrates a national end-to-end origin share by shifting the current seat pattern. Sliders start at the model's current national value.
 An unticked slider applies nothing, so the model keeps its saved splits (OTM-030/031) and its seat-by-seat flows.
 Nothing here writes to the Sheet or the committed CSV.
 """
@@ -17,7 +16,8 @@ from SRC.loaders import (load_baseline_primary_by_state, load_baseline_results_b
                          load_partisan_vote_index, load_preference_matrices, load_seat_metadata)
 from SRC.low_base_taper import SESSION_KEY as TAPER_KEY, with_taper
 from SRC.mrp_toggle import session_weight, with_mrp_params
-from SRC.origin_decomposition import central_with_decomposition
+from SRC.origin_decomposition import central_with_decomposition, ALL_PAIRS
+from SRC.seat_pair_shifts import input_signature, slider_calibration
 from SRC.pair_splits import load_splits
 from SRC.poll_defaults import default_primaries
 from SRC.senate_scenario import DEFAULT_HOUSE_PRIMARY
@@ -30,14 +30,14 @@ SLIDERS = [
     ("LNP", "ON", "ALP", ("ALP", "ON"), "LNP", True),
     ("GRN", "ALP", "LNP", ("ALP", "LNP"), "GRN", False),
     ("GRN", "ALP", "ON", ("ALP", "ON"), "GRN", False),
-    ("ALP", "LNP", "ON", None, None, False),
+    ("ALP", "LNP", "ON", ("LNP", "ON"), "ALP", False),
     ("IND", "ALP", "LNP", ("ALP", "LNP"), "IND", False),
     ("OTH", "ALP", "LNP", ("ALP", "LNP"), "OTH", False),
 ]
 
 
-@st.cache_resource(show_spinner="Loading model inputs")
-def inputs():
+@st.cache_data(show_spinner="Loading model inputs")
+def inputs(signature):
     seats = load_seat_metadata()
     params = load_params()
     return (seats, load_preference_matrices(), params, load_partisan_vote_index(params),
@@ -45,18 +45,20 @@ def inputs():
 
 
 @st.cache_data(show_spinner="Running the central count (about half a minute)")
-def central(target_items, taper, grn, edu, sen, mrp_weight, splits):
-    seats, matrices, params, pvi, baseline_results, baseline_primary, evidence = inputs()
+def central(target_items, taper, grn, edu, sen, mrp_weight, splits, signature):
+    seats, matrices, params, pvi, baseline_results, baseline_primary, evidence = inputs(signature)
     params = with_taper(params, taper, baseline_primary)
     params = with_trials(params, grn, edu, sen)
     params = with_mrp_params(params, mrp_weight, load_forecast_params()[0])
-    if splits is not None:
-        params = dict(params, origin_pair_splits=[list(row) for row in splits])
     adjusted = apply_statewide_primary_adjustment(seats, dict(target_items), pvi, params=params,
                                                   baseline_results_by_seat=baseline_results,
                                                   baseline_primary_by_state=baseline_primary)
-    results, _, summary = central_with_decomposition(adjusted, matrices, params, evidence)
-    return {"counts": results.winner.value_counts().reindex(PARTIES, fill_value=0).astype(int).to_dict(),
+    if splits:
+        params, checks = slider_calibration(adjusted, matrices, params, evidence, splits)
+    else:
+        checks = []
+    results, _, summary = central_with_decomposition(adjusted, matrices, params, evidence, pairs=ALL_PAIRS)
+    return {"max_residual_pp": max((100*abs(r["after"]-r["target"]) for r in checks),default=0), "counts": results.winner.value_counts().reindex(PARTIES, fill_value=0).astype(int).to_dict(),
             "winners": dict(zip(results.division, results.winner)),
             "summary": {("+".join(k) if isinstance(k, tuple) else k): v for k, v in summary.items()}}
 
@@ -86,7 +88,8 @@ toggles = (bool(st.session_state.get(TAPER_KEY, DEFAULT_ALP_LOW_BASE_TAPER)), bo
            bool(st.session_state.get(EDU_SESSION_KEY)), bool(st.session_state.get(SEN_SESSION_KEY, True)),
            session_weight(st.session_state, load_forecast_params()[0]))
 target_items = tuple(sorted(targets.items()))
-model = central(target_items, *toggles, None)
+signature = (input_signature(), repr(st.session_state.get("_current_sync_status", {})))
+model = central(target_items, *toggles, None, signature)
 
 st.subheader("Preference splits")
 st.caption("Tick a row to override it. Each slider starts at the model's current national value: the share of that "
@@ -99,7 +102,7 @@ for origin, a, b, pair, read, complement in SLIDERS:
     label = f"{VOTERS[origin]} voters: {NAMES[a]} over {NAMES[b]}"
     note = f"Model: {value:.1f}%" if value is not None else "Model: not used at this count"
     if (origin, a, b) in saved:
-        note += f" · saved split {100 * saved[(origin, a, b)]:.2f}%"
+        note += f" · national target {100 * saved[(origin, a, b)]:.2f}%"
     on = left.checkbox("Override", key=f"pref_on_{origin}_{a}_{b}")
     start = round(2 * (value if value is not None else 50.0)) / 2
     share = right.slider(f"{label} ({note})", 0.0, 100.0, float(start), 0.5,
@@ -114,16 +117,15 @@ if st.button("Reset to model"):
     st.rerun()
 
 if chosen:
-    rows = [r for r in load_splits() if not any(r[0] == c[0] and {r[1], r[2]} == {c[1], c[2]} for c in chosen)]
-    splits = tuple(tuple(r) for r in rows + chosen)
+    splits = tuple(chosen)
 else:
     splits = None
 
 if st.button("Run central count", type="primary", disabled=not chosen):
-    st.session_state["pref_result"] = (target_items, toggles, splits, central(target_items, *toggles, splits))
+    st.session_state["pref_result"] = (target_items, toggles, splits, signature, central(target_items, *toggles, splits, signature))
 
 saved_run = st.session_state.get("pref_result")
-scenario = saved_run[3] if saved_run and saved_run[:3] == (target_items, toggles, splits) else None
+scenario = saved_run[4] if saved_run and saved_run[:4] == (target_items, toggles, splits, signature) else None
 if chosen and scenario is None:
     st.info("Press Run central count to see the effect.")
 
@@ -134,6 +136,9 @@ if scenario:
     seat_rows["Change"] = {p: scenario["counts"][p] - model["counts"][p] for p in PARTIES}
 st.dataframe(pd.DataFrame(seat_rows).T.rename(columns=NAMES), width="stretch")
 if scenario:
+    if scenario["max_residual_pp"] > .25:
+        st.warning(f"Some seat targets cannot be reached within 0.25 pp; largest residual {scenario['max_residual_pp']:.2f} pp.")
+    st.write("Achieved national splits: " + "; ".join(f"{VOTERS[o]} → {NAMES[a]}: {model_value(scenario['summary'], pair, o, complement):.2f}%" for o,a,b,pair,_,complement in SLIDERS if any((o,a,b)==r[:3] for r in chosen)))
     moved = [(d, model["winners"][d], w) for d, w in sorted(scenario["winners"].items()) if model["winners"][d] != w]
     st.write("Seats changing: " + ("; ".join(f"{d} ({NAMES[x]} → {NAMES[y]})" for d, x, y in moved) if moved else "none"))
 

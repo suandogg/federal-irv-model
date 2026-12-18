@@ -20,6 +20,7 @@ def engine_source_hash():
     files = list(root.glob("*.py"))
     raw = root.parent/"data/raw"
     files.extend(path for path in (raw/"NATIONAL_ERROR_MODEL.json",raw/"GEOGRAPHY_ERROR_MODEL.json",raw/"INDEPENDENT_WAVE_MODEL.json") if path.is_file())
+    files.extend(p for p in (root.parent/"data/derived").glob("ORIGIN_*.csv"))
     return hashlib.sha256(b"".join(path.name.encode()+path.read_bytes() for path in sorted(files))).hexdigest()
 
 

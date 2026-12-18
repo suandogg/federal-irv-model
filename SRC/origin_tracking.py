@@ -46,11 +46,12 @@ def choose_route(holder, origin, field, models, own):
     return models.get(("*", origin, field))
 
 
-def distribution(base, categories, holder, origin, field, models, own, shocks=None, widths=None):
-    from .pair_splits import apply_route, current
-    route = apply_route(choose_route(holder, origin, field, models, own), origin, field, current())
+def distribution(base, categories, holder, origin, field, models, own, shocks=None, widths=None, *, pair_shifts=(), legacy_splits=()):
+    from .pair_splits import apply_route
+    from .seat_pair_shifts import shift
+    route = apply_route(choose_route(holder, origin, field, models, own), origin, field, legacy_splits)
     if not route:
-        return base, "holder_prior", 0
+        return shift(base, categories, origin, pair_shifts), "holder_prior", 0
     shares, status, observations = route
     weight = observations / (observations + PRIOR_COUNTS[status])
     by_category = defaultdict(float)
@@ -68,7 +69,7 @@ def distribution(base, categories, holder, origin, field, models, own, shocks=No
             probability *= exp(width * shocks.get(origin, {}).get(party, 0))
         weights.append(probability)
     total = sum(weights)
-    return [value / total for value in weights], status, observations
+    return shift([value / total for value in weights], categories, origin, pair_shifts), status, observations
 
 
 def balance(proposals, row_totals, column_totals):
@@ -87,13 +88,14 @@ def balance(proposals, row_totals, column_totals):
 
 
 def move_parcels(parcels, holder, recipients, holder_weights, models, *, anchor=False, constrain_total=False,
-                 shocks=None, trace=False, widths=None):
+                 shocks=None, trace=False, widths=None, pair_shifts=(), legacy_splits=()):
     origins, masses = zip(*parcels.pop(holder).items())
     categories = tuple(map(category, recipients))
     field = "+".join(sorted(set(categories)))
     base = [holder_weights.get(entity, 0.0) for entity in recipients]
     proposed = [
-        distribution(base, categories, category(holder), category(origin), field, models, origin == holder, shocks, widths)
+        distribution(base, categories, category(holder), category(origin), field, models, origin == holder, shocks, widths,
+                     pair_shifts=pair_shifts, legacy_splits=legacy_splits)
         for origin in origins
     ]
     # A forecast whole-pile target also constrains parcel totals, but only

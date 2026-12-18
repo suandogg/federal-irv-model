@@ -1,4 +1,4 @@
-"""Origin pair splits (OTM-029, OTM-030; 18 Dec 2026).
+"""Origin pair splits (OTM-030, OTM-031; 18 Dec 2026).
 
 A row says: when ballots whose first preference was `origin` divide between `party_a` and `party_b` while both
 continue, `party_a` receives `share_a` of the pair. Applied to the origin's own exclusion step and to origin-tracked

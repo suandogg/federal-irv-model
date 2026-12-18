@@ -22,7 +22,7 @@ def test_replay_2025_seat_primaries_and_winners(origin_tracking):
     params["pvi_file"] = "PARTISAN_VOTE_INDEX_2025_ONLY.csv"  # replay uses 2025-only leans
     params["seat_adjustments"] = []  # 2028 retirement and first re-election effects do not apply to 2025
     params.pop("mrp_settings", None)  # 2026 MRP releases postdate the 2025 election
-    params["origin_pair_splits"] = []  # surge-era pair splits (OTM-029/030) do not apply to the 2025 replay
+    params["origin_pair_splits"] = []  # surge-era pair splits (OTM-030/031) do not apply to the 2025 replay
     candidates = pd.read_csv(RAW_DIR / "CANDIDATE_CLASSIFICATION.csv")
     candidates["division_key"] = candidates.Electorate.map(division_key)
     votes = candidates.groupby(["division_key", "ModelCategory"]).PrimaryVotes.sum().unstack(fill_value=0)

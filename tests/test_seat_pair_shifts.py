@@ -53,9 +53,19 @@ def test_anchor_order_and_weighted_national_targets():
     x=load_seat_metadata()
     weights=dict(zip(x.division_key,calibration_weights(x)))
     t['weight']=t.origin_mass*t.division_key.map(weights)
-    for key,target in [(('GRN','ALP','ON'),.895),(('ON','LNP','ALP'),.7735),(('LNP','ALP','ON'),.352),(('ALP','LNP','ON'),.834),(('GRN','LNP','ON'),.812)]:
+    for key,target in [(('GRN','ALP','ON'),.895),(('ON','LNP','ALP'),.7735),(('LNP','ALP','ON'),.352)]:
         g=t[(t.origin==key[0])&(t.a==key[1])&(t.b==key[2])]
         assert abs((g.after*g.weight).sum()/g.weight.sum()-target)<.0025
+    # OTM-034a: freeze the pre-034 average over 107 non-inner-metro divisions, not the national mean.
+    scope=set(x.loc[x.classification.isin({'Outer metro','Provincial','Rural'}),'division_key'])
+    assert len(scope)==107
+    for origin,target in [('ALP',.8382780895704689),('GRN',.8098032668137186)]:
+        g=t[(t.origin==origin)&(t.a=='LNP')&(t.b=='ON')]
+        subset=g[g.division_key.isin(scope)]
+        assert abs((subset.target*subset.weight).sum()/subset.weight.sum()-target)<1e-9
+        assert abs((subset.after*subset.weight).sum()/subset.weight.sum()-target)<.0025
+        assert (g.target*g.weight).sum()/g.weight.sum()>target
+
 
 
 def test_otm034_after_forecast_whole_pile_balance_not_observed_anchor():

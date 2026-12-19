@@ -58,10 +58,11 @@ def canonical(a,b):
     order=('ALP','LNP','ON','GRN')
     return tuple(sorted((a,b),key=order.index))
 
-def calibrate(adjusted, matrices, params, evidence, anchors, national_targets, *, iterations=36):
+def calibrate(adjusted, matrices, params, evidence, anchors, national_targets, *, iterations=36, target_keys=None):
     """Solve national anchor shifts, then fixed seat step shifts (not per draw).
     anchors: key -> [(origin,a,b,anchor proportion, source)].
     national_targets: (origin,a,b)->proportion; absent means no national shift.
+    target_keys: optional triple -> division keys used to solve that offset (apply to all seats).
     Returns new params and one row per nonzero-origin seat/target, including residual.
     """
     from .candidate_irv import run_candidate_irv_for_seat
@@ -77,7 +78,8 @@ def calibrate(adjusted, matrices, params, evidence, anchors, national_targets, *
     weights=dict(zip(adjusted.division_key,calibration_weights(adjusted)))
     national={}
     for triple,target in national_targets.items():
-        rows=[(x,weights[k]*measure(k,*triple)[1]) for k,rs in anchors.items() for o,a,b,x,_ in rs if (o,a,b)==triple]
+        scope=(target_keys or {}).get(triple)
+        rows=[(x,weights[k]*measure(k,*triple)[1]) for k,rs in anchors.items() for o,a,b,x,_ in rs if (o,a,b)==triple and (scope is None or k in scope)]
         mass=sum(w for _,w in rows)
         if not mass:continue
         lo,hi=-30.,30.
